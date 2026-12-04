@@ -6,38 +6,39 @@
 <meta name="robots" content="noindex">
 <title>El día de la clínica: dos versiones</title>
 <style>
+@font-face{font-family:"Archivo";src:url("claude/fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 *{box-sizing:border-box;margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#E8E0D5;color:#24131A;min-height:100vh;display:grid;place-items:center;padding:28px}
-main{width:100%;max-width:760px}
-h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.01em}
-p{margin-top:12px;font-size:17px;line-height:1.5;color:#695860;max-width:56ch}
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
-a.v{display:block;padding:26px 26px 24px;border-radius:24px;text-decoration:none;color:#FBF1E6;transition:transform .2s}
-a.v:hover{transform:translateY(-3px)}
-a.v:focus-visible{outline:3px solid #8F6524;outline-offset:3px}
-a.v b{display:block;font-family:Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1}
-a.v span{display:block;margin-top:10px;font-size:15px;line-height:1.4;opacity:.85}
-.c{background:linear-gradient(150deg,#273F80,#111D42)}
-.n{background:linear-gradient(150deg,#6E2337,#38101A)}
-ul{margin-top:26px;padding:0;list-style:none;font-size:15px;line-height:1.9;color:#695860}
-ul a{color:#24131A}
-small{display:block;margin-top:26px;font-size:13.5px;color:#695860}
-@media (max-width:600px){.dos{grid-template-columns:1fr}}
+body{font-family:"Archivo",system-ui,sans-serif;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;background:#F2F3F1;color:#0B0C0E}
+header{padding:20px 24px;border-bottom:2px solid #0B0C0E}
+h1{font-size:22px;font-weight:800;font-stretch:112%}
+header p{margin-top:4px;font-size:15.5px;color:#676B72;max-width:70ch}
+.dos{display:grid;grid-template-columns:1fr 1fr}
+.v{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:28px 24px;text-decoration:none;min-height:340px}
+.v b{display:block;font-size:clamp(64px,11vw,170px);font-weight:800;font-stretch:66%;line-height:.86}
+.v span{display:block;font-size:17px;font-weight:600;line-height:1.35;max-width:34ch}
+.v u{display:inline-block;margin-top:14px;font-size:15px;font-weight:700;text-underline-offset:4px}
+.c{background:#2230F0;color:#fff;border-right:2px solid #0B0C0E}
+.n{background:#101113;color:#F2A900}
+.n span,.n u{color:#F2F3F1}
+.v:hover u{text-decoration-thickness:3px}
+.v:focus-visible{outline:4px solid #FF5226;outline-offset:-4px}
+footer{padding:14px 24px 18px;border-top:2px solid #0B0C0E;font-size:14.5px;line-height:1.7;color:#676B72}
+footer a{color:#0B0C0E;font-weight:700}
+@media (max-width:700px){.dos{grid-template-columns:1fr}.c{border-right:0;border-bottom:2px solid #0B0C0E}.v{min-height:260px}}
 </style>
 </head>
 <body>
-<main>
+<header>
   <h1>El día de la clínica</h1>
-  <p>El mismo panel de recepción, hecho dos veces por separado. Elige el que más te guste o di qué coger de cada uno.</p>
-  <div class="dos">
-    <a class="v c" href="claude/"><b>Versión de Claude</b><span>Una columna por trabajador, tonos joya y modo noche.</span></a>
-    <a class="v n" href="neon/"><b>Versión de Neon</b><span>Base boutique con una franja de estado por profesional.</span></a>
-  </div>
-  <ul>
-    <li>Claude, de noche y a las 11:20: <a href="claude/?tema=noche&hora=11:20">abrir</a></li>
-    <li>Claude, solo la Dra. Ruiz: <a href="claude/?w=ruiz">abrir</a></li>
-  </ul>
-  <small>Prototipo de diseño con datos de ejemplo. No envía ningún mensaje ni guarda datos de nadie.</small>
+  <p>El mismo panel de recepción, hecho dos veces por separado y con ideas opuestas. Segunda vuelta.</p>
+</header>
+<main class="dos">
+  <a class="v c" href="claude/"><b>Claude</b><div><span>Tres sillones: una franja por trabajador que se llena de azul según avanza la cita.</span><u>Abrir la versión de Claude</u></div></a>
+  <a class="v n" href="neon/"><b>Neon</b><div><span>Panel de llegadas: tablero oscuro de estación, con paletas que saltan cuando cambia el dato.</span><u>Abrir la versión de Neon</u></div></a>
 </main>
+<footer>
+  Atajos de la versión de Claude: <a href="claude/?hora=11:20">a las 11:20, con dos pacientes en consulta</a>, <a href="claude/?w=ruiz&amp;hora=10:50">solo la Dra. Ruiz</a> y <a href="claude/?hora=9:35">a las 9:35, esperando a una paciente</a>.<br>
+  Prototipo de diseño con datos de ejemplo. No envía ningún mensaje ni guarda datos de nadie.
+</footer>
 </body>
 </html>
