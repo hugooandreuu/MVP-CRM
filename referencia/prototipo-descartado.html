@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El día de la clínica (prototipo con datos de ejemplo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Negatoscopio: una lámina blanca calibrada con filetes de 1 px. Sin tarjetas, sin sombras, sin píldoras. */
+  :root{
+    --optico:#FAFBF9;      /* superficie de la agenda */
+    --piedra:#EEF0ED;      /* cabecera y bandeja */
+    --aluminio:#D5D9D4;    /* filetes y marcas de la regla */
+    --tinta:#131619;       /* nombres, horas, cifras */
+    --plomo:#5F676E;       /* lo pasado y lo secundario */
+    --bermellon:#C73228;   /* único acento: el hilo de ahora y lo que espera a una persona */
+    --wa:#D9FDD3;          /* solo dentro de la conversación */
+    --g:104px;             /* ancho de la regla horaria */
+    --e-out:cubic-bezier(.16,1,.3,1);
+    --e-tab:cubic-bezier(.22,1,.36,1);
+    --e-hoja:cubic-bezier(.2,.9,.2,1);
+    --e-std:cubic-bezier(.4,0,.2,1);
+    --f:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--optico);color:var(--tinta);font:400 15px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+  a{color:inherit}
+  p,h1,h2,ul{margin:0;padding:0}
+  ul{list-style:none}
+  :focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+  .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  /* ───── Cabecera ───── */
+  .cab{height:68px;background:var(--piedra);border-bottom:1px solid var(--aluminio);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(16px,2.2vw,32px);padding:0 28px}
+  .cab-id{display:flex;align-items:baseline;gap:16px;min-width:0;white-space:nowrap}
+  .clin{font-weight:600;font-size:19px;letter-spacing:-.01em;outline-offset:4px;min-width:2ch}
+  .clin:hover{box-shadow:0 1px 0 var(--aluminio)}
+  .fecha,.demo{color:var(--plomo);font-size:14px}
+  .demo{padding-left:16px;border-left:1px solid var(--aluminio)}
+
+  .equipo{position:relative;display:flex;gap:28px;height:68px;align-items:center}
+  .equipo button{font-size:15px;color:var(--plomo);height:68px;white-space:nowrap}
+  .equipo button[aria-selected="true"]{color:var(--tinta)}
+  .equipo button:hover{color:var(--tinta)}
+  .filete{position:absolute;left:0;bottom:-1px;width:1px;height:2px;background:var(--tinta);transform-origin:left}
+  .listo .filete{transition:transform 260ms var(--e-tab)}
+  .filete.quieto{transition:none}
+
+  .cab-hora{display:flex;align-items:center;justify-content:flex-end;gap:24px;min-width:0}
+  .escala-caja{display:grid;gap:3px}
+  .escala{position:relative;width:clamp(150px,17vw,264px);height:20px;cursor:ew-resize;touch-action:none;
+    background:
+      linear-gradient(var(--aluminio),var(--aluminio)) left bottom/100% 1px no-repeat,
+      repeating-linear-gradient(to right,var(--aluminio) 0 1px,transparent 1px 9.0909%) left bottom/100% 7px no-repeat}
+  .escala::after{content:"";position:absolute;right:0;bottom:0;width:1px;height:7px;background:var(--aluminio)}
+  .muesca{position:absolute;left:0;bottom:0;width:2px;height:20px;background:var(--bermellon);transform:translateX(var(--x,0px));transition:transform 320ms var(--e-out)}
+  .escala.arrastrando .muesca{transition:none}
+  .escala-pie{display:flex;justify-content:space-between;font-size:13px;color:var(--plomo);line-height:1}
+  .reloj{font-size:22px;font-weight:500;letter-spacing:-.02em;min-width:5ch;text-align:right}
+  .real{font-size:13px;line-height:1;color:var(--tinta);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  .real[hidden],#pista[hidden]{display:none}
+  .hora,.reloj,.cifra,.hilo-hora,.escala-pie{font-variant-numeric:tabular-nums}
+  .dp{margin:0 -.13em}
+
+  /* ───── Lámina ───── */
+  .lamina{display:grid;grid-template-columns:62fr 38fr;height:calc(100dvh - 68px)}
+  .agenda,.bandeja-rollo,.chat{scrollbar-width:thin;scrollbar-color:var(--aluminio) transparent}
+  .agenda{overflow-y:auto;position:relative;border-right:1px solid var(--aluminio)}
+  .lienzo{position:relative;min-height:100%}
+  .lienzo::before{content:"";position:absolute;top:0;bottom:0;left:var(--g);width:1px;background:var(--aluminio)}
+
+  .cita{position:absolute;left:0;right:0;top:0;height:56px;transform:translateY(var(--y,0px));transition:transform 320ms var(--e-out),opacity 180ms linear}
+  .cita::before{content:"";position:absolute;left:calc(var(--g) - 7px);top:28px;width:7px;height:1px;background:var(--aluminio);transition:transform 320ms var(--e-out)}
+  .cita.pasada::before{transform:translateY(-10px)}
+  .cita.visor::before{transform:translateY(10px)}
+  .cita.en-punto::before{left:calc(var(--g) - 14px);width:14px}
+  .cita.fuera{opacity:0;pointer-events:none;visibility:hidden;transition:transform 320ms var(--e-out),opacity 120ms linear,visibility 0s 120ms}
+  .cita > *{position:absolute;transition:transform 320ms var(--e-out),opacity 180ms linear,color 0s}
+  .hora{left:0;width:calc(var(--g) - 22px);top:17px;text-align:right;font-size:15px;font-weight:500;line-height:22px;transform-origin:right center}
+  .nom{left:calc(var(--g) + 28px);top:8px;font-size:19px;font-weight:600;line-height:24px;letter-spacing:-.01em;transform-origin:left center;white-space:nowrap}
+  .meta{left:calc(var(--g) + 28px);top:31px;font-size:14px;line-height:18px;color:var(--plomo);white-space:nowrap}
+  .marca{right:28px;top:19px;font-size:13px;line-height:18px;color:var(--plomo);white-space:nowrap}
+  .marca.alerta{color:var(--bermellon)}
+  .marca.no-vino{color:var(--tinta)}
+  .estado,.aviso{left:calc(var(--g) + 28px);opacity:0;pointer-events:none;white-space:nowrap}
+  .estado{top:88px;font-size:15px;line-height:20px}
+  .aviso{top:112px;font-size:15px;line-height:20px;padding-left:12px;border-left:2px solid var(--tinta)}
+  .aviso.alerta{border-left-color:var(--bermellon);color:var(--bermellon)}
+  .aviso button{text-decoration:underline;text-underline-offset:3px;margin-left:10px;color:var(--tinta)}
+  .hueco{left:calc(var(--g) + 28px);top:-32px;font-size:13px;color:var(--plomo);opacity:0}
+  .cita.con-hueco .hueco{opacity:1}
+
+  /* Lo pasado pierde tinta y se comprime */
+  .cita.pasada .hora,.cita.pasada .nom{color:var(--plomo)}
+  .cita.pasada .nom{font-weight:500;transform:translateY(-2px)}
+  .cita.pasada .hora{transform:translateY(-10px)}
+  .cita.pasada .meta{opacity:0}
+  .cita.pasada .marca{transform:translateY(-10px)}
+
+  /* El Visor: la cita en curso, a escala de escaparate */
+  .cita.visor .hora{transform:translateY(10px) scale(1.467)}
+  .cita.visor .nom{transform:translateY(16px) scale(1.579)}
+  .cita.visor .meta{transform:translateY(31px);font-size:15px}
+  .cita.visor .marca{opacity:0}
+  .cita.visor .estado,.cita.visor .aviso{opacity:1;pointer-events:auto;transition:transform 320ms var(--e-out),opacity 220ms linear 120ms}
+
+  .hilo{position:absolute;left:0;right:0;top:0;height:0;transform:translateY(var(--y,0px));transition:transform 320ms var(--e-out);pointer-events:none;z-index:2}
+  .hilo-trazo{position:absolute;left:calc(var(--g) - 14px);right:0;top:-1px;height:2px;background:var(--bermellon);transform-origin:left;transform:scaleX(0);transition:transform 520ms var(--e-out) 120ms}
+  .listo .hilo-trazo{transform:scaleX(1)}
+  .hilo-hora{position:absolute;left:0;width:calc(var(--g) - 22px);top:-8px;text-align:right;font-size:13px;font-weight:600;color:var(--bermellon);line-height:16px}
+  .fin-dia{position:absolute;left:calc(var(--g) + 28px);font-size:15px;color:var(--plomo);transform:translateY(var(--y,0px));opacity:0;transition:opacity 180ms linear}
+  .fin-dia.ver{opacity:1}
+
+  /* ───── Bandeja ───── */
+  .bandeja{position:relative;background:var(--piedra);overflow:hidden}
+  .bandeja-rollo{height:100%;overflow-y:auto;padding:28px 32px 40px}
+  .bandeja-cab{display:flex;align-items:flex-end;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--aluminio)}
+  .cifra{display:block;height:60px;overflow:hidden;font-size:68px;font-weight:500;letter-spacing:-.04em;line-height:60px}
+  .cifra span{display:block;height:60px}
+  .cifra.gira span{transition:transform 240ms var(--e-std);transform:translateY(-60px)}
+  .bandeja-cab p{font-size:19px;font-weight:500;line-height:24px;padding-bottom:4px;max-width:14ch}
+
+  .resp li,.pliegue li{border-bottom:1px solid var(--aluminio)}
+  .fila{display:grid;width:100%;grid-template-rows:1fr;transition:grid-template-rows 240ms var(--e-std),opacity 240ms linear}
+  .fila.plegada{grid-template-rows:0fr;opacity:0}
+  .fila > div{overflow:hidden;min-height:0}
+  .resp button{position:relative;display:block;width:100%;padding:16px 0 16px 14px}
+  .resp button::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;background:var(--bermellon)}
+  .resp button:hover .r-nom,.pliegue button:hover .p-nom{text-decoration:underline;text-underline-offset:4px}
+  .r-linea{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+  .r-nom{font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .r-hace{font-size:13px;color:var(--plomo);white-space:nowrap}
+  .r-texto{font-size:15px;color:var(--tinta);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .resp button.hecha::before{background:var(--aluminio)}
+  .resp button.hecha .r-nom{text-decoration:line-through;text-decoration-thickness:1px;color:var(--plomo)}
+  .vacio{padding:16px 0;font-size:15px;color:var(--plomo);border-bottom:1px solid var(--aluminio)}
+
+  .grupo{border-bottom:1px solid var(--aluminio)}
+  .grupo-tit{display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 0;font-size:17px;font-weight:500}
+  .grupo-tit b{font-weight:600}
+  .mas{position:relative;width:13px;height:13px;flex:none}
+  .mas::before,.mas::after{content:"";position:absolute;left:0;top:6px;width:13px;height:1px;background:var(--tinta)}
+  .mas::after{transform:rotate(90deg);transition:transform 220ms cubic-bezier(.25,1,.5,1)}
+  [aria-expanded="true"] .mas::after{transform:rotate(0deg)}
+  .pliegue{display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms cubic-bezier(.25,1,.5,1)}
+  .pliegue.abierto{grid-template-rows:1fr}
+  .pliegue > ul{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s 220ms}
+  .pliegue.abierto > ul{visibility:visible;transition:visibility 0s}
+  .pliegue li:first-child{border-top:1px solid var(--aluminio)}
+  .pliegue li:last-child{border-bottom:0}
+  .pliegue button{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;padding:12px 0}
+  .p-nom{font-size:16px;font-weight:500}
+  .p-dato{font-size:14px;color:var(--plomo);white-space:nowrap}
+  .p-dato.hoy{color:var(--bermellon)}
+  .pliegue button.enviado .p-nom{color:var(--plomo)}
+  .pliegue button.destello{background:var(--optico)}
+  .semana{padding:18px 0;font-size:15px;font-weight:400;line-height:1.4;max-width:38ch}
+  .semana b{font-weight:600}
+  .sin-permiso{padding-top:16px;border-top:1px solid var(--aluminio);font-size:14px;color:var(--plomo);max-width:44ch}
+
+  /* ───── Hoja de conversación ───── */
+  .hoja{position:absolute;inset:0;background:var(--optico);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform 280ms var(--e-hoja),visibility 0s 280ms}
+  .hoja.abierta{transform:none;visibility:visible;transition:transform 280ms var(--e-hoja),visibility 0s}
+  .hoja-cab{padding:20px 32px 18px;border-bottom:1px solid var(--aluminio)}
+  .volver{font-size:14px;color:var(--plomo);text-decoration:underline;text-underline-offset:3px}
+  .hoja-cab h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:12px}
+  .hoja-cab p{font-size:15px;color:var(--plomo);margin-top:4px}
+  .chat{flex:1;overflow-y:auto;padding:24px 32px;display:flex;flex-direction:column;gap:8px}
+  .globo{max-width:84%;padding:9px 12px 7px;border-radius:2px;font-size:15px;line-height:1.4}
+  .globo small{display:block;text-align:right;font-size:12px;color:var(--plomo);margin-top:3px}
+  .globo.sale{align-self:flex-end;background:var(--wa)}
+  .globo.entra{align-self:flex-start;background:#fff;box-shadow:inset 0 0 0 1px var(--aluminio)}
+  .globo.borrador{background:transparent;box-shadow:inset 0 0 0 1px var(--plomo);transition:background-color 200ms linear,box-shadow 200ms linear}
+  .rotulo{align-self:flex-end;font-size:13px;color:var(--plomo)}
+  .nota{align-self:center;font-size:13px;color:var(--plomo);padding:8px 0;text-align:center;max-width:36ch}
+  .hoja-pie{padding:16px 32px 24px;border-top:1px solid var(--aluminio);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{padding:11px 18px;border-radius:2px;font-size:15px;font-weight:500;text-decoration:none;box-shadow:inset 0 0 0 1px var(--tinta);transition:transform 150ms var(--e-std)}
+  .btn:active{transform:scale(.97)}
+  .btn:hover{background:var(--piedra)}
+  .btn.lleno{background:var(--tinta);color:var(--optico)}
+  .btn.lleno:hover{background:#2A3036}
+  .hoja-pie p{font-size:14px;color:var(--plomo);flex-basis:100%}
+
+  /* ───── Tablet y portátil pequeño ───── */
+  @media (min-width:901px) and (max-width:1240px){
+    .fecha{display:none}
+    .equipo{gap:20px}
+    .escala-pie{justify-content:flex-end;min-height:13px}
+    .escala-pie > span{display:none}
+    .aviso{white-space:normal;right:28px}
+    .bandeja-rollo{padding-left:24px;padding-right:24px}
+  }
+
+  /* ───── Móvil ───── */
+  .conmutador,.visor-movil{display:none}
+  @media (max-width:900px){
+    :root{--g:72px}
+    .cab{height:auto;grid-template-columns:1fr auto;gap:0 16px;padding:10px 16px 0}
+    .cab-id{flex-wrap:wrap;gap:2px 12px}
+    .cab-hora,.escala-caja{display:contents}
+    .cab-id{grid-column:1;grid-row:1 / span 2}
+    .reloj{grid-column:2;grid-row:1}
+    .escala-pie{grid-column:2;grid-row:2;justify-content:flex-end;align-self:start;min-height:13px}
+    .escala-pie > span{display:none}
+    .escala{grid-column:1 / -1;grid-row:3;width:100%;margin-top:8px}
+    .cita.visor .hora{transform:translateY(10px) scale(1.1)}
+    .demo{padding-left:0;border-left:0}
+    .equipo{grid-column:1 / -1;grid-row:4;height:44px;gap:22px;overflow-x:auto;scrollbar-width:none}
+    .equipo button{height:44px}
+    .visor-movil{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--aluminio);border-left:2px solid var(--bermellon);font-size:14px;background:var(--optico)}
+    .visor-movil b{font-weight:600}
+    .conmutador{display:flex;gap:24px;padding:0 16px;border-bottom:1px solid var(--aluminio);background:var(--piedra)}
+    .conmutador button{height:44px;font-size:15px;color:var(--plomo);box-shadow:inset 0 -2px 0 transparent}
+    .conmutador button[aria-selected="true"]{color:var(--tinta);box-shadow:inset 0 -2px 0 var(--tinta)}
+    .lamina{display:block;height:auto}
+    .agenda{border-right:0;overflow:visible}
+    .bandeja{overflow:visible}
+    .bandeja-rollo{height:auto;padding:20px 16px 32px}
+    [data-vista="pendiente"] .agenda,[data-vista="hoy"] .bandeja-rollo{display:none}
+    .nom,.meta,.estado,.aviso,.hueco{left:calc(var(--g) + 16px)}
+    .hora{width:calc(var(--g) - 14px)}
+    .hilo-hora{width:calc(var(--g) - 20px)}
+    [data-vista="hoy"] .visor-movil{display:none}
+    .marca{display:none}
+    .aviso{white-space:normal;right:12px}
+    .hoja{position:fixed;transform:translateY(100%);z-index:10}
+    .hoja-cab,.chat,.hoja-pie{padding-left:16px;padding-right:16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}
+    .cita,.cita > *{transition:opacity 120ms linear!important}
+  }
+</style>
+</head>
+<body data-vista="pendiente">
+
+<header class="cab">
+  <div class="cab-id">
+    <span class="clin" id="clin" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Nombre de la clínica (se puede cambiar)">Clínica Ejemplo</span>
+    <span class="fecha" id="fecha"></span>
+    <span class="demo">Datos de ejemplo</span>
+  </div>
+
+  <nav class="equipo" id="equipo" role="tablist" aria-label="Ver el día de"></nav>
+
+  <div class="cab-hora">
+    <div class="escala-caja">
+      <div class="escala" id="escala" role="slider" tabindex="0" aria-label="Mover la hora del día (demostración)" aria-valuemin="540" aria-valuemax="1200"><span class="muesca" id="muesca"></span></div>
+      <div class="escala-pie"><span>9:00</span><span id="pista">Arrastrar para ver avanzar el día</span><button class="real" id="real" type="button" hidden>Volver a la hora real</button><span>20:00</span></div>
+    </div>
+    <time class="reloj" id="reloj"></time>
+  </div>
+</header>
+
+<div class="visor-movil" id="visorMovil" aria-hidden="true"></div>
+<div class="conmutador" role="tablist" aria-label="Qué ver">
+  <button type="button" role="tab" data-vista="pendiente" aria-selected="true">Pendiente</button>
+  <button type="button" role="tab" data-vista="hoy" aria-selected="false">Hoy</button>
+</div>
+
+<main class="lamina">
+  <section class="agenda" id="agenda" aria-label="Citas de hoy">
+    <div class="lienzo" id="lienzo">
+      <div class="hilo" id="hilo"><span class="hilo-hora" id="hiloHora"></span><span class="hilo-trazo"></span></div>
+      <p class="fin-dia" id="finDia">No quedan citas hoy.</p>
+    </div>
+  </section>
+
+  <aside class="bandeja" id="bandeja" aria-label="Pendiente de seguimiento">
+    <div class="bandeja-rollo" id="rollo">
+      <div class="bandeja-cab">
+        <span class="cifra" id="cifra" aria-hidden="true"><span>2</span></span>
+        <p id="cifraTexto" aria-live="polite">respuestas esperan a una persona</p>
+      </div>
+      <ul class="resp" id="resp"></ul>
+
+      <div class="grupo">
+        <button class="grupo-tit" type="button" aria-expanded="false" aria-controls="plPres" data-grupo="pres"><span id="tPres"></span><span class="mas" aria-hidden="true"></span></button>
+        <div class="pliegue" id="plPres"><ul></ul></div>
+      </div>
+      <div class="grupo">
+        <button class="grupo-tit" type="button" aria-expanded="false" aria-controls="plInac" data-grupo="inac"><span id="tInac"></span><span class="mas" aria-hidden="true"></span></button>
+        <div class="pliegue" id="plInac"><ul></ul></div>
+      </div>
+
+      <p class="semana" id="semana"></p>
+      <p class="sin-permiso" id="sinPermiso"></p>
+    </div>
+
+    <div class="hoja" id="hoja" role="dialog" aria-labelledby="hojaNom" aria-modal="false">
+      <div class="hoja-cab">
+        <button class="volver" id="volver" type="button">Volver a pendiente</button>
+        <h2 id="hojaNom"></h2>
+        <p id="hojaCtx"></p>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="hoja-pie" id="hojaPie"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ───── Datos de ejemplo (todo inventado) ───── */
+const EQUIPO = [["equipo","Todo el equipo"],["ruiz","Dra. Ruiz"],["salas","Dr. Salas"],["hig","Higiene"]];
+const QUIEN = {ruiz:"con la Dra. Ruiz", salas:"con el Dr. Salas", hig:"en higiene"};
+const h = (hh,mm=0) => hh*60+mm;
+const CITAS = [
+  {id:"c1", w:"ruiz",  s:h(9),     d:30, n:"Marta G.",  t:"Revisión"},
+  {id:"c2", w:"salas", s:h(9,30),  d:60, n:"Julia M.",  t:"Blanqueamiento", noVino:true},
+  {id:"c3", w:"ruiz",  s:h(9,30),  d:45, n:"Ana R.",    t:"Primera visita"},
+  {id:"c4", w:"hig",   s:h(10),    d:30, n:"Carmen S.", t:"Limpieza"},
+  {id:"c5", w:"ruiz",  s:h(10,30), d:45, n:"Pablo T.",  t:"Empaste", aviso:{alerta:true, corto:"Presupuesto sin respuesta", largo:"Tiene un presupuesto sin respuesta desde octubre.", abre:"q1"}},
+  {id:"c6", w:"salas", s:h(11),    d:60, n:"Andrés P.", t:"Endodoncia", aviso:{corto:"Vuelve tras 14 meses", largo:"Vuelve después de 14 meses: pidió cita tras el aviso de la semana pasada."}},
+  {id:"c7", w:"hig",   s:h(11,15), d:30, n:"Luis H.",   t:"Limpieza"},
+  {id:"c8", w:"ruiz",  s:h(11,30), d:30, n:"Nuria C.",  t:"Revisión de ortodoncia"},
+  {id:"c9", w:"hig",   s:h(12,15), d:30, n:"Paula E.",  t:"Limpieza"},
+  {id:"c10",w:"ruiz",  s:h(12,30), d:30, n:"Sergio M.", t:"Control de implante"},
+  {id:"c11",w:"salas", s:h(12,30), d:30, n:"Rosa F.",   t:"Revisión"},
+  {id:"c12",w:"ruiz",  s:h(16),    d:45, n:"Irene B.",  t:"Primera visita"},
+  {id:"c13",w:"salas", s:h(16,30), d:45, n:"Daniel V.", t:"Extracción"},
+  {id:"c14",w:"hig",   s:h(17),    d:30, n:"Víctor R.", t:"Limpieza"},
+  {id:"c15",w:"ruiz",  s:h(17),    d:45, n:"Óscar D.",  t:"Empaste"},
+  {id:"c16",w:"salas", s:h(18),    d:30, n:"Alba N.",   t:"Revisión"}
+];
+const HILOS = {
+  r1:{tipo:"resp", w:"ruiz", n:"Elena V.", hace:"hace 25 min", ctx:"Ha contestado al aviso de su revisión anual.",
+      m:[["sale","Hola, Elena. Te escribimos de {clinica}. Ya toca tu revisión anual. ¿Te buscamos cita esta semana o la siguiente? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+         ["entra","¡Qué bien que me lo recordéis! Si puede ser un martes a partir de las 17:00, perfecto.","hace 25 min"]]},
+  r2:{tipo:"resp", w:"salas", n:"Javier P.", hace:"hace 2 h", ctx:"Ha contestado al aviso y espera respuesta.",
+      m:[["sale","Hola, Javier. Somos de {clinica}. Ha pasado más de un año desde tu última revisión. ¿Te buscamos un hueco? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+         ["entra","Hola. Sí, me vendría bien. ¿Abrís los viernes por la tarde?","hace 2 h"]]},
+  q1:{tipo:"pres", w:"ruiz", n:"Pablo T.", dato:"Corona, octubre", hoy:"Viene hoy a las 10:30", ctx:"Presupuesto de una corona entregado en octubre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, Pablo. Te escribimos de {clinica}. En octubre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+  q2:{tipo:"pres", w:"ruiz", n:"Inés L.", dato:"Ortodoncia, septiembre", ctx:"Presupuesto de ortodoncia entregado en septiembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, Inés. Te escribimos de {clinica}. En septiembre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+  q3:{tipo:"pres", w:"salas", n:"Marcos G.", dato:"Implante, noviembre", ctx:"Presupuesto de un implante entregado en noviembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, Marcos. Te escribimos de {clinica}. Hace unas semanas te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."}
+};
+[["Raquel S.",14,"ruiz"],["Tomás B.",12,"salas"],["Lorena P.",11,"hig"],["Emilio C.",10,"ruiz"],["Sara J.",9,"hig"],["Gonzalo R.",8,"salas"],["Beatriz M.",8,"ruiz"],["Íker A.",7,"hig"]]
+  .forEach(([n,meses,w],i)=>{ HILOS["i"+(i+1)]={tipo:"inac", w, n, dato:meses+" meses", ctx:"Lleva "+meses+" meses sin venir. Tiene registrado el permiso de seguimiento por WhatsApp.",
+    b:"Hola, "+n.split(" ")[0]+". Te escribimos de {clinica}. Ha pasado más de "+(meses>=12?"un año":"medio año")+" desde tu última visita y conviene hacer una revisión. ¿Te buscamos un hueco esta semana o la que viene? Si prefieres que no te escribamos, responde BAJA."}; });
+
+const SEMANA = {ruiz:2, salas:1, hig:1};        // han pedido cita esta semana (ejemplo)
+const SIN_PERMISO = {ruiz:2, salas:2, hig:1};   // sin permiso de WhatsApp registrado (ejemplo)
+
+/* ───── Estado ───── */
+const $ = s => document.querySelector(s);
+const INI = 540, FIN = 1200;
+const sinMov = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const realMin = () => { const d = new Date(); return d.getHours()*60+d.getMinutes(); };
+const enHorario = m => m >= INI && m <= FIN-30;
+let sel = "equipo", ahora = enHorario(realMin()) ? realMin() : h(10,40), manual = false, abierto = null, antes = null;
+const hm = m => Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+const hmH = m => hm(m).replace(":", `<span class="dp">:</span>`);   // dos puntos más prietos en las cifras tabulares
+const clinica = () => ($("#clin").textContent.trim() || "la clínica");
+const visible = x => sel === "equipo" || x.w === sel;
+
+/* ───── Cabecera ───── */
+$("#fecha").textContent = new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+try { const g = localStorage.getItem("clin"); if (g) $("#clin").textContent = g; } catch(e){}
+$("#clin").addEventListener("input", () => { try { localStorage.setItem("clin", $("#clin").textContent.trim()); } catch(e){} });
+$("#clin").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+
+$("#equipo").innerHTML = EQUIPO.map(([k,l]) => `<button type="button" role="tab" data-w="${k}" aria-selected="${k===sel}">${l}</button>`).join("") + `<span class="filete" id="filete"></span>`;
+function ponFilete(){
+  const b = $(`#equipo [aria-selected="true"]`);
+  $("#filete").style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth})`;
+}
+$("#equipo").addEventListener("click", e => {
+  const b = e.target.closest("[data-w]"); if (!b) return;
+  sel = b.dataset.w;
+  document.querySelectorAll("#equipo [data-w]").forEach(x => x.setAttribute("aria-selected", x === b));
+  ponFilete(); pinta(); pintaBandeja(true);
+});
+
+/* ───── Agenda ───── */
+const lienzo = $("#lienzo");
+CITAS.forEach(c => {
+  const el = document.createElement("article");
+  el.className = "cita" + (c.s % 60 === 0 ? " en-punto" : "");
+  el.innerHTML = `<p class="hueco"></p><p class="hora">${hmH(c.s)}</p><h2 class="nom">${c.n}</h2><p class="meta"></p><p class="marca${c.aviso&&c.aviso.alerta?" alerta":""}"></p><p class="estado"></p>` +
+    (c.aviso ? `<p class="aviso${c.aviso.alerta?" alerta":""}"><span>${c.aviso.largo}</span>${c.aviso.abre?`<button type="button" data-abre="${c.aviso.abre}">Ver el presupuesto</button>`:""}</p>` : "");
+  c.el = el; lienzo.appendChild(el);
+});
+lienzo.addEventListener("click", e => { const b = e.target.closest("[data-abre]"); if (b) abre(b.dataset.abre, b); });
+
+function pinta(desplaza = true){
+  const vis = CITAS.filter(visible);
+  let visor = vis.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d);
+  if (!visor.length) { const sig = vis.find(c => !c.noVino && c.s > ahora); visor = sig ? [sig] : []; }
+  let y = 44, finPrevio = null, hiloY = null;
+  CITAS.forEach(c => c.el.classList.toggle("fuera", !visible(c)));
+  vis.forEach(c => {
+    const esVisor = visor.includes(c), pasada = !esVisor && (c.s + c.d <= ahora || (!!c.noVino && c.s + 15 <= ahora));
+    const conHueco = finPrevio !== null && c.s - finPrevio >= 60;
+    if (conHueco) { y += 44; c.el.querySelector(".hueco").textContent = "Sin citas hasta las " + hm(c.s); }
+    if (esVisor && hiloY === null) { y += 28; hiloY = y; }
+    c.el.style.setProperty("--y", y + "px");
+    c.el.className = "cita" + (c.s % 60 === 0 ? " en-punto" : "") + (esVisor ? " visor" : pasada ? " pasada" : "") + (conHueco ? " con-hueco" : "");
+    const escrito = !!(c.aviso && c.aviso.abre && HILOS[c.aviso.abre].enviado), alerta = !!(c.aviso && c.aviso.alerta) && !escrito;
+    c.el.querySelector(".marca").classList.toggle("alerta", !pasada && alerta);
+    if (c.aviso) { const av = c.el.querySelector(".aviso"); av.classList.toggle("alerta", alerta);
+      av.querySelector("span").textContent = escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : c.aviso.largo; }
+    c.el.querySelector(".meta").textContent = c.t + (sel === "equipo" ? ", " + QUIEN[c.w] : "");
+    c.el.querySelector(".marca").classList.toggle("no-vino", pasada && !!c.noVino);
+    c.el.querySelector(".marca").textContent = pasada ? (c.noVino ? "No vino" : "") : (c.aviso ? (c.aviso.abre && HILOS[c.aviso.abre].enviado ? "Presupuesto: escrito hoy" : c.aviso.corto) : "");
+    const enCurso = c.s <= ahora, falta = c.s - ahora;
+    c.el.querySelector(".estado").textContent = !esVisor ? "" : enCurso ? (ahora - c.s < 1 ? "Acaba de entrar en consulta" : "En consulta desde hace " + (ahora - c.s) + " min")
+      : falta <= 60 ? "Entra en " + falta + " min" : "Siguiente cita, a las " + hm(c.s);
+    y += esVisor ? (c.aviso ? 156 : 128) : pasada ? 36 : 56;
+    if (esVisor && c === visor[visor.length - 1]) y += 12;
+    finPrevio = Math.max(finPrevio ?? 0, c.s + c.d);
+  });
+  if (hiloY === null) hiloY = y + 12;
+  $("#hilo").style.setProperty("--y", hiloY + "px");
+  $("#hiloHora").innerHTML = hmH(ahora);
+  $("#finDia").style.setProperty("--y", (hiloY + 16) + "px");
+  $("#finDia").classList.toggle("ver", !visor.length);
+  lienzo.style.height = (y + 96) + "px";
+  if (desplaza) { const ag = $("#agenda"), destino = Math.max(0, hiloY - ag.clientHeight * .26);
+    if (ag.scrollHeight > ag.clientHeight) ag.scrollTo({top:destino, behavior: (sinMov || $("#escala").classList.contains("arrastrando")) ? "auto" : "smooth"}); }
+  // Reloj y escala
+  $("#reloj").innerHTML = hmH(ahora); $("#reloj").dateTime = hm(ahora);
+  const esc = $("#escala"); esc.setAttribute("aria-valuenow", ahora); esc.setAttribute("aria-valuetext", hm(ahora));
+  $("#muesca").style.setProperty("--x", ((ahora - INI) / (FIN - INI) * (esc.clientWidth - 2)) + "px");
+  $("#real").hidden = !(manual && enHorario(realMin())); $("#pista").hidden = !$("#real").hidden;
+  // Banda del móvil
+  const v = visor[0];
+  $("#visorMovil").innerHTML = v ? `<span><b>${v.n}</b>, ${v.t.toLowerCase()}</span><span>${v.s <= ahora ? "ahora" : hm(v.s)}</span>` : `<span>No quedan citas hoy</span>`;
+}
+
+/* La escala de la cabecera mueve la hora (para enseñar cómo avanza el día) */
+const escala = $("#escala");
+function horaDesde(e){ const r = escala.getBoundingClientRect(); const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); return INI + Math.round(p * (FIN - INI) / 5) * 5; }
+function ponHora(m){ m = Math.min(FIN, Math.max(INI, m)); if (m === ahora) return; ahora = m; manual = true; pinta(); }
+escala.addEventListener("pointerdown", e => { escala.setPointerCapture(e.pointerId); escala.classList.add("arrastrando"); ponHora(horaDesde(e)); });
+escala.addEventListener("pointermove", e => { if (escala.hasPointerCapture(e.pointerId)) ponHora(horaDesde(e)); });
+["pointerup","pointercancel"].forEach(t => escala.addEventListener(t, () => escala.classList.remove("arrastrando")));
+escala.addEventListener("keydown", e => {
+  const paso = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5, PageUp:30, PageDown:-30}[e.key];
+  if (paso) { e.preventDefault(); ponHora(ahora + paso); }
+  if (e.key === "Home") { e.preventDefault(); ponHora(INI); }
+  if (e.key === "End") { e.preventDefault(); ponHora(FIN); }
+});
+$("#real").addEventListener("click", () => { manual = false; ahora = realMin(); pinta(); escala.focus(); });
+setInterval(() => { if (!manual && enHorario(realMin()) && realMin() !== ahora) { ahora = realMin(); pinta(false); } }, 5000);
+
+/* ───── Bandeja ───── */
+function giraCifra(n){
+  const c = $("#cifra"), viejo = c.textContent.trim();
+  if (String(n) === viejo) return;
+  if (sinMov) { c.innerHTML = `<span>${n}</span>`; return; }
+  c.classList.remove("gira"); c.innerHTML = `<span>${viejo}</span><span>${n}</span>`;
+  c.offsetHeight; c.classList.add("gira");
+  setTimeout(() => { c.classList.remove("gira"); c.innerHTML = `<span>${n}</span>`; }, 260);
+}
+function pintaBandeja(conGiro){
+  const de = t => Object.entries(HILOS).filter(([k,x]) => x.tipo === t && visible(x));
+  const resp = de("resp"), vivas = resp.filter(([k,x]) => !x.hecha).length;
+  conGiro ? giraCifra(vivas) : ($("#cifra").innerHTML = `<span>${vivas}</span>`);
+  $("#cifraTexto").textContent = vivas === 0 ? "respuestas pendientes ahora mismo" : vivas === 1 ? "respuesta espera a una persona" : "respuestas esperan a una persona";
+  $("#resp").innerHTML = resp.length ? resp.map(([k,x]) => `<li class="fila${x.plegada?" plegada":""}"><div><button type="button" data-abre="${k}" class="${x.hecha?"hecha":""}">
+      <span class="r-linea"><span class="r-nom">${x.n}</span><span class="r-hace">${x.hecha ? "Citada" : x.hace}</span></span>
+      <span class="r-texto">${x.m[x.m.length-1][1]}</span></button></div></li>`).join("")
+    : `<li class="vacio">Nadie espera respuesta. Las que lleguen aparecerán aquí.</li>`;
+  const lista = (t, sel2) => { const xs = de(t); $(sel2 + " ul").innerHTML = xs.map(([k,x]) => `<li><button type="button" data-abre="${k}" class="${x.enviado?"enviado":""}">
+      <span class="p-nom">${x.n}</span><span class="p-dato${x.hoy&&!x.enviado?" hoy":""}">${x.enviado ? "Mensaje enviado hoy" : (x.hoy || x.dato)}</span></button></li>`).join("");
+    return xs.filter(([k,x]) => !x.enviado).length; };
+  const nP = lista("pres", "#plPres"), nI = lista("inac", "#plInac");
+  $("#tPres").innerHTML = `<b>${nP}</b> ${nP === 1 ? "presupuesto" : "presupuestos"} sin respuesta`;
+  $("#tInac").innerHTML = `<b>${nI}</b> ${nI === 1 ? "paciente lleva" : "pacientes llevan"} más de 6 meses sin venir`;
+  const suma = o => Object.entries(o).filter(([w]) => sel === "equipo" || w === sel).reduce((a,[,v]) => a + v, 0);
+  const nS = suma(SEMANA) + resp.filter(([k,x]) => x.hecha).length, nN = suma(SIN_PERMISO);
+  $("#semana").innerHTML = `Esta semana ${nS === 1 ? "ha pedido cita <b>1 paciente</b> que llevaba" : `han pedido cita <b>${nS} pacientes</b> que llevaban`} meses sin venir.`;
+  $("#sinPermiso").textContent = nN === 1 ? "A otro paciente que lleva meses sin venir no se le escribe: no tiene registrado el permiso de seguimiento por WhatsApp."
+    : `A otros ${nN} pacientes que llevan meses sin venir no se les escribe: no tienen registrado el permiso de seguimiento por WhatsApp.`;
+}
+function pliega(boton, abrir){
+  const p = $("#" + boton.getAttribute("aria-controls"));
+  const ab = abrir ?? boton.getAttribute("aria-expanded") !== "true";
+  boton.setAttribute("aria-expanded", ab); p.classList.toggle("abierto", ab);
+}
+$("#rollo").addEventListener("click", e => {
+  const g = e.target.closest(".grupo-tit"); if (g) return pliega(g);
+  const b = e.target.closest("[data-abre]"); if (b) abre(b.dataset.abre, b);
+});
+
+/* ───── Hoja de conversación ───── */
+const esc = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const txt = s => s.replace("{clinica}", clinica());        // texto plano (enlace de WhatsApp)
+const txtH = s => s.replace("{clinica}", esc(clinica()));  // para pintarlo en la página
+function abre(k, origen){
+  const x = HILOS[k]; abierto = k; antes = origen || document.activeElement;
+  if (x.tipo !== "resp") pliega($(`[data-grupo="${x.tipo}"]`), true);
+  $("#hojaNom").textContent = x.n; $("#hojaCtx").textContent = x.ctx + " Paciente de ejemplo.";
+  const chat = $("#chat"), pie = $("#hojaPie");
+  if (x.tipo === "resp") {
+    chat.innerHTML = x.m.map(([d,t,hr]) => `<div class="globo ${d}">${txtH(t)}<small>${hr}${d==="sale"?" ✓✓":""}</small></div>`).join("");
+    pie.innerHTML = x.hecha ? `<p>Marcada como citada.</p>` : `<button class="btn lleno" type="button" id="citar">Marcar como citada</button><p>La respuesta la escribe una persona de la clínica.</p>`;
+  } else {
+    chat.innerHTML = (x.enviado ? "" : `<span class="rotulo">Borrador de ejemplo. El texto lo aprueba antes la clínica.</span>`) +
+      `<div class="globo ${x.enviado ? "sale" : "borrador"}" id="borrador">${txtH(x.b)}<small>${x.enviado ? "ahora ✓✓" : "sin enviar"}</small></div>` +
+      (x.enviado ? `<p class="nota">Simulación: no se ha enviado ningún mensaje.</p>` : "");
+    pie.innerHTML = x.enviado ? `<p>Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`
+      : `<button class="btn lleno" type="button" id="enviar">Enviar mensaje</button><a class="btn" id="prueba" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt(x.b))}">Probar en mi WhatsApp</a><p>«Probar» abre WhatsApp con el texto escrito: el contacto lo eliges tú. En la versión real sale desde el número de la clínica y, como mucho, lleva un recordatorio.</p>`;
+  }
+  $("#hoja").classList.add("abierta"); $("#rollo").inert = true;
+  $("#volver").focus({preventScroll:true});
+}
+function cierra(){
+  if (!abierto) return;
+  $("#hoja").classList.remove("abierta"); $("#rollo").inert = false; abierto = null;
+  if (antes && antes.isConnected) antes.focus({preventScroll:true});
+}
+$("#volver").addEventListener("click", cierra);
+document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
+$("#hojaPie").addEventListener("click", e => {
+  const x = HILOS[abierto]; if (!x) return;
+  if (e.target.id === "citar") {
+    x.hecha = true; const k = abierto; cierra(); pintaBandeja(true);
+    setTimeout(() => { x.plegada = true; const li = $(`#resp [data-abre="${k}"]`); if (li) li.closest(".fila").classList.add("plegada"); }, 900);
+  }
+  if (e.target.id === "enviar") {
+    x.enviado = true; const b = $("#borrador"), r = $("#chat .rotulo");
+    if (r) r.remove(); b.className = "globo sale"; b.querySelector("small").textContent = "ahora ✓";
+    setTimeout(() => { if (b.isConnected) b.querySelector("small").textContent = "ahora ✓✓"; }, 700);
+    $("#chat").insertAdjacentHTML("beforeend", `<p class="nota">Simulación: no se ha enviado ningún mensaje.</p>`);
+    $("#hojaPie").innerHTML = `<p>Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`;
+    pintaBandeja(false); pinta(false);
+  }
+});
+
+/* ───── Móvil: conmutador Pendiente / Hoy ───── */
+document.querySelector(".conmutador").addEventListener("click", e => {
+  const b = e.target.closest("[data-vista]"); if (!b) return;
+  document.body.dataset.vista = b.dataset.vista;
+  document.querySelectorAll(".conmutador button").forEach(x => x.setAttribute("aria-selected", x === b));
+  pinta();
+});
+
+/* ───── Arranque ───── */
+function fileteQuieto(){ const f = $("#filete"); f.classList.add("quieto"); ponFilete(); f.offsetWidth; f.classList.remove("quieto"); }
+ponFilete(); pinta(false); pintaBandeja(false);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fileteQuieto(); pinta(false); });
+addEventListener("resize", () => { fileteQuieto(); pinta(false); });
+requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add("listo"); const ag = $("#agenda"); ag.scrollTop = Math.max(0, parseFloat($("#hilo").style.getPropertyValue("--y")) - ag.clientHeight * .26); }));
+</script>
+</body>
+</html>

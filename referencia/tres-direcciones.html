@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tres direcciones para el panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#1B1C1F;color:#E9E9E6;font-family:"Onest",system-ui,sans-serif;padding:40px 28px 80px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.guia{max-width:1320px;margin:0 auto 34px}
+.guia h1{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.guia p{margin-top:8px;color:#A3A5A8;font-size:15px;max-width:70ch;line-height:1.5}
+.dir{max-width:1320px;margin:0 auto 64px}
+.rotulo{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+.rotulo b{font-size:34px;font-weight:700;letter-spacing:-.03em}
+.rotulo span{font-size:19px;font-weight:600}
+.rotulo em{font-style:normal;color:#A3A5A8;font-size:15px}
+.marco{border-radius:22px;overflow:hidden;position:relative}
+.num{font-variant-numeric:tabular-nums}
+
+/* ============ A · NOCHE ============ */
+.a{font-family:"Onest",system-ui,sans-serif;color:#EEF0FA;padding:26px 30px 30px;
+  background:
+    radial-gradient(880px 520px at 20% 22%,rgba(112,126,255,.26),transparent 62%),
+    radial-gradient(720px 520px at 100% 100%,rgba(255,168,88,.12),transparent 60%),
+    #080A13}
+.a .num{font-variant-numeric:normal}
+.a-top{display:flex;align-items:center;gap:28px;margin-bottom:26px}
+.a-marca{font-size:19px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:baseline;gap:12px}
+.a-marca small{font-size:14px;font-weight:400;color:#8C91AB}
+.a-seg{margin-left:auto;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.a-seg button{padding:9px 18px;border-radius:999px;font-size:14.5px;font-weight:500;color:#A9AEC8;transition:background .2s,color .2s}
+.a-seg button:hover{color:#fff}
+.a-seg .on{background:#EEF0FA;color:#0B0D17;font-weight:600}
+.a-reloj{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.a-cuerpo{display:grid;grid-template-columns:1.62fr 1fr;gap:22px}
+.a-heroe{position:relative;padding:34px 38px 30px;border-radius:30px;
+  background:linear-gradient(155deg,rgba(142,155,255,.22),rgba(255,255,255,.035) 58%);
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 90px -40px rgba(86,102,255,.65)}
+.a-cab{display:flex;align-items:center;gap:14px;font-size:15px;color:#B4B9D6}
+.a-vivo{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 12px;border-radius:999px;background:rgba(142,155,255,.2);color:#DDE1FF;font-weight:600;font-size:14px}
+.a-vivo i{width:8px;height:8px;border-radius:50%;background:#A9B3FF;box-shadow:0 0 0 0 rgba(169,179,255,.7);animation:a-pulso 2.4s ease-out infinite}
+@keyframes a-pulso{to{box-shadow:0 0 0 12px rgba(169,179,255,0)}}
+.a-heroe h2{font-size:92px;font-weight:700;letter-spacing:-.05em;line-height:.96;margin:22px 0 12px}
+.a-trat{font-size:20px;color:#C6CAE2}
+.a-trat b{font-weight:600;color:#fff}
+.a-prog{display:flex;align-items:center;gap:14px;margin:26px 0 24px;font-size:14px;color:#9EA3BF}
+.a-barra{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.a-barra b{display:block;height:100%;width:33%;border-radius:6px;background:linear-gradient(90deg,#7C8BFF,#C3CAFF);transform-origin:left;animation:a-llena 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes a-llena{from{transform:scaleX(0)}}
+.a-alerta{display:flex;align-items:center;gap:20px;padding:18px 20px 18px 22px;border-radius:20px;background:rgba(255,184,92,.11);border:1px solid rgba(255,184,92,.3)}
+.a-alerta strong{display:block;font-size:18px;font-weight:600;color:#FFD9A6;letter-spacing:-.01em}
+.a-alerta span{display:block;margin-top:3px;font-size:14.5px;color:#D9BE9A}
+.a-alerta button{margin-left:auto;white-space:nowrap;padding:12px 20px;border-radius:999px;background:#FFB85C;color:#231503;font-weight:600;font-size:15px;transition:transform .15s,background .15s}
+.a-alerta button:hover{background:#FFC97F;transform:translateY(-1px)}
+.a-sig{margin-top:22px}
+.a-sig h3,.a-der h3{font-size:14px;font-weight:500;color:#8C91AB;margin-bottom:12px}
+.a-fila{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.a-cita{padding:18px 20px;border-radius:20px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);transition:background .2s,transform .2s}
+.a-cita:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}
+.a-cita time{font-size:27px;font-weight:600;letter-spacing:-.03em}
+.a-cita strong{display:block;margin-top:10px;font-size:18px;font-weight:600}
+.a-cita p{margin-top:3px;font-size:14px;color:#9EA3BF}
+.a-cita .a-nota{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:500;background:rgba(142,155,255,.18);color:#CFD4FF}
+.a-der{padding:26px 26px 24px;border-radius:30px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column}
+.a-cifra{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.a-cifra b{font-size:96px;font-weight:700;letter-spacing:-.06em;line-height:.85}
+.a-cifra span{font-size:18px;line-height:1.3;color:#C6CAE2}
+.a-msj{padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);margin-bottom:10px;transition:background .2s}
+.a-msj:hover{background:rgba(255,255,255,.09)}
+.a-msj header{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600}
+.a-msj header i{width:9px;height:9px;border-radius:50%;background:#3DDC84}
+.a-msj header time{margin-left:auto;font-size:13px;font-weight:400;color:#8C91AB}
+.a-msj p{margin-top:6px;font-size:14.5px;line-height:1.45;color:#C6CAE2}
+.a-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.a-tile{padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.a-tile b{font-size:38px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.a-tile span{display:block;margin-top:6px;font-size:13.5px;line-height:1.35;color:#9EA3BF}
+.a-bien{margin-top:auto;padding-top:18px;font-size:14.5px;line-height:1.45;color:#9FE8BF}
+.a-bien b{font-weight:600;color:#C8F7DA}
+
+/* ============ B · BOUTIQUE ============ */
+.b{font-family:"Hanken Grotesk",system-ui,sans-serif;color:#2B1820;background:#E8DFD3;padding:30px 34px 34px}
+.b .ser{font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.b-top{display:flex;align-items:center;gap:28px;margin-bottom:26px}
+.b-marca{font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1}
+.b-fecha{font-size:14.5px;color:#7B6A6E}
+.b-seg{margin-left:auto;display:flex;gap:8px}
+.b-seg button{padding:10px 18px;border-radius:999px;font-size:14.5px;font-weight:500;color:#5A4850;background:rgba(255,255,255,.5);transition:background .2s}
+.b-seg button:hover{background:#fff}
+.b-seg .on{background:#2B1820;color:#F6EFE6}
+.b-reloj{font-size:52px;font-weight:500;line-height:.9}
+.b-cuerpo{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:start}
+.b-agenda{background:#FBF8F3;border-radius:34px;padding:16px 30px 20px;box-shadow:0 1px 0 #fff inset,0 30px 60px -34px rgba(70,40,30,.35)}
+.b-fila{display:grid;grid-template-columns:86px 1fr auto;align-items:baseline;gap:8px;padding:14px 0;border-bottom:1px solid #EDE4D8}
+.b-fila:last-child{border-bottom:0}
+.b-fila time{font-size:25px;font-weight:500;color:#7A2E3B}
+.b-fila strong{font-size:18px;font-weight:600}
+.b-fila p{font-size:14.5px;color:#7B6A6E;margin-top:2px}
+.b-fila em{font-style:normal;font-size:13px;color:#7B6A6E}
+.b-fila.pas time,.b-fila.pas strong{color:#B3A6A2;font-weight:500}
+.b-ahora{margin:14px -52px 14px -52px;padding:30px 52px 30px;border-radius:34px;background:#5A1D2B;color:#F8EEE2;
+  box-shadow:0 44px 70px -36px rgba(90,29,43,.75),0 1px 0 rgba(255,255,255,.14) inset;position:relative}
+.b-ahora .b-cab{display:flex;align-items:baseline;gap:16px;font-size:15px;color:#E2C6BD}
+.b-ahora .b-cab time{font-size:25px;font-weight:500;color:#F3D9A8}
+.b-ahora h2{font-size:92px;font-weight:500;font-style:italic;line-height:.92;letter-spacing:-.02em;margin:10px 0 8px}
+.b-ahora .b-trat{font-size:19px;color:#EBD6CC}
+.b-aviso{display:flex;align-items:center;gap:20px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(248,238,226,.2)}
+.b-aviso p{font-size:24px;font-weight:500;line-height:1.15;color:#F3D9A8}
+.b-aviso button{margin-left:auto;white-space:nowrap;padding:13px 22px;border-radius:999px;background:#F8EEE2;color:#5A1D2B;font-weight:600;font-size:15px;transition:transform .15s}
+.b-aviso button:hover{transform:translateY(-1px)}
+.b-der{display:flex;flex-direction:column;gap:14px}
+.b-caja{background:#FBF8F3;border-radius:30px;padding:24px 26px;box-shadow:0 1px 0 #fff inset,0 26px 50px -34px rgba(70,40,30,.3)}
+.b-cifra{display:flex;align-items:center;gap:18px}
+.b-cifra b{font-size:112px;font-weight:500;line-height:.7;color:#7A2E3B}
+.b-cifra span{font-size:18px;line-height:1.3}
+.b-msj{margin-top:18px;padding-top:16px;border-top:1px solid #EDE4D8}
+.b-msj header{display:flex;align-items:baseline;gap:9px;font-size:16px;font-weight:600}
+.b-msj header time{margin-left:auto;font-size:13px;font-weight:400;color:#7B6A6E}
+.b-msj p{margin-top:5px;font-size:21px;font-style:italic;line-height:1.25;color:#4A333B}
+.b-tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.b-tile b{display:block;font-size:56px;font-weight:500;line-height:.8;color:#2B1820}
+.b-tile span{display:block;margin-top:12px;font-size:14px;line-height:1.35;color:#5A4850}
+.b-bien{background:#2B1820;color:#F1E4D6;border-radius:30px;padding:20px 26px;font-size:15px;line-height:1.45}
+.b-bien b{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:500;color:#F3D9A8;margin-right:4px}
+
+/* ============ C · TABLERO ============ */
+.c{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:#15161A;background:#F2F1EC;padding:26px 28px 28px;--k:2.5px}
+.c-top{display:flex;align-items:center;gap:24px;margin-bottom:22px}
+.c-marca{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.c-fecha{font-size:15px;color:#6C6D72}
+.c-reloj{margin-left:auto;font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:.9}
+.c-cuerpo{display:grid;grid-template-columns:1fr 340px;gap:20px}
+.c-lanes{display:grid;grid-template-columns:52px repeat(3,1fr);gap:14px}
+.c-cab{padding:16px 18px;border-radius:20px;background:#fff;box-shadow:0 12px 30px -22px rgba(20,20,30,.4)}
+.c-cab strong{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.c-cab strong i{width:14px;height:14px;border-radius:5px;background:var(--c)}
+.c-cab span{display:block;margin-top:5px;font-size:14px;color:#6C6D72}
+.c-cab span b{color:var(--c);font-weight:700}
+.c-horas,.c-lane{position:relative;height:calc(250 * var(--k))}
+.c-horas span{position:absolute;right:4px;top:calc((var(--s) - 540) * var(--k) - 9px);font-size:14px;font-weight:600;color:#8B8C90}
+.c-lane{border-radius:18px;background:repeating-linear-gradient(to bottom,rgba(21,22,26,.07) 0 1px,transparent 1px calc(60 * var(--k)))}
+.c-b{position:absolute;left:0;right:0;top:calc((var(--s) - 540) * var(--k));height:calc(var(--d) * var(--k) - 6px);
+  padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 13%,#fff);overflow:hidden;transition:transform .18s,box-shadow .18s}
+.c-b:hover{transform:translateY(-2px);box-shadow:0 14px 26px -16px rgba(20,20,30,.45)}
+.c-b time{font-size:13.5px;font-weight:700;color:var(--c)}
+.c-b strong{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.c-b p{font-size:13.5px;color:#55565B}
+.c-b.pas{background:#E7E6E0}
+.c-b.pas time,.c-b.pas strong,.c-b.pas p{color:#9A9B9E;font-weight:500}
+.c-b.nv{background:transparent;outline:2px dashed #C9C8C2;outline-offset:-2px}
+.c-b.ya{height:auto;min-height:calc(56 * var(--k));z-index:2;padding:14px 16px 14px;border-radius:22px;background:var(--c);color:#fff;
+  box-shadow:0 26px 44px -18px color-mix(in srgb,var(--c) 75%,transparent)}
+.c-b.ya time,.c-b.ya p{color:rgba(255,255,255,.85)}
+.c-b.ya strong{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
+.c-b.ya .c-al{display:block;margin-top:8px;padding:8px 12px;border-radius:12px;background:#FFE14A;color:#1B1500;font-size:14px;font-weight:700;line-height:1.25}
+.c-libre{position:absolute;left:0;right:0;top:calc(101 * var(--k));text-align:center;font-size:14px;font-weight:600;color:#8B8C90}
+.c-ya{position:absolute;left:0;right:0;top:calc(100 * var(--k));height:0;border-top:2px solid #15161A;z-index:1}
+.c-ya b{position:absolute;right:0;top:-12px;padding:3px 8px;border-radius:7px;background:#15161A;color:#fff;font-size:13px;font-weight:700}
+.c-lanes-cuerpo{display:contents}
+.c-der{border-radius:26px;background:#15161A;color:#F2F1EC;padding:24px 22px;display:flex;flex-direction:column}
+.c-cifra b{display:block;font-size:150px;font-weight:800;letter-spacing:-.06em;line-height:.74;color:#FFE14A}
+.c-cifra span{display:block;margin-top:18px;font-size:20px;font-weight:600;line-height:1.2}
+.c-msj{margin-top:14px;padding:14px 16px;border-radius:16px;background:#22242B}
+.c-msj header{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.c-msj header i{width:9px;height:9px;border-radius:50%;background:#3DDC84}
+.c-msj header time{margin-left:auto;font-size:13px;font-weight:500;color:#9A9BA3}
+.c-msj p{margin-top:5px;font-size:14.5px;line-height:1.4;color:#C9CAD0}
+.c-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.c-tile{padding:14px 16px;border-radius:16px;background:#22242B}
+.c-tile b{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:.9}
+.c-tile span{display:block;margin-top:6px;font-size:13.5px;line-height:1.3;color:#C9CAD0}
+.c-bien{margin-top:auto;padding-top:16px;font-size:14.5px;line-height:1.4;color:#9FE8BF}
+
+/* ?solo=a (o b, c): una sola direccion a pantalla completa */
+[data-solo]{padding:0}
+[data-solo] .guia,[data-solo] .dir,[data-solo] .rotulo{display:none}
+[data-solo="a"] #a,[data-solo="b"] #b,[data-solo="c"] #c{display:block;max-width:none;margin:0}
+[data-solo] .marco{border-radius:0;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="guia">
+  <h1>Tres direcciones para el panel</h1>
+  <p>El mismo momento del día (10:40, Pablo T. en consulta) con tres aspectos distintos. Son bocetos para elegir a ojo, con datos de ejemplo: aquí no se pulsa nada. Dime la letra, o mezcla ("la A con las columnas de la C").</p>
+</div>
+
+<!-- ================= A ================= -->
+<section class="dir" id="a">
+  <div class="rotulo"><b>A</b><span>Noche</span><em>Oscuro, con luz y profundidad. Se lee desde la otra punta de recepción.</em></div>
+  <div class="marco a">
+    <div class="a-top">
+      <div class="a-marca">Clínica Ejemplo <small>viernes, 4 de diciembre</small></div>
+      <nav class="a-seg"><button class="on">Todo el equipo</button><button>Dra. Ruiz</button><button>Dr. Salas</button><button>Higiene</button></nav>
+      <div class="a-reloj num">10:40</div>
+    </div>
+    <div class="a-cuerpo">
+      <div>
+        <article class="a-heroe">
+          <div class="a-cab"><span class="a-vivo"><i></i>En consulta</span>desde hace 10 min</div>
+          <h2>Pablo T.</h2>
+          <p class="a-trat">Empaste, con la <b>Dra. Ruiz</b></p>
+          <div class="a-prog num"><span>10:30</span><div class="a-barra"><b></b></div><span>11:00</span></div>
+          <div class="a-alerta">
+            <div><strong>Tiene un presupuesto sin respuesta desde octubre</strong><span>Buen momento para comentárselo antes de que salga.</span></div>
+            <button>Ver el presupuesto</button>
+          </div>
+        </article>
+        <div class="a-sig">
+          <h3>Después</h3>
+          <div class="a-fila">
+            <div class="a-cita"><time class="num">11:00</time><strong>Andrés P.</strong><p>Endodoncia, Dr. Salas</p><span class="a-nota">Vuelve tras 14 meses</span></div>
+            <div class="a-cita"><time class="num">11:15</time><strong>Luis H.</strong><p>Limpieza, higiene</p></div>
+            <div class="a-cita"><time class="num">11:30</time><strong>Nuria C.</strong><p>Revisión de ortodoncia, Dra. Ruiz</p></div>
+          </div>
+        </div>
+      </div>
+      <aside class="a-der">
+        <h3>Pendiente de WhatsApp</h3>
+        <div class="a-cifra"><b class="num">2</b><span>respuestas esperan<br>a una persona</span></div>
+        <div class="a-msj"><header><i></i>Elena V.<time>hace 25 min</time></header><p>¡Qué bien que me lo recordéis! Si puede ser un martes a partir de las 17:00, perfecto.</p></div>
+        <div class="a-msj"><header><i></i>Javier P.<time>hace 2 h</time></header><p>Hola. Sí, me vendría bien. ¿Abrís los viernes por la tarde?</p></div>
+        <div class="a-tiles">
+          <div class="a-tile"><b class="num">3</b><span>presupuestos sin respuesta</span></div>
+          <div class="a-tile"><b class="num">8</b><span>llevan más de 6 meses sin venir</span></div>
+        </div>
+        <p class="a-bien">Esta semana han pedido cita <b>4 pacientes</b> que llevaban meses sin venir.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="dir" id="b">
+  <div class="rotulo"><b>B</b><span>Boutique</span><em>Claro y cálido, con letra elegante. Aspecto de clínica cara.</em></div>
+  <div class="marco b">
+    <div class="b-top">
+      <div><div class="b-marca ser">Clínica Ejemplo</div></div>
+      <div class="b-fecha">viernes, 4 de diciembre</div>
+      <nav class="b-seg"><button class="on">Todo el equipo</button><button>Dra. Ruiz</button><button>Dr. Salas</button><button>Higiene</button></nav>
+      <div class="b-reloj ser num">10:40</div>
+    </div>
+    <div class="b-cuerpo">
+      <div class="b-agenda">
+        <div class="b-fila pas"><time class="ser">9:30</time><div><strong>Ana R.</strong></div><em></em></div>
+        <div class="b-fila pas"><time class="ser">10:00</time><div><strong>Carmen S.</strong></div><em></em></div>
+        <div class="b-ahora">
+          <div class="b-cab"><time class="ser">10:30</time>En consulta desde hace 10 min</div>
+          <h2 class="ser">Pablo T.</h2>
+          <p class="b-trat">Empaste, con la Dra. Ruiz</p>
+          <div class="b-aviso"><p class="ser">Tiene un presupuesto sin respuesta desde octubre</p><button>Ver el presupuesto</button></div>
+        </div>
+        <div class="b-fila"><time class="ser">11:00</time><div><strong>Andrés P.</strong><p>Endodoncia, con el Dr. Salas</p></div><em>Vuelve tras 14 meses</em></div>
+        <div class="b-fila"><time class="ser">11:15</time><div><strong>Luis H.</strong><p>Limpieza, en higiene</p></div><em></em></div>
+        <div class="b-fila"><time class="ser">11:30</time><div><strong>Nuria C.</strong><p>Revisión de ortodoncia, con la Dra. Ruiz</p></div><em></em></div>
+      </div>
+      <aside class="b-der">
+        <div class="b-caja">
+          <div class="b-cifra"><b class="ser">2</b><span>respuestas esperan<br>a una persona</span></div>
+          <div class="b-msj"><header>Elena V.<time>hace 25 min</time></header><p class="ser">«Si puede ser un martes a partir de las 17:00, perfecto.»</p></div>
+          <div class="b-msj"><header>Javier P.<time>hace 2 h</time></header><p class="ser">«¿Abrís los viernes por la tarde?»</p></div>
+        </div>
+        <div class="b-caja b-tiles">
+          <div class="b-tile"><b class="ser">3</b><span>presupuestos sin respuesta</span></div>
+          <div class="b-tile"><b class="ser">8</b><span>llevan más de 6 meses sin venir</span></div>
+        </div>
+        <div class="b-bien"><b>4</b> pacientes que llevaban meses sin venir han pedido cita esta semana.</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="dir" id="c">
+  <div class="rotulo"><b>C</b><span>Tablero</span><em>Una columna por trabajador y un color para cada uno. Lo más parecido a lo que describiste.</em></div>
+  <div class="marco c">
+    <div class="c-top">
+      <div class="c-marca">Clínica Ejemplo</div>
+      <div class="c-fecha">viernes, 4 de diciembre</div>
+      <div class="c-reloj num">10:40</div>
+    </div>
+    <div class="c-cuerpo">
+      <div class="c-lanes">
+        <div></div>
+        <div class="c-cab" style="--c:#2B4BF2"><strong><i></i>Dra. Ruiz</strong><span><b>En consulta</b> con Pablo T.</span></div>
+        <div class="c-cab" style="--c:#F0483E"><strong><i></i>Dr. Salas</strong><span>Libre hasta las 11:00</span></div>
+        <div class="c-cab" style="--c:#0B9A72"><strong><i></i>Higiene</strong><span>Libre hasta las 11:15</span></div>
+
+        <div class="c-horas num">
+          <span style="--s:540">9:00</span><span style="--s:600">10:00</span><span style="--s:660">11:00</span><span style="--s:720">12:00</span><span style="--s:780">13:00</span>
+        </div>
+        <div class="c-lane" style="--c:#2B4BF2">
+          <div class="c-ya"></div>
+          <div class="c-b pas" style="--s:540;--d:30"><time class="num">9:00</time><strong>Marta G.</strong></div>
+          <div class="c-b ya" style="--s:630;--d:30"><time class="num">10:30 Empaste</time><strong>Pablo T.</strong><span class="c-al">Presupuesto sin respuesta desde octubre</span></div>
+          <div class="c-b" style="--s:690;--d:30"><time class="num">11:30</time><strong>Nuria C.</strong><p>Revisión de ortodoncia</p></div>
+          <div class="c-b" style="--s:750;--d:30"><time class="num">12:30</time><strong>Sergio M.</strong><p>Control de implante</p></div>
+        </div>
+        <div class="c-lane" style="--c:#F0483E">
+          <div class="c-ya"></div>
+          <div class="c-b pas nv" style="--s:570;--d:30"><time class="num">9:30</time><strong>Julia M.</strong><p>No vino</p></div>
+          <div class="c-b pas" style="--s:600;--d:30"><time class="num">10:00</time><strong>Carmen S.</strong></div>
+          <div class="c-b" style="--s:660;--d:60"><time class="num">11:00</time><strong>Andrés P.</strong><p>Endodoncia</p><p>Vuelve tras 14 meses</p></div>
+          <div class="c-b" style="--s:750;--d:30"><time class="num">12:30</time><strong>Rosa F.</strong><p>Revisión</p></div>
+        </div>
+        <div class="c-lane" style="--c:#0B9A72">
+          <div class="c-ya"><b class="num">10:40</b></div>
+          <div class="c-b pas" style="--s:570;--d:30"><time class="num">9:30</time><strong>Ana R.</strong></div>
+          <div class="c-b" style="--s:675;--d:30"><time class="num">11:15</time><strong>Luis H.</strong><p>Limpieza</p></div>
+          <div class="c-b" style="--s:735;--d:30"><time class="num">12:15</time><strong>Paula E.</strong><p>Limpieza</p></div>
+        </div>
+      </div>
+      <aside class="c-der">
+        <div class="c-cifra"><b class="num">2</b><span>respuestas de WhatsApp esperan a una persona</span></div>
+        <div class="c-msj"><header><i></i>Elena V.<time>hace 25 min</time></header><p>Si puede ser un martes a partir de las 17:00, perfecto.</p></div>
+        <div class="c-msj"><header><i></i>Javier P.<time>hace 2 h</time></header><p>¿Abrís los viernes por la tarde?</p></div>
+        <div class="c-tiles">
+          <div class="c-tile"><b class="num">3</b><span>presupuestos sin respuesta</span></div>
+          <div class="c-tile"><b class="num">8</b><span>más de 6 meses sin venir</span></div>
+        </div>
+        <p class="c-bien">Esta semana han pedido cita 4 pacientes que llevaban meses sin venir.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+const solo = new URLSearchParams(location.search).get("solo");
+if (solo) document.body.dataset.solo = solo;
+</script>
+</body>
+</html>
