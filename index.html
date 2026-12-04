@@ -1,0 +1,2164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El día de la clínica · Panel de recepción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Paleta Boutique: piedra cálida, marfil, burdeos terciopelo, tinta espresso y oro champán */
+    --piedra:#E8DFD3;
+    --piedra-alta:#EFE8DE;
+    --marfil:#FCF9F4;
+    --linea:#E4D9CB;
+    --linea-fuerte:#D1C2B0;
+    --tinta:#26141B;
+    --tinta-suave:#4A373E;
+    --humo:#635258;
+    --burdeos:#591C2B;
+    --burdeos-osc:#3F101C;
+    --burdeos-luz:#752639;
+    --oro:#F2D6A2;
+    --oro-vivo:#E5BA70;
+    --crema:#FAF2E7;
+    --wa-verde:#2E8B57;
+    --wa-globo:#DCF4D6;
+
+    /* Colores por profesional (calibrados para convivir con la base boutique) */
+    --c-equipo:#26141B;
+    --c-ruiz:#2846A6;
+    --c-salas:#B8442E;
+    --c-hig:#1C6F5A;
+
+    --f-sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --f-ser:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+
+    --e-out:cubic-bezier(.16,1,.3,1);
+    --e-std:cubic-bezier(.4,0,.2,1);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;overflow-x:clip}
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(1200px 640px at 14% -6%,rgba(255,250,242,.62),transparent 62%),
+      radial-gradient(900px 560px at 96% 100%,rgba(122,46,59,.07),transparent 58%),
+      var(--piedra);
+    color:var(--tinta);
+    font:400 15px/1.45 var(--f-sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:clip;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+  a{color:inherit}
+  ul{list-style:none}
+
+  /* Foco de teclado muy visible en claro y en oscuro */
+  :focus-visible{
+    outline:2.5px solid var(--burdeos);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+  .hero :focus-visible,
+  .bien :focus-visible{
+    outline-color:var(--oro);
+  }
+
+  .ser{font-family:var(--f-ser);font-variant-numeric:lining-nums tabular-nums}
+  .num{font-variant-numeric:tabular-nums}
+  .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  /* ───── Contenedor principal ───── */
+  .app{
+    max-width:1440px;
+    margin:0 auto;
+    padding:22px 38px 44px;
+  }
+
+  /* ───── Cabecera ───── */
+  .cab{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    padding-bottom:18px;
+  }
+  .cab-id{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:6px 16px;
+    min-width:0;
+  }
+  .clin-wrap{
+    display:inline-flex;
+    align-items:baseline;
+    gap:8px;
+    max-width:100%;
+  }
+  .clin{
+    font-family:var(--f-ser);
+    font-size:clamp(29px,2.5vw,38px);
+    font-weight:600;
+    line-height:1;
+    letter-spacing:-.01em;
+    color:var(--tinta);
+    border-bottom:1.5px solid transparent;
+    padding-bottom:2px;
+    min-width:3ch;
+    transition:border-color 180ms var(--e-std);
+  }
+  .clin:hover{border-bottom-color:var(--linea-fuerte)}
+  .clin:focus{border-bottom-color:var(--burdeos);outline:none}
+  .clin:focus-visible{outline:2.5px solid var(--burdeos);outline-offset:4px;border-radius:4px}
+  .clin-lapiz{
+    color:var(--humo);
+    opacity:.65;
+    width:14px;
+    height:14px;
+    flex:none;
+    transform:translateY(-2px);
+    pointer-events:none;
+  }
+  .cab-meta{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .fecha{
+    font-size:15px;
+    color:var(--humo);
+    text-transform:capitalize;
+  }
+  .demo-sello{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 11px;
+    border-radius:999px;
+    background:rgba(252,249,244,.75);
+    border:1px solid var(--linea-fuerte);
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.02em;
+    color:var(--tinta-suave);
+    white-space:nowrap;
+  }
+
+  /* Mando de la hora + Reloj monumental */
+  .cab-hora{
+    display:flex;
+    align-items:center;
+    gap:26px;
+    flex:none;
+  }
+  .mando{
+    width:clamp(196px,19vw,268px);
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+  .mando-pista{
+    position:relative;
+    height:28px;
+    padding:0 7px;
+    display:flex;
+    align-items:center;
+    cursor:ew-resize;
+    touch-action:none;
+    user-select:none;
+  }
+  .mando-regla{
+    position:relative;
+    width:100%;
+    height:14px;
+    background:
+      linear-gradient(var(--linea-fuerte),var(--linea-fuerte)) left center/100% 2px no-repeat,
+      repeating-linear-gradient(to right,var(--linea-fuerte) 0 1px,transparent 1px 9.0909%) left bottom/100% 7px no-repeat;
+  }
+  .mando-regla::after{
+    content:"";
+    position:absolute;
+    right:0;
+    bottom:0;
+    width:1px;
+    height:7px;
+    background:var(--linea-fuerte);
+  }
+  .mando-relleno{
+    position:absolute;
+    left:0;
+    top:50%;
+    height:3px;
+    margin-top:-1.5px;
+    width:var(--pct,0%);
+    background:var(--burdeos);
+    border-radius:3px;
+    transition:width 220ms var(--e-out);
+  }
+  .mando-thumb{
+    position:absolute;
+    left:var(--pct,0%);
+    top:50%;
+    width:14px;
+    height:22px;
+    border-radius:999px;
+    background:var(--burdeos);
+    border:2px solid var(--marfil);
+    box-shadow:0 4px 12px rgba(63,16,28,.35);
+    transform:translate(-50%,-50%);
+    transition:left 220ms var(--e-out),transform 160ms var(--e-out),background-color 160ms;
+  }
+  .mando-thumb::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:4px;
+    bottom:4px;
+    width:1.5px;
+    background:var(--oro);
+    transform:translateX(-50%);
+    border-radius:2px;
+  }
+  .mando-pista:hover .mando-thumb{transform:translate(-50%,-50%) scale(1.08);background:var(--burdeos-luz)}
+  .mando-pista.arrastrando .mando-relleno,
+  .mando-pista.arrastrando .mando-thumb{transition:none}
+  .mando-pista.arrastrando .mando-thumb{transform:translate(-50%,-50%) scale(1.12)}
+
+  .mando-pie{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    font-size:12.5px;
+    color:var(--humo);
+    line-height:1.1;
+  }
+  .mando-centro{
+    font-size:12px;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .btn-real{
+    font-size:12px;
+    font-weight:600;
+    color:var(--burdeos);
+    text-decoration:underline;
+    text-underline-offset:2px;
+    white-space:nowrap;
+  }
+  .btn-real:hover{color:var(--tinta)}
+  .btn-real[hidden],.mando-pista-txt[hidden]{display:none}
+
+  .reloj{
+    font-family:var(--f-ser);
+    font-variant-numeric:lining-nums tabular-nums;
+    font-size:clamp(42px,3.8vw,56px);
+    font-weight:600;
+    line-height:.86;
+    letter-spacing:-.02em;
+    color:var(--tinta);
+    min-width:4.4ch;
+    text-align:right;
+  }
+
+  /* ───── Franja de equipo y estado en vivo (C integrado en B) ───── */
+  .equipo{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin-bottom:24px;
+  }
+  .prof{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding:13px 18px 14px;
+    border-radius:20px;
+    background:rgba(252,249,244,.72);
+    border:1px solid rgba(90,29,43,.09);
+    box-shadow:0 1px 0 rgba(255,255,255,.75) inset,0 10px 26px -22px rgba(48,22,28,.45);
+    transition:background-color 180ms var(--e-std),border-color 180ms var(--e-std),transform 180ms var(--e-out),box-shadow 180ms var(--e-std);
+    min-width:0;
+  }
+  .prof:hover{
+    background:var(--marfil);
+    transform:translateY(-1px);
+    box-shadow:0 1px 0 #fff inset,0 14px 28px -20px rgba(48,22,28,.42);
+  }
+  .prof-cab{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:15.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--tinta);
+    min-width:0;
+  }
+  .prof-punto{
+    width:10px;
+    height:10px;
+    border-radius:3px;
+    background:var(--pc,var(--tinta));
+    flex:none;
+  }
+  .prof-nom{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .prof-estado{
+    font-size:13.5px;
+    color:var(--humo);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .prof.ocupado .prof-estado{
+    color:var(--tinta);
+    font-weight:600;
+  }
+  .prof.ocupado .prof-estado b{
+    color:var(--pc,var(--burdeos));
+    font-weight:700;
+  }
+
+  /* Estado seleccionado del filtro de equipo */
+  .prof[aria-selected="true"]{
+    background:var(--tinta);
+    border-color:var(--tinta);
+    color:var(--crema);
+    box-shadow:0 18px 34px -22px rgba(38,20,27,.75);
+  }
+  .prof[aria-selected="true"]:hover{
+    background:#311B24;
+    transform:none;
+  }
+  .prof[aria-selected="true"] .prof-cab{color:var(--crema)}
+  .prof[aria-selected="true"] .prof-punto{
+    box-shadow:0 0 0 2px rgba(250,242,231,.25);
+  }
+  .prof[aria-selected="true"] .prof-estado{color:#D5C5BD}
+  .prof[aria-selected="true"].ocupado .prof-estado{color:var(--crema)}
+  .prof[aria-selected="true"].ocupado .prof-estado b{color:var(--oro)}
+  .prof[aria-selected="true"][data-w="equipo"] .prof-punto{background:var(--oro)}
+
+  /* ───── Cuerpo en 2 columnas ───── */
+  .cuerpo{
+    display:grid;
+    grid-template-columns:minmax(0,1.46fr) minmax(350px,1fr);
+    gap:28px;
+    align-items:start;
+  }
+
+  /* ───── Columna izquierda: Agenda + Heroe burdeos ───── */
+  .agenda-caja{
+    background:var(--marfil);
+    border-radius:32px;
+    border:1px solid rgba(90,29,43,.08);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 28px 60px -36px rgba(56,26,32,.34);
+    padding:16px 30px 24px;
+    position:relative;
+  }
+
+  /* Bloque de pasadas (comprimido y elegante arriba) */
+  .pasadas-wrap{
+    margin-bottom:10px;
+  }
+  .pasadas-wrap:empty{margin-bottom:0}
+  .pasadas-toggle{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:8px 4px 10px;
+    font-size:13.5px;
+    color:var(--humo);
+    border-bottom:1px solid var(--linea);
+    transition:color 160ms;
+  }
+  .pasadas-toggle:hover{color:var(--tinta)}
+  .pasadas-toggle strong{font-weight:600;color:var(--tinta-suave)}
+  .pasadas-toggle .accion{
+    font-weight:600;
+    color:var(--burdeos);
+    white-space:nowrap;
+  }
+  .pasadas-lista{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows 240ms var(--e-out);
+  }
+  .pasadas-lista.abierta{grid-template-rows:1fr}
+  .pasadas-lista > ul{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s 240ms}
+  .pasadas-lista.abierta > ul{visibility:visible;transition:visibility 0s}
+
+  /* Filas de citas (pasadas y futuras) */
+  .cita-fila{
+    display:grid;
+    grid-template-columns:72px minmax(0,1fr) auto;
+    align-items:baseline;
+    gap:6px 14px;
+    padding:14px 4px;
+    border-bottom:1px solid var(--linea);
+  }
+  .cita-fila:last-child{border-bottom:0}
+  .cita-fila time{
+    font-family:var(--f-ser);
+    font-variant-numeric:lining-nums tabular-nums;
+    font-size:25px;
+    font-weight:600;
+    line-height:1;
+    color:var(--burdeos);
+  }
+  .cita-info{min-width:0}
+  .cita-nom{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:18px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--tinta);
+  }
+  .cita-dot{
+    width:8px;
+    height:8px;
+    border-radius:2.5px;
+    background:var(--pc);
+    flex:none;
+  }
+  .cita-det{
+    font-size:14.5px;
+    color:var(--humo);
+    margin-top:2px;
+  }
+  .cita-tag{
+    font-size:13px;
+    font-weight:600;
+    color:var(--tinta-suave);
+    background:var(--piedra-alta);
+    padding:4px 11px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .cita-tag-btn{
+    font-size:13px;
+    font-weight:600;
+    color:var(--burdeos);
+    background:rgba(89,28,43,.09);
+    padding:5px 12px;
+    border-radius:999px;
+    white-space:nowrap;
+    transition:background-color 160ms,color 160ms;
+  }
+  .cita-tag-btn:hover{
+    background:var(--burdeos);
+    color:var(--crema);
+  }
+
+  /* Cita pasada */
+  .cita-fila.pasada{
+    padding:10px 4px;
+  }
+  .cita-fila.pasada time{
+    font-size:20px;
+    color:#9A8B8E;
+    font-weight:500;
+  }
+  .cita-fila.pasada .cita-nom{
+    font-size:15.5px;
+    font-weight:500;
+    color:#7B6C70;
+  }
+  .cita-fila.pasada .cita-dot{opacity:.5}
+  .cita-fila.pasada.no-vino .cita-nom span{
+    text-decoration:line-through;
+    text-decoration-color:rgba(123,108,112,.55);
+  }
+  .tag-novino{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--tinta);
+    border:1px dashed var(--linea-fuerte);
+    background:transparent;
+    padding:3px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  /* Separador de hueco grande (ej. mediodía) */
+  .hueco-sep{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 0 6px;
+    font-size:13px;
+    font-weight:500;
+    color:var(--humo);
+  }
+  .hueco-sep::before,.hueco-sep::after{
+    content:"";
+    height:1px;
+    background:var(--linea);
+    flex:1;
+  }
+
+  /* ───── Héroe en consulta (B burdeos que sobresale + progreso de A + color de C) ───── */
+  .hero{
+    margin:10px -46px 18px;
+    padding:28px 46px 28px;
+    border-radius:32px;
+    color:var(--crema);
+    position:relative;
+    transition:background-color 260ms var(--e-out);
+  }
+  .hero.en-curso{
+    background:
+      radial-gradient(560px 280px at 14% 6%,rgba(242,214,162,.15),transparent 62%),
+      linear-gradient(152deg,var(--burdeos-luz) 0%,var(--burdeos) 46%,var(--burdeos-osc) 100%);
+    box-shadow:
+      0 34px 66px -28px rgba(63,16,28,.66),
+      inset 0 1px 0 rgba(255,242,226,.2);
+  }
+  .hero.proxima,
+  .hero.fin{
+    background:
+      radial-gradient(500px 240px at 12% 0%,rgba(242,214,162,.09),transparent 62%),
+      linear-gradient(155deg,#38222B 0%,#26151C 100%);
+    box-shadow:
+      0 28px 54px -28px rgba(38,20,27,.6),
+      inset 0 1px 0 rgba(255,242,226,.14);
+  }
+
+  .hero-lista{
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  .hero-item + .hero-item{
+    padding-top:22px;
+    border-top:1px solid rgba(250,242,231,.16);
+  }
+  .hero-cab{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px 14px;
+    font-size:14.5px;
+    color:#E4CDC3;
+  }
+  .hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:5px 12px 5px 10px;
+    border-radius:999px;
+    background:rgba(250,242,231,.13);
+    border:1px solid rgba(250,242,231,.14);
+    color:var(--oro);
+    font-weight:600;
+    font-size:13.5px;
+    letter-spacing:.01em;
+  }
+  .hero-badge i{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--oro);
+  }
+  .hero-prof{
+    margin-left:auto;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--crema);
+    padding:4px 11px;
+    border-radius:999px;
+    background:rgba(0,0,0,.22);
+  }
+  .hero-prof i{
+    width:9px;
+    height:9px;
+    border-radius:3px;
+    background:var(--pc);
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.3);
+  }
+  .hero-nom{
+    font-family:var(--f-ser);
+    font-weight:600;
+    font-style:italic;
+    font-size:clamp(54px,5.6vw,84px);
+    line-height:.92;
+    letter-spacing:-.02em;
+    color:#FFF8F0;
+    margin:12px 0 8px;
+  }
+  .hero.multi .hero-nom{
+    font-size:clamp(38px,3.6vw,52px);
+    margin:8px 0 5px;
+  }
+  .hero-trat{
+    font-size:18.5px;
+    color:#ECD8CE;
+  }
+  .hero-trat strong{color:#FFF8F0;font-weight:600}
+
+  /* Barra de progreso de la cita (robada de A, vestida de oro boutique) */
+  .prog{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:12px;
+    margin-top:20px;
+  }
+  .prog-hora{
+    font-family:var(--f-ser);
+    font-variant-numeric:lining-nums tabular-nums;
+    font-size:21px;
+    font-weight:600;
+    color:var(--oro);
+    line-height:1;
+  }
+  .prog-barra{
+    position:relative;
+    height:7px;
+    border-radius:999px;
+    background:rgba(250,242,231,.16);
+    overflow:visible;
+  }
+  .prog-lleno{
+    position:relative;
+    height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg,var(--oro-vivo),#F9E6BF);
+    transition:width 260ms var(--e-out);
+  }
+  .prog-lleno::after{
+    content:"";
+    position:absolute;
+    right:-4px;
+    top:50%;
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background:#FFF7E6;
+    box-shadow:0 0 10px rgba(249,230,191,.75);
+    transform:translateY(-50%);
+  }
+  body.arrastrando .prog-lleno{transition:none}
+  .prog-meta{
+    margin-top:6px;
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    color:#D8BEB3;
+  }
+
+  /* Aviso dentro del bloque burdeos */
+  .hero-aviso{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-top:20px;
+    padding:16px 18px 16px 20px;
+    border-radius:20px;
+    background:rgba(242,214,162,.13);
+    border:1px solid rgba(242,214,162,.32);
+  }
+  .hero-aviso.suave{
+    background:rgba(250,242,231,.08);
+    border-color:rgba(250,242,231,.18);
+  }
+  .hero-aviso-txt{min-width:0}
+  .hero-aviso-txt strong{
+    display:block;
+    font-family:var(--f-ser);
+    font-size:23px;
+    font-weight:600;
+    line-height:1.15;
+    color:var(--oro);
+  }
+  .hero-aviso.suave .hero-aviso-txt strong{
+    font-family:var(--f-sans);
+    font-size:15.5px;
+    font-weight:600;
+    color:var(--crema);
+  }
+  .hero-aviso-txt span{
+    display:block;
+    margin-top:3px;
+    font-size:14px;
+    color:#E7D2C6;
+  }
+  .btn-hero{
+    margin-left:auto;
+    flex:none;
+    white-space:nowrap;
+    padding:12px 20px;
+    border-radius:999px;
+    background:var(--crema);
+    color:var(--burdeos-osc);
+    font-size:14.5px;
+    font-weight:700;
+    box-shadow:0 10px 24px -10px rgba(0,0,0,.45);
+    transition:transform 160ms var(--e-out),background-color 160ms;
+  }
+  .btn-hero:hover{background:#fff;transform:translateY(-1px)}
+  .btn-hero:active{transform:scale(.98)}
+  .btn-hero.sutil{
+    background:rgba(250,242,231,.14);
+    color:var(--crema);
+    box-shadow:none;
+    border:1px solid rgba(250,242,231,.24);
+  }
+  .btn-hero.sutil:hover{background:rgba(250,242,231,.22)}
+
+  .hero-fin-tit{
+    font-family:var(--f-ser);
+    font-style:italic;
+    font-size:44px;
+    font-weight:600;
+    line-height:1;
+    color:var(--oro);
+    margin:10px 0 6px;
+  }
+  .hero-fin-sub{font-size:16px;color:#DECBC2}
+
+  /* Subcabecera "Después" dentro de la agenda */
+  .despues-cab{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:6px 4px 8px;
+    border-bottom:1px solid var(--linea);
+  }
+  .despues-cab h2{
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--humo);
+  }
+  .despues-cab span{font-size:13.5px;color:var(--humo)}
+
+  /* ───── Columna derecha: Pendiente de WhatsApp ───── */
+  .der{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .caja{
+    background:var(--marfil);
+    border-radius:28px;
+    border:1px solid rgba(90,29,43,.08);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 24px 50px -34px rgba(56,26,32,.3);
+    padding:22px 26px 24px;
+  }
+  .der-epigrafe{
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--humo);
+    margin-bottom:14px;
+  }
+
+  /* Cifra monumental de respuestas */
+  .cifra-bloque{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding-bottom:14px;
+  }
+  .cifra{
+    display:block;
+    height:84px;
+    overflow:hidden;
+    font-family:var(--f-ser);
+    font-variant-numeric:lining-nums tabular-nums;
+    font-size:98px;
+    font-weight:600;
+    line-height:80px;
+    color:var(--burdeos);
+    flex:none;
+  }
+  .cifra span{display:block;height:84px}
+  .cifra.gira span{
+    transition:transform 260ms var(--e-out);
+    transform:translateY(-84px);
+  }
+  .cifra-txt{
+    font-size:18.5px;
+    font-weight:500;
+    line-height:1.25;
+    color:var(--tinta);
+    max-width:16ch;
+  }
+
+  /* Lista de respuestas esperando */
+  .resp-lista{
+    display:flex;
+    flex-direction:column;
+  }
+  .resp-fila{
+    display:grid;
+    grid-template-rows:1fr;
+    transition:grid-template-rows 260ms var(--e-std),opacity 240ms linear;
+  }
+  .resp-fila.plegada{grid-template-rows:0fr;opacity:0}
+  .resp-fila > div{overflow:hidden;min-height:0}
+  .resp-fila.plegada > div{visibility:hidden;transition:visibility 0s 260ms}
+  .resp-btn{
+    width:100%;
+    padding:16px 14px 16px 16px;
+    margin-top:8px;
+    border-radius:18px;
+    background:var(--piedra-alta);
+    border:1px solid transparent;
+    transition:background-color 180ms,border-color 180ms,transform 160ms var(--e-out);
+  }
+  .resp-btn:hover{
+    background:#F4EDE3;
+    border-color:var(--linea-fuerte);
+    transform:translateY(-1px);
+  }
+  .resp-btn-cab{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:16px;
+    font-weight:700;
+    color:var(--tinta);
+  }
+  .resp-led{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--wa-verde);
+    flex:none;
+  }
+  .resp-hace{
+    margin-left:auto;
+    font-size:13px;
+    font-weight:500;
+    color:var(--humo);
+    white-space:nowrap;
+  }
+  .resp-cita{
+    margin-top:6px;
+    font-family:var(--f-ser);
+    font-style:italic;
+    font-size:21px;
+    line-height:1.22;
+    color:var(--tinta-suave);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .resp-btn.hecha{background:transparent;border-color:var(--linea)}
+  .resp-btn.hecha .resp-led{background:var(--linea-fuerte)}
+  .resp-btn.hecha .resp-nom{
+    text-decoration:line-through;
+    color:var(--humo);
+  }
+  .resp-vacio{
+    padding:14px 0 4px;
+    border-top:1px solid var(--linea);
+    font-size:14.5px;
+    color:var(--humo);
+  }
+
+  /* Dos bloques interactivos: Presupuestos y +6 meses */
+  .grupos-caja{
+    padding:18px 20px 20px;
+  }
+  .tiles{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .tile-btn{
+    display:flex;
+    flex-direction:column;
+    padding:16px 16px 14px;
+    border-radius:20px;
+    background:var(--piedra-alta);
+    border:1.5px solid transparent;
+    transition:background-color 180ms,border-color 180ms,transform 160ms var(--e-out);
+  }
+  .tile-btn:hover{
+    background:#F4EDE3;
+    border-color:var(--linea-fuerte);
+    transform:translateY(-1px);
+  }
+  .tile-btn[aria-expanded="true"]{
+    background:var(--marfil);
+    border-color:var(--burdeos);
+    box-shadow:0 12px 24px -18px rgba(89,28,43,.45);
+  }
+  .tile-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:8px;
+    width:100%;
+  }
+  .tile-num{
+    font-family:var(--f-ser);
+    font-variant-numeric:lining-nums tabular-nums;
+    font-size:52px;
+    font-weight:600;
+    line-height:.82;
+    color:var(--tinta);
+  }
+  .tile-btn[aria-expanded="true"] .tile-num{color:var(--burdeos)}
+  .tile-mas{
+    width:24px;
+    height:24px;
+    border-radius:999px;
+    border:1px solid var(--linea-fuerte);
+    position:relative;
+    flex:none;
+    margin-top:2px;
+    transition:border-color 180ms,background-color 180ms;
+  }
+  .tile-mas::before,.tile-mas::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:10px;
+    height:1.5px;
+    background:var(--tinta);
+    transform:translate(-50%,-50%);
+    transition:transform 200ms var(--e-out),background-color 180ms;
+  }
+  .tile-mas::after{transform:translate(-50%,-50%) rotate(90deg)}
+  .tile-btn[aria-expanded="true"] .tile-mas{
+    background:var(--burdeos);
+    border-color:var(--burdeos);
+  }
+  .tile-btn[aria-expanded="true"] .tile-mas::before,
+  .tile-btn[aria-expanded="true"] .tile-mas::after{background:var(--crema)}
+  .tile-btn[aria-expanded="true"] .tile-mas::after{transform:translate(-50%,-50%) rotate(0deg)}
+  .tile-lbl{
+    margin-top:10px;
+    font-size:14px;
+    font-weight:500;
+    line-height:1.3;
+    color:var(--tinta-suave);
+  }
+
+  /* Listas desplegables bajo los dos tiles */
+  .pliegue{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows 240ms var(--e-out);
+  }
+  .pliegue.abierto{grid-template-rows:1fr}
+  .pliegue > div{
+    overflow:hidden;
+    min-height:0;
+    visibility:hidden;
+    transition:visibility 0s 240ms;
+  }
+  .pliegue.abierto > div{
+    visibility:visible;
+    transition:visibility 0s;
+  }
+  .pliegue-inner{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--linea);
+  }
+  .pliegue-tit{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    color:var(--humo);
+    margin-bottom:6px;
+  }
+  .pliegue-item{
+    border-bottom:1px solid var(--linea);
+  }
+  .pliegue-item:last-child{border-bottom:0}
+  .pliegue-btn{
+    width:100%;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding:11px 6px;
+    border-radius:10px;
+    transition:background-color 150ms;
+  }
+  .pliegue-btn:hover{background:var(--piedra-alta)}
+  .p-nom{
+    font-size:15.5px;
+    font-weight:600;
+    color:var(--tinta);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .p-dato{
+    font-size:13.5px;
+    color:var(--humo);
+    white-space:nowrap;
+    text-align:right;
+  }
+  .p-dato.hoy{
+    color:var(--burdeos);
+    font-weight:600;
+  }
+  .pliegue-btn.enviado .p-nom{color:var(--humo);font-weight:500}
+  .pliegue-vacio{
+    padding:8px 4px;
+    font-size:14px;
+    color:var(--humo);
+  }
+
+  /* Bloque oscuro semanal (de B) */
+  .bien{
+    background:linear-gradient(155deg,#331C25 0%,var(--tinta) 100%);
+    color:#EFE2D4;
+    border-radius:26px;
+    padding:20px 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    box-shadow:0 22px 44px -28px rgba(38,20,27,.68);
+  }
+  .bien-num{
+    font-family:var(--f-ser);
+    font-variant-numeric:lining-nums tabular-nums;
+    font-size:52px;
+    font-weight:600;
+    line-height:.82;
+    color:var(--oro);
+    flex:none;
+  }
+  .bien-txt{
+    font-size:15px;
+    line-height:1.4;
+    color:#EFE2D4;
+  }
+  .bien-txt strong{color:#FFF8EE;font-weight:600}
+
+  /* Nota RGPD sin permiso */
+  .sin-permiso{
+    padding:2px 8px 0;
+    font-size:13.5px;
+    line-height:1.45;
+    color:var(--humo);
+  }
+
+  /* ───── Hoja deslizable de conversación / borrador ───── */
+  .velo{
+    position:fixed;
+    inset:0;
+    background:rgba(38,20,27,.36);
+    backdrop-filter:blur(3px);
+    opacity:0;
+    visibility:hidden;
+    z-index:40;
+    transition:opacity 240ms var(--e-std),visibility 0s 240ms;
+  }
+  .velo.visible{
+    opacity:1;
+    visibility:visible;
+    transition:opacity 240ms var(--e-std),visibility 0s;
+  }
+  .hoja{
+    position:fixed;
+    top:14px;
+    right:14px;
+    bottom:14px;
+    width:min(490px,calc(100vw - 28px));
+    background:var(--marfil);
+    border-radius:28px;
+    border:1px solid rgba(90,29,43,.12);
+    box-shadow:0 36px 80px -24px rgba(38,20,27,.55);
+    display:flex;
+    flex-direction:column;
+    z-index:50;
+    transform:translateX(calc(100% + 24px));
+    visibility:hidden;
+    transition:transform 280ms var(--e-out),visibility 0s 280ms;
+    overflow:hidden;
+  }
+  .hoja.abierta{
+    transform:translateX(0);
+    visibility:visible;
+    transition:transform 280ms var(--e-out),visibility 0s;
+  }
+  .hoja-cab{
+    padding:22px 26px 18px;
+    border-bottom:1px solid var(--linea);
+    background:var(--piedra-alta);
+  }
+  .volver{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--burdeos);
+    padding:4px 0;
+  }
+  .volver:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+  .hoja-cab h2{
+    font-family:var(--f-ser);
+    font-size:38px;
+    font-weight:600;
+    font-style:italic;
+    line-height:1;
+    color:var(--tinta);
+    margin-top:10px;
+  }
+  .hoja-cab p{
+    font-size:14.5px;
+    line-height:1.45;
+    color:var(--tinta-suave);
+    margin-top:8px;
+  }
+  .chat{
+    flex:1;
+    overflow-y:auto;
+    padding:22px 26px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    background:var(--marfil);
+  }
+  .rotulo-borrador{
+    align-self:flex-end;
+    font-size:13px;
+    font-weight:500;
+    color:var(--humo);
+    margin-bottom:2px;
+  }
+  .globo{
+    max-width:88%;
+    padding:12px 15px 9px;
+    border-radius:16px;
+    font-size:15px;
+    line-height:1.45;
+    color:var(--tinta);
+  }
+  .globo small{
+    display:block;
+    text-align:right;
+    font-size:12px;
+    color:var(--humo);
+    margin-top:5px;
+  }
+  .globo.sale{
+    align-self:flex-end;
+    background:var(--wa-globo);
+    border-bottom-right-radius:4px;
+  }
+  .globo.entra{
+    align-self:flex-start;
+    background:#fff;
+    border:1px solid var(--linea);
+    border-bottom-left-radius:4px;
+  }
+  .globo.borrador{
+    align-self:flex-end;
+    background:var(--piedra-alta);
+    border:1.5px dashed var(--linea-fuerte);
+    border-bottom-right-radius:4px;
+    transition:background-color 200ms,border-color 200ms;
+  }
+  .chat-nota{
+    align-self:center;
+    margin-top:8px;
+    padding:8px 14px;
+    border-radius:999px;
+    background:var(--piedra-alta);
+    font-size:13px;
+    font-weight:600;
+    color:var(--tinta-suave);
+    text-align:center;
+  }
+  .hoja-pie{
+    padding:18px 26px 22px;
+    border-top:1px solid var(--linea);
+    background:var(--piedra-alta);
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 20px;
+    border-radius:999px;
+    font-size:14.5px;
+    font-weight:600;
+    text-decoration:none;
+    border:1.5px solid var(--tinta);
+    color:var(--tinta);
+    background:var(--marfil);
+    transition:background-color 160ms,transform 150ms var(--e-out);
+  }
+  .btn:hover{background:#fff;transform:translateY(-1px)}
+  .btn:active{transform:scale(.98)}
+  .btn.primario{
+    background:var(--burdeos);
+    border-color:var(--burdeos);
+    color:var(--crema);
+  }
+  .btn.primario:hover{background:var(--burdeos-luz);border-color:var(--burdeos-luz)}
+  .hoja-pie-nota{
+    flex-basis:100%;
+    font-size:13.5px;
+    line-height:1.45;
+    color:var(--humo);
+    margin-top:2px;
+  }
+
+  /* ───── Tablet y portátil compacto (1024px) ───── */
+  @media (max-width:1180px){
+    .app{padding:18px 24px 36px}
+    .cab{gap:16px}
+    .cab-hora{gap:18px}
+    .mando{width:190px}
+    .cuerpo{
+      grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);
+      gap:20px;
+    }
+    .agenda-caja{padding:14px 22px 20px;border-radius:26px}
+    .hero{margin:8px -32px 16px;padding:24px 32px;border-radius:26px}
+    .hero-aviso{flex-wrap:wrap;gap:12px}
+    .btn-hero{margin-left:0}
+    .caja{padding:18px 20px 20px;border-radius:24px}
+    .cifra{font-size:84px;height:74px;line-height:70px}
+    .cifra span{height:74px}
+    .cifra.gira span{transform:translateY(-74px)}
+  }
+
+  /* ───── Móvil (390px y pantallas estrechas) ───── */
+  @media (max-width:860px){
+    .app{padding:14px 14px 34px}
+    .cab{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:12px 12px;
+      padding-bottom:14px;
+    }
+    .cab-id{grid-column:1;gap:4px 10px}
+    .cab-hora{display:contents}
+    .reloj{grid-column:2;grid-row:1;align-self:start;font-size:40px}
+    .mando{grid-column:1 / -1;grid-row:2;width:100%}
+    .equipo{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+      margin-bottom:16px;
+    }
+    .prof{padding:11px 13px;border-radius:16px}
+    .prof-cab{font-size:14.5px}
+    .prof-estado{font-size:12.5px}
+
+    .cuerpo{grid-template-columns:1fr;gap:18px}
+    .agenda-caja{padding:12px 14px 16px;border-radius:22px}
+    .hero{margin:8px 0 14px;padding:20px 18px;border-radius:22px}
+    .hero-nom{font-size:48px}
+    .hero.multi .hero-nom{font-size:36px}
+    .hero-prof{margin-left:0}
+    .hero-trat{font-size:16.5px}
+    .hero-aviso{flex-direction:column;align-items:flex-start;padding:14px 15px}
+    .btn-hero{width:100%;text-align:center}
+
+    .cita-fila{
+      grid-template-columns:58px minmax(0,1fr);
+      gap:4px 10px;
+      padding:12px 2px;
+    }
+    .cita-fila time{font-size:21px}
+    .cita-nom{font-size:16.5px}
+    .cita-extra{grid-column:2;justify-self:start;margin-top:4px}
+
+    .caja{padding:18px 16px 18px;border-radius:22px}
+    .tiles{gap:10px}
+    .tile-btn{padding:14px 13px;border-radius:16px}
+    .tile-num{font-size:44px}
+    .bien{padding:18px 18px;border-radius:22px}
+
+    .hoja{
+      top:auto;
+      left:0;
+      right:0;
+      bottom:0;
+      width:100%;
+      height:min(90dvh,720px);
+      border-radius:24px 24px 0 0;
+      transform:translateY(100%);
+    }
+    .hoja.abierta{transform:translateY(0)}
+    .hoja-cab,.chat,.hoja-pie{padding-left:18px;padding-right:18px}
+    .btn{flex:1 1 auto}
+  }
+
+  /* Respeto estricto a prefers-reduced-motion */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;
+      animation-iteration-count:1!important;
+      transition-duration:0ms!important;
+      transition-delay:0ms!important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- Cabecera -->
+  <header class="cab">
+    <h1 class="solo-lector">El día de la clínica</h1>
+    <div class="cab-id">
+      <span class="clin-wrap">
+        <span class="clin" id="clin" contenteditable="true" spellcheck="false" role="textbox" title="Pulsa para cambiar el nombre de la clínica" aria-label="Nombre de la clínica (se puede editar)">Clínica Ejemplo</span>
+        <svg class="clin-lapiz" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M11.3 2.3a1.4 1.4 0 0 1 2 2L5.5 12.1l-3 .9.9-3 7.9-7.7Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+      </span>
+      <div class="cab-meta">
+        <span class="fecha" id="fecha"></span>
+        <span class="demo-sello">Datos de ejemplo</span>
+      </div>
+    </div>
+
+    <div class="cab-hora">
+      <div class="mando">
+        <div class="mando-pista" id="escala" role="slider" tabindex="0" aria-label="Mover la hora del día (demostración)" aria-valuemin="540" aria-valuemax="1200" aria-valuenow="640" aria-valuetext="10:40">
+          <div class="mando-regla">
+            <div class="mando-relleno" id="relleno"></div>
+            <div class="mando-thumb" id="thumb"></div>
+          </div>
+        </div>
+        <div class="mando-pie num">
+          <span>9:00</span>
+          <span class="mando-centro">
+            <span class="mando-pista-txt" id="pista">Mover hora (demo)</span>
+            <button type="button" class="btn-real" id="real" hidden>Volver a la hora real</button>
+          </span>
+          <span>20:00</span>
+        </div>
+      </div>
+      <time class="reloj" id="reloj" datetime="10:40">10:40</time>
+    </div>
+  </header>
+
+  <!-- Selector de equipo + estado en vivo por profesional -->
+  <nav class="equipo" id="equipo" role="tablist" aria-label="Ver el día de"></nav>
+
+  <!-- Cuerpo principal -->
+  <main class="cuerpo">
+    <!-- Columna izquierda: Agenda del día + Paciente(s) en consulta -->
+    <section class="agenda-caja" aria-label="Agenda del día">
+      <div class="pasadas-wrap" id="pasadasWrap"></div>
+      <div id="heroWrap" aria-live="polite"></div>
+      <div id="despuesWrap"></div>
+    </section>
+
+    <!-- Columna derecha: Pendiente de WhatsApp -->
+    <aside class="der" aria-label="Pendiente de WhatsApp">
+      <section class="caja" aria-label="Respuestas que esperan a una persona">
+        <p class="der-epigrafe">Pendiente de WhatsApp</p>
+        <div class="cifra-bloque">
+          <span class="cifra" id="cifra" aria-hidden="true"><span>2</span></span>
+          <p class="cifra-txt" id="cifraTexto" aria-live="polite">respuestas esperan a una persona</p>
+        </div>
+        <ul class="resp-lista" id="resp"></ul>
+      </section>
+
+      <section class="caja grupos-caja" aria-label="Seguimientos pendientes">
+        <div class="tiles">
+          <button type="button" class="tile-btn" id="btnPres" aria-expanded="false" aria-controls="plPres" data-grupo="pres">
+            <span class="tile-top">
+              <span class="tile-num" id="nPres">3</span>
+              <span class="tile-mas" aria-hidden="true"></span>
+            </span>
+            <span class="tile-lbl" id="lPres">presupuestos sin respuesta</span>
+          </button>
+          <button type="button" class="tile-btn" id="btnInac" aria-expanded="false" aria-controls="plInac" data-grupo="inac">
+            <span class="tile-top">
+              <span class="tile-num" id="nInac">8</span>
+              <span class="tile-mas" aria-hidden="true"></span>
+            </span>
+            <span class="tile-lbl" id="lInac">llevan más de 6 meses sin venir</span>
+          </button>
+        </div>
+
+        <div class="pliegue" id="plPres">
+          <div>
+            <div class="pliegue-inner">
+              <p class="pliegue-tit">Presupuestos sin respuesta</p>
+              <ul id="listaPres"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pliegue" id="plInac">
+          <div>
+            <div class="pliegue-inner">
+              <p class="pliegue-tit">Más de 6 meses sin venir</p>
+              <ul id="listaInac"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bien" aria-label="Resumen de la semana">
+        <span class="bien-num" id="semanaNum">4</span>
+        <p class="bien-txt" id="semanaTxt"></p>
+      </section>
+
+      <p class="sin-permiso" id="sinPermiso"></p>
+    </aside>
+  </main>
+</div>
+
+<!-- Hoja de conversación / borrador -->
+<div class="velo" id="velo" aria-hidden="true"></div>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaNom" aria-hidden="true">
+  <div class="hoja-cab">
+    <button type="button" class="volver" id="volver">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 3.2 5.7 8l4.8 4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Volver a pendiente
+    </button>
+    <h2 id="hojaNom"></h2>
+    <p id="hojaCtx"></p>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="hoja-pie" id="hojaPie"></div>
+</div>
+
+<script>
+(() => {
+  /* ───── Datos de ejemplo (reutilizados tal cual del prototipo de referencia) ───── */
+  const EQUIPO = [
+    {k:"equipo", l:"Todo el equipo", c:"var(--c-equipo)"},
+    {k:"ruiz",   l:"Dra. Ruiz",      c:"var(--c-ruiz)"},
+    {k:"salas",  l:"Dr. Salas",      c:"var(--c-salas)"},
+    {k:"hig",    l:"Higiene",        c:"var(--c-hig)"}
+  ];
+  const PROF_MAP = Object.fromEntries(EQUIPO.map(x => [x.k, x]));
+  const QUIEN = {ruiz:"con la Dra. Ruiz", salas:"con el Dr. Salas", hig:"en higiene"};
+  const h = (hh, mm = 0) => hh * 60 + mm;
+
+  const CITAS = [
+    {id:"c1",  w:"ruiz",  s:h(9),     d:30, n:"Marta G.",  t:"Revisión"},
+    {id:"c2",  w:"salas", s:h(9,30),  d:60, n:"Julia M.",  t:"Blanqueamiento", noVino:true},
+    {id:"c3",  w:"ruiz",  s:h(9,30),  d:45, n:"Ana R.",    t:"Primera visita"},
+    {id:"c4",  w:"hig",   s:h(10),    d:30, n:"Carmen S.", t:"Limpieza"},
+    {id:"c5",  w:"ruiz",  s:h(10,30), d:45, n:"Pablo T.",  t:"Empaste", aviso:{alerta:true, corto:"Presupuesto sin respuesta", largo:"Tiene un presupuesto sin respuesta desde octubre.", abre:"q1"}},
+    {id:"c6",  w:"salas", s:h(11),    d:60, n:"Andrés P.", t:"Endodoncia", aviso:{corto:"Vuelve tras 14 meses", largo:"Vuelve después de 14 meses: pidió cita tras el aviso de la semana pasada."}},
+    {id:"c7",  w:"hig",   s:h(11,15), d:30, n:"Luis H.",   t:"Limpieza"},
+    {id:"c8",  w:"ruiz",  s:h(11,30), d:30, n:"Nuria C.",  t:"Revisión de ortodoncia"},
+    {id:"c9",  w:"hig",   s:h(12,15), d:30, n:"Paula E.",  t:"Limpieza"},
+    {id:"c10", w:"ruiz",  s:h(12,30), d:30, n:"Sergio M.", t:"Control de implante"},
+    {id:"c11", w:"salas", s:h(12,30), d:30, n:"Rosa F.",   t:"Revisión"},
+    {id:"c12", w:"ruiz",  s:h(16),    d:45, n:"Irene B.",  t:"Primera visita"},
+    {id:"c13", w:"salas", s:h(16,30), d:45, n:"Daniel V.", t:"Extracción"},
+    {id:"c14", w:"hig",   s:h(17),    d:30, n:"Víctor R.", t:"Limpieza"},
+    {id:"c15", w:"ruiz",  s:h(17),    d:45, n:"Óscar D.",  t:"Empaste"},
+    {id:"c16", w:"salas", s:h(18),    d:30, n:"Alba N.",   t:"Revisión"}
+  ];
+
+  const HILOS = {
+    r1:{tipo:"resp", w:"ruiz", n:"Elena V.", hace:"hace 25 min", ctx:"Ha contestado al aviso de su revisión anual.",
+        m:[["sale","Hola, Elena. Te escribimos de {clinica}. Ya toca tu revisión anual. ¿Te buscamos cita esta semana o la siguiente? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+           ["entra","¡Qué bien que me lo recordéis! Si puede ser un martes a partir de las 17:00, perfecto.","hace 25 min"]]},
+    r2:{tipo:"resp", w:"salas", n:"Javier P.", hace:"hace 2 h", ctx:"Ha contestado al aviso y espera respuesta.",
+        m:[["sale","Hola, Javier. Somos de {clinica}. Ha pasado más de un año desde tu última revisión. ¿Te buscamos un hueco? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+           ["entra","Hola. Sí, me vendría bien. ¿Abrís los viernes por la tarde?","hace 2 h"]]},
+    q1:{tipo:"pres", w:"ruiz", n:"Pablo T.", dato:"Corona, octubre", hoy:"Viene hoy a las 10:30", ctx:"Presupuesto de una corona entregado en octubre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+        b:"Hola, Pablo. Te escribimos de {clinica}. En octubre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+    q2:{tipo:"pres", w:"ruiz", n:"Inés L.", dato:"Ortodoncia, septiembre", ctx:"Presupuesto de ortodoncia entregado en septiembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+        b:"Hola, Inés. Te escribimos de {clinica}. En septiembre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+    q3:{tipo:"pres", w:"salas", n:"Marcos G.", dato:"Implante, noviembre", ctx:"Presupuesto de un implante entregado en noviembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+        b:"Hola, Marcos. Te escribimos de {clinica}. Hace unas semanas te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."}
+  };
+
+  [
+    ["Raquel S.",14,"ruiz"],
+    ["Tomás B.",12,"salas"],
+    ["Lorena P.",11,"hig"],
+    ["Emilio C.",10,"ruiz"],
+    ["Sara J.",9,"hig"],
+    ["Gonzalo R.",8,"salas"],
+    ["Beatriz M.",8,"ruiz"],
+    ["Íker A.",7,"hig"]
+  ].forEach(([n, meses, w], i) => {
+    HILOS["i" + (i + 1)] = {
+      tipo:"inac",
+      w,
+      n,
+      dato:meses + " meses",
+      ctx:"Lleva " + meses + " meses sin venir. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, " + n.split(" ")[0] + ". Te escribimos de {clinica}. Ha pasado más de " + (meses >= 12 ? "un año" : "medio año") + " desde tu última visita y conviene hacer una revisión. ¿Te buscamos un hueco esta semana o la que viene? Si prefieres que no te escribamos, responde BAJA."
+    };
+  });
+
+  const SEMANA = {ruiz:2, salas:1, hig:1};
+  const SIN_PERMISO = {ruiz:2, salas:2, hig:1};
+
+  /* ───── Utilidades y estado ───── */
+  const $ = s => document.querySelector(s);
+  const INI = 540, FIN = 1200;
+  const sinMov = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const realMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const enHorario = m => m >= INI && m <= FIN - 30;
+  const hm = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const clinica = () => ($("#clin").textContent.replace(/\s+/g, " ").trim() || "la clínica");
+  const txt = s => s.replace("{clinica}", clinica());
+  const txtH = s => s.replace("{clinica}", esc(clinica()));
+  const visible = x => sel === "equipo" || x.w === sel;
+
+  let sel = "equipo";
+  let ahora = enHorario(realMin()) ? realMin() : h(10, 40);
+  let manual = false;
+  let pasadasAbiertas = false;
+  let abierto = null;
+  let antes = null;
+  let ultimaFirmaAgenda = "";
+
+  /* ───── Cabecera: fecha y nombre editable de la clínica ───── */
+  $("#fecha").textContent = new Intl.DateTimeFormat("es-ES", {
+    weekday:"long", day:"numeric", month:"long"
+  }).format(new Date());
+
+  try {
+    const guardado = localStorage.getItem("clin");
+    if (guardado) $("#clin").textContent = guardado;
+  } catch (e) {}
+
+  $("#clin").addEventListener("input", () => {
+    const limpio = $("#clin").textContent.replace(/[\r\n]+/g, " ");
+    try { localStorage.setItem("clin", limpio.trim()); } catch (e) {}
+    if (abierto) pintaHoja(abierto);
+  });
+  $("#clin").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); e.target.blur(); }
+  });
+  $("#clin").addEventListener("paste", e => {
+    e.preventDefault();
+    const plano = (e.clipboardData || window.clipboardData).getData("text").replace(/[\r\n]+/g, " ");
+    if (document.execCommand) {
+      document.execCommand("insertText", false, plano);
+    } else {
+      $("#clin").textContent = plano;
+    }
+  });
+  $("#clin").addEventListener("blur", () => {
+    const t = $("#clin").textContent.replace(/\s+/g, " ").trim();
+    $("#clin").textContent = t || "Clínica Ejemplo";
+    try { localStorage.setItem("clin", $("#clin").textContent); } catch (e) {}
+    if (abierto) pintaHoja(abierto);
+  });
+
+  /* ───── Franja de equipo con estado en vivo por trabajador ───── */
+  const equipoEl = $("#equipo");
+  equipoEl.innerHTML = EQUIPO.map(p => `
+    <button type="button" class="prof" role="tab" data-w="${p.k}" aria-selected="${p.k === sel}" style="--pc:${p.c}">
+      <span class="prof-cab"><i class="prof-punto" aria-hidden="true"></i><span class="prof-nom">${p.l}</span></span>
+      <span class="prof-estado" data-est="${p.k}"></span>
+    </button>
+  `).join("");
+
+  equipoEl.addEventListener("click", e => {
+    const b = e.target.closest("[data-w]");
+    if (!b) return;
+    sel = b.dataset.w;
+    pasadasAbiertas = false;
+    equipoEl.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+    ultimaFirmaAgenda = "";
+    pintaTodo(true);
+  });
+
+  equipoEl.addEventListener("keydown", e => {
+    const tabs = [...equipoEl.querySelectorAll("[role='tab']")];
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    }
+  });
+
+  function pintaEquipo() {
+    const activosTodos = CITAS.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d);
+    const sigTodos = CITAS.find(c => !c.noVino && c.s > ahora);
+
+    const btnEq = equipoEl.querySelector('[data-w="equipo"]');
+    const estEq = btnEq.querySelector('[data-est="equipo"]');
+    btnEq.classList.toggle("ocupado", activosTodos.length > 0);
+    if (activosTodos.length === 1) {
+      estEq.innerHTML = `<b>1 en consulta</b> · ${esc(activosTodos[0].n)}`;
+    } else if (activosTodos.length > 1) {
+      estEq.innerHTML = `<b>${activosTodos.length} en consulta</b> ahora`;
+    } else if (sigTodos) {
+      estEq.textContent = `Siguiente cita a las ${hm(sigTodos.s)}`;
+    } else {
+      estEq.textContent = "Sin más citas hoy";
+    }
+
+    ["ruiz", "salas", "hig"].forEach(w => {
+      const lista = CITAS.filter(c => c.w === w && !c.noVino);
+      const act = lista.find(c => c.s <= ahora && ahora < c.s + c.d);
+      const sig = lista.find(c => c.s > ahora);
+      const btn = equipoEl.querySelector(`[data-w="${w}"]`);
+      const est = btn.querySelector(`[data-est="${w}"]`);
+      btn.classList.toggle("ocupado", Boolean(act));
+      if (act) {
+        est.innerHTML = `<b>En consulta</b> · ${esc(act.n)}`;
+      } else if (sig) {
+        est.textContent = `Libre hasta las ${hm(sig.s)}`;
+      } else {
+        est.textContent = "Sin más citas hoy";
+      }
+    });
+  }
+
+  /* ───── Reloj y mando de la hora ───── */
+  function pintaReloj() {
+    const pct = ((ahora - INI) / (FIN - INI)) * 100;
+    $("#reloj").textContent = hm(ahora);
+    $("#reloj").dateTime = hm(ahora);
+    $("#relleno").style.setProperty("--pct", pct + "%");
+    $("#thumb").style.setProperty("--pct", pct + "%");
+    const escEl = $("#escala");
+    escEl.setAttribute("aria-valuenow", String(ahora));
+    escEl.setAttribute("aria-valuetext", hm(ahora));
+
+    const realEnHorario = enHorario(realMin());
+    const btnReal = $("#real");
+    const pista = $("#pista");
+    if (manual && realEnHorario) {
+      btnReal.textContent = "Volver a la hora real";
+      btnReal.hidden = false;
+      pista.hidden = true;
+    } else if (manual && !realEnHorario && ahora !== h(10, 40)) {
+      btnReal.textContent = "Volver a las 10:40";
+      btnReal.hidden = false;
+      pista.hidden = true;
+    } else {
+      btnReal.hidden = true;
+      pista.hidden = false;
+    }
+  }
+
+  const escala = $("#escala");
+  function horaDesde(e) {
+    const r = $("#escala .mando-regla").getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    return INI + Math.round((p * (FIN - INI)) / 5) * 5;
+  }
+  function ponHora(m) {
+    m = Math.min(FIN, Math.max(INI, m));
+    if (m === ahora) return;
+    ahora = m;
+    manual = true;
+    pintaTodo(false);
+  }
+  escala.addEventListener("pointerdown", e => {
+    escala.setPointerCapture(e.pointerId);
+    escala.classList.add("arrastrando");
+    document.body.classList.add("arrastrando");
+    ponHora(horaDesde(e));
+  });
+  escala.addEventListener("pointermove", e => {
+    if (escala.hasPointerCapture(e.pointerId)) ponHora(horaDesde(e));
+  });
+  ["pointerup", "pointercancel"].forEach(ev => {
+    escala.addEventListener(ev, () => {
+      escala.classList.remove("arrastrando");
+      document.body.classList.remove("arrastrando");
+    });
+  });
+  escala.addEventListener("keydown", e => {
+    const paso = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5, PageUp:30, PageDown:-30}[e.key];
+    if (paso) { e.preventDefault(); ponHora(ahora + paso); }
+    if (e.key === "Home") { e.preventDefault(); ponHora(INI); }
+    if (e.key === "End") { e.preventDefault(); ponHora(FIN); }
+  });
+  $("#real").addEventListener("click", () => {
+    manual = false;
+    ahora = enHorario(realMin()) ? realMin() : h(10, 40);
+    pintaTodo(false);
+    escala.focus();
+  });
+
+  setInterval(() => {
+    if (!manual && enHorario(realMin()) && realMin() !== ahora) {
+      ahora = realMin();
+      pintaTodo(false);
+    }
+  }, 5000);
+
+  /* ───── Agenda + Héroe burdeos con barra de progreso ───── */
+  function renderFilaCita(c, esPasada) {
+    const dot = sel === "equipo" ? `<i class="cita-dot" style="--pc:${PROF_MAP[c.w].c}" aria-hidden="true"></i>` : "";
+    const meta = c.t + (sel === "equipo" ? ", " + QUIEN[c.w] : "");
+    let extra = "";
+    if (esPasada) {
+      if (c.noVino) extra = `<span class="cita-extra tag-novino">No vino</span>`;
+    } else if (c.aviso) {
+      const enviado = Boolean(c.aviso.abre && HILOS[c.aviso.abre].enviado);
+      if (c.aviso.abre) {
+        extra = `<button type="button" class="cita-extra cita-tag-btn" data-abre="${c.aviso.abre}">${enviado ? "Presupuesto: escrito hoy" : esc(c.aviso.corto)}</button>`;
+      } else {
+        extra = `<span class="cita-extra cita-tag">${esc(c.aviso.corto)}</span>`;
+      }
+    }
+    return `
+      <li class="cita-fila${esPasada ? " pasada" : ""}${esPasada && c.noVino ? " no-vino" : ""}">
+        <time datetime="${hm(c.s)}">${hm(c.s)}</time>
+        <div class="cita-info">
+          <p class="cita-nom">${dot}<span>${esc(c.n)}</span></p>
+          ${esPasada ? "" : `<p class="cita-det">${esc(meta)}</p>`}
+        </div>
+        ${extra}
+      </li>
+    `;
+  }
+
+  function actualizaProgresoHero(enCurso) {
+    enCurso.forEach(c => {
+      const item = document.querySelector(`[data-hero-id="${c.id}"]`);
+      if (!item) return;
+      const trans = ahora - c.s;
+      const rest = c.s + c.d - ahora;
+      const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
+      const lleno = item.querySelector(".prog-lleno");
+      const estadoTxt = item.querySelector("[data-hero-trans]");
+      const restTxt = item.querySelector("[data-hero-rest]");
+      if (lleno) lleno.style.width = pct.toFixed(1) + "%";
+      if (estadoTxt) estadoTxt.textContent = trans < 1 ? "Acaba de entrar en consulta" : `En consulta desde hace ${trans} min`;
+      if (restTxt) restTxt.textContent = rest <= 1 ? "Termina en 1 min" : `Quedan ${rest} min`;
+    });
+  }
+
+  function pintaAgenda() {
+    const vis = CITAS.filter(visible);
+    const enCurso = vis.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d);
+    const proxima = !enCurso.length ? vis.find(c => !c.noVino && c.s > ahora) : null;
+    const heroIds = enCurso.length ? enCurso.map(c => c.id) : (proxima ? [proxima.id] : []);
+    const heroSet = new Set(heroIds);
+
+    const pasadas = vis.filter(c => !heroSet.has(c.id) && (c.s + c.d <= ahora || (c.noVino && c.s <= ahora)));
+    const despues = vis.filter(c => !heroSet.has(c.id) && !pasadas.includes(c));
+
+    const q1Sent = Boolean(HILOS.q1.enviado);
+    const firma = [
+      sel,
+      enCurso.length ? "vivo" : (proxima ? "prox" : "fin"),
+      heroIds.join(","),
+      pasadas.map(c => c.id).join(","),
+      pasadasAbiertas ? "1" : "0",
+      q1Sent ? "s" : "n",
+      !enCurso.length && proxima ? String(proxima.s - ahora) : ""
+    ].join("|");
+
+    if (firma === ultimaFirmaAgenda && enCurso.length) {
+      actualizaProgresoHero(enCurso);
+      return;
+    }
+    ultimaFirmaAgenda = firma;
+
+    /* 1. Pasadas */
+    const pasadasWrap = $("#pasadasWrap");
+    if (!pasadas.length) {
+      pasadasWrap.innerHTML = "";
+    } else if (pasadas.length <= 2) {
+      pasadasWrap.innerHTML = `<ul>${pasadas.map(c => renderFilaCita(c, true)).join("")}</ul>`;
+    } else {
+      const noVinieron = pasadas.filter(c => c.noVino).length;
+      const detalle = noVinieron ? ` · ${noVinieron} no vino` : "";
+      pasadasWrap.innerHTML = `
+        <button type="button" class="pasadas-toggle" id="togglePasadas" aria-expanded="${pasadasAbiertas}" aria-controls="listaPasadas">
+          <span><strong>${pasadas.length} citas anteriores</strong>${detalle}</span>
+          <span class="accion">${pasadasAbiertas ? "Ocultar" : "Ver"}</span>
+        </button>
+        <div class="pasadas-lista${pasadasAbiertas ? " abierta" : ""}" id="listaPasadas">
+          <ul>${pasadas.map(c => renderFilaCita(c, true)).join("")}</ul>
+        </div>
+      `;
+    }
+
+    /* 2. Héroe central */
+    const heroWrap = $("#heroWrap");
+    if (enCurso.length) {
+      const multi = enCurso.length > 1;
+      heroWrap.innerHTML = `
+        <div class="hero en-curso${multi ? " multi" : ""}">
+          <div class="hero-lista">
+            ${enCurso.map(c => {
+              const trans = ahora - c.s;
+              const rest = c.s + c.d - ahora;
+              const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
+              const prof = PROF_MAP[c.w];
+              const escrito = Boolean(c.aviso && c.aviso.abre && HILOS[c.aviso.abre].enviado);
+              const esAlerta = Boolean(c.aviso && c.aviso.alerta) && !escrito;
+              const avisoHtml = c.aviso ? `
+                <div class="hero-aviso${esAlerta ? "" : " suave"}">
+                  <div class="hero-aviso-txt">
+                    <strong>${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : c.aviso.largo)}</strong>
+                    ${esAlerta ? `<span>Buen momento para comentárselo antes de que salga.</span>` : ""}
+                  </div>
+                  ${c.aviso.abre ? `<button type="button" class="btn-hero${escrito ? " sutil" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>` : ""}
+                </div>
+              ` : "";
+
+              return `
+                <article class="hero-item" data-hero-id="${c.id}">
+                  <div class="hero-cab">
+                    <span class="hero-badge"><i aria-hidden="true"></i>En consulta</span>
+                    <span data-hero-trans>${trans < 1 ? "Acaba de entrar en consulta" : `En consulta desde hace ${trans} min`}</span>
+                    <span class="hero-prof" style="--pc:${prof.c}"><i aria-hidden="true"></i>${prof.l}</span>
+                  </div>
+                  <h2 class="hero-nom">${esc(c.n)}</h2>
+                  <p class="hero-trat"><strong>${esc(c.t)}</strong>${sel === "equipo" ? `, ${QUIEN[c.w]}` : ""}</p>
+                  <div class="prog">
+                    <span class="prog-hora">${hm(c.s)}</span>
+                    <div class="prog-barra" aria-hidden="true">
+                      <div class="prog-lleno" style="width:${pct.toFixed(1)}%"></div>
+                    </div>
+                    <span class="prog-hora">${hm(c.s + c.d)}</span>
+                  </div>
+                  <div class="prog-meta">
+                    <span>Duración prevista: ${c.d} min</span>
+                    <span data-hero-rest>${rest <= 1 ? "Termina en 1 min" : `Quedan ${rest} min`}</span>
+                  </div>
+                  ${avisoHtml}
+                </article>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    } else if (proxima) {
+      const falta = proxima.s - ahora;
+      const prof = PROF_MAP[proxima.w];
+      const escrito = Boolean(proxima.aviso && proxima.aviso.abre && HILOS[proxima.aviso.abre].enviado);
+      const esAlerta = Boolean(proxima.aviso && proxima.aviso.alerta) && !escrito;
+      const avisoHtml = proxima.aviso ? `
+        <div class="hero-aviso${esAlerta ? "" : " suave"}">
+          <div class="hero-aviso-txt">
+            <strong>${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : proxima.aviso.largo)}</strong>
+            ${esAlerta ? `<span>Conviene tenerlo a mano antes de que entre.</span>` : ""}
+          </div>
+          ${proxima.aviso.abre ? `<button type="button" class="btn-hero${escrito ? " sutil" : ""}" data-abre="${proxima.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>` : ""}
+        </div>
+      ` : "";
+      heroWrap.innerHTML = `
+        <div class="hero proxima">
+          <article class="hero-item">
+            <div class="hero-cab">
+              <span class="hero-badge"><i aria-hidden="true"></i>${falta <= 60 ? `Entra en ${falta} min` : `Siguiente cita · ${hm(proxima.s)}`}</span>
+              <span>Ahora no hay nadie en consulta</span>
+              <span class="hero-prof" style="--pc:${prof.c}"><i aria-hidden="true"></i>${prof.l}</span>
+            </div>
+            <h2 class="hero-nom">${esc(proxima.n)}</h2>
+            <p class="hero-trat"><strong>${esc(proxima.t)}</strong>${sel === "equipo" ? `, ${QUIEN[proxima.w]}` : ""} · ${hm(proxima.s)}–${hm(proxima.s + proxima.d)}</p>
+            ${avisoHtml}
+          </article>
+        </div>
+      `;
+    } else {
+      heroWrap.innerHTML = `
+        <div class="hero fin">
+          <div class="hero-cab">
+            <span class="hero-badge"><i aria-hidden="true"></i>Jornada completada</span>
+          </div>
+          <h2 class="hero-fin-tit">No quedan citas hoy.</h2>
+          <p class="hero-fin-sub">Todas las consultas previstas para ${sel === "equipo" ? "el equipo" : PROF_MAP[sel].l} ya han terminado.</p>
+        </div>
+      `;
+    }
+
+    /* 3. Siguientes citas ("Después") */
+    const despuesWrap = $("#despuesWrap");
+    if (!despues.length) {
+      despuesWrap.innerHTML = "";
+    } else {
+      let prevFin = enCurso.length ? Math.max(...enCurso.map(c => c.s + c.d)) : (proxima ? proxima.s + proxima.d : null);
+      const items = despues.map(c => {
+        let sep = "";
+        if (prevFin !== null && c.s - prevFin >= 60) {
+          sep = `<li class="hueco-sep" aria-hidden="true"><span>Sin citas hasta las ${hm(c.s)}</span></li>`;
+        }
+        prevFin = Math.max(prevFin ?? 0, c.s + c.d);
+        return sep + renderFilaCita(c, false);
+      }).join("");
+
+      despuesWrap.innerHTML = `
+        <div class="despues-cab">
+          <h2>Después</h2>
+          <span>${despues.length === 1 ? "1 cita restante" : `${despues.length} citas restantes`}</span>
+        </div>
+        <ul>${items}</ul>
+      `;
+    }
+  }
+
+  /* Eventos de la agenda */
+  $(".agenda-caja").addEventListener("click", e => {
+    const t = e.target.closest("#togglePasadas");
+    if (t) {
+      pasadasAbiertas = !pasadasAbiertas;
+      ultimaFirmaAgenda = "";
+      pintaAgenda();
+      const nuevoToggle = $("#togglePasadas");
+      if (nuevoToggle) nuevoToggle.focus();
+      return;
+    }
+    const b = e.target.closest("[data-abre]");
+    if (b) abre(b.dataset.abre, b);
+  });
+
+  /* ───── Columna derecha: Pendiente de WhatsApp ───── */
+  function giraCifra(n) {
+    const c = $("#cifra");
+    const viejo = c.textContent.trim();
+    if (String(n) === viejo) return;
+    if (sinMov) {
+      c.innerHTML = `<span>${n}</span>`;
+      return;
+    }
+    c.classList.remove("gira");
+    c.innerHTML = `<span>${viejo}</span><span>${n}</span>`;
+    c.offsetHeight;
+    c.classList.add("gira");
+    setTimeout(() => {
+      c.classList.remove("gira");
+      c.innerHTML = `<span>${n}</span>`;
+    }, 270);
+  }
+
+  function pintaBandeja(conGiro) {
+    const de = tipo => Object.entries(HILOS).filter(([, x]) => x.tipo === tipo && visible(x));
+    const resp = de("resp");
+    const respVisibles = resp.filter(([, x]) => !x.plegada);
+    const vivas = resp.filter(([, x]) => !x.hecha).length;
+
+    if (conGiro) giraCifra(vivas);
+    else $("#cifra").innerHTML = `<span>${vivas}</span>`;
+
+    $("#cifraTexto").textContent = vivas === 0
+      ? "respuestas pendientes ahora mismo"
+      : vivas === 1
+        ? "respuesta espera a una persona"
+        : "respuestas esperan a una persona";
+
+    $("#resp").innerHTML = respVisibles.length
+      ? respVisibles.map(([k, x]) => {
+          const ultimo = x.m[x.m.length - 1][1];
+          const dot = sel === "equipo" ? `<i class="cita-dot" style="--pc:${PROF_MAP[x.w].c}" aria-hidden="true"></i>` : "";
+          return `
+            <li class="resp-fila">
+              <div>
+                <button type="button" class="resp-btn${x.hecha ? " hecha" : ""}" data-abre="${k}">
+                  <span class="resp-btn-cab">
+                    <i class="resp-led" aria-hidden="true"></i>
+                    <span class="resp-nom">${esc(x.n)}</span>
+                    ${dot}
+                    <span class="resp-hace">${x.hecha ? "Citada" : esc(x.hace)}</span>
+                  </span>
+                  <span class="resp-cita">«${esc(ultimo)}»</span>
+                </button>
+              </div>
+            </li>
+          `;
+        }).join("")
+      : `<li class="resp-vacio">Nadie espera respuesta. Las que lleguen aparecerán aquí.</li>`;
+
+    const pintaLista = (tipo, selector) => {
+      const xs = de(tipo);
+      const ul = $(selector);
+      ul.innerHTML = xs.length
+        ? xs.map(([k, x]) => {
+            const dot = sel === "equipo" ? `<i class="cita-dot" style="--pc:${PROF_MAP[x.w].c}" aria-hidden="true"></i>` : "";
+            return `
+              <li class="pliegue-item">
+                <button type="button" class="pliegue-btn${x.enviado ? " enviado" : ""}" data-abre="${k}">
+                  <span class="p-nom">${dot}${esc(x.n)}</span>
+                  <span class="p-dato${x.hoy && !x.enviado ? " hoy" : ""}">${x.enviado ? "Mensaje enviado hoy" : esc(x.hoy || x.dato)}</span>
+                </button>
+              </li>
+            `;
+          }).join("")
+        : `<li class="pliegue-vacio">Ningún paciente pendiente en esta selección.</li>`;
+      return xs.filter(([, x]) => !x.enviado).length;
+    };
+
+    const nP = pintaLista("pres", "#listaPres");
+    const nI = pintaLista("inac", "#listaInac");
+    $("#nPres").textContent = String(nP);
+    $("#lPres").textContent = nP === 1 ? "presupuesto sin respuesta" : "presupuestos sin respuesta";
+    $("#nInac").textContent = String(nI);
+    $("#lInac").textContent = nI === 1 ? "lleva más de 6 meses sin venir" : "llevan más de 6 meses sin venir";
+
+    const suma = obj => Object.entries(obj).filter(([w]) => sel === "equipo" || w === sel).reduce((a, [, v]) => a + v, 0);
+    const nS = suma(SEMANA) + resp.filter(([, x]) => x.hecha).length;
+    const nN = suma(SIN_PERMISO);
+
+    $("#semanaNum").textContent = String(nS);
+    $("#semanaTxt").innerHTML = nS === 1
+      ? `<strong>1 paciente</strong> que llevaba meses sin venir ha pedido cita esta semana.`
+      : `<strong>${nS} pacientes</strong> que llevaban meses sin venir han pedido cita esta semana.`;
+
+    $("#sinPermiso").textContent = nN === 1
+      ? "A otro paciente que lleva meses sin venir no se le escribe: no tiene registrado el permiso de seguimiento por WhatsApp."
+      : `A otros ${nN} pacientes que llevan meses sin venir no se les escribe: no tienen registrado el permiso de seguimiento por WhatsApp.`;
+  }
+
+  function pliega(boton, abrir) {
+    if (!boton) return;
+    const p = $("#" + boton.getAttribute("aria-controls"));
+    const ab = abrir ?? boton.getAttribute("aria-expanded") !== "true";
+    boton.setAttribute("aria-expanded", String(ab));
+    p.classList.toggle("abierto", ab);
+  }
+
+  $(".der").addEventListener("click", e => {
+    const g = e.target.closest("[data-grupo]");
+    if (g) { pliega(g); return; }
+    const b = e.target.closest("[data-abre]");
+    if (b) abre(b.dataset.abre, b);
+  });
+
+  /* ───── Hoja de conversación / borrador ───── */
+  function pintaHoja(k) {
+    const x = HILOS[k];
+    if (!x) return;
+    $("#hojaNom").textContent = x.n;
+    $("#hojaCtx").textContent = x.ctx + " Paciente de ejemplo.";
+    const chat = $("#chat");
+    const pie = $("#hojaPie");
+
+    if (x.tipo === "resp") {
+      chat.innerHTML = x.m.map(([dir, texto, hora]) => `
+        <div class="globo ${dir}">
+          ${txtH(texto)}
+          <small>${esc(hora)}${dir === "sale" ? " ✓✓" : ""}</small>
+        </div>
+      `).join("");
+      pie.innerHTML = x.hecha
+        ? `<p class="hoja-pie-nota">Marcada como citada.</p>`
+        : `<button type="button" class="btn primario" id="citar">Marcar como citada</button>
+           <p class="hoja-pie-nota">La respuesta la escribe una persona de la clínica.</p>`;
+    } else {
+      chat.innerHTML =
+        (x.enviado ? "" : `<span class="rotulo-borrador">Borrador de ejemplo. El texto lo aprueba antes la clínica.</span>`) +
+        `<div class="globo ${x.enviado ? "sale" : "borrador"}" id="borrador">
+          ${txtH(x.b)}
+          <small>${x.enviado ? "ahora ✓✓" : "sin enviar"}</small>
+        </div>` +
+        (x.enviado ? `<p class="chat-nota">Simulación: no se ha enviado ningún mensaje.</p>` : "");
+
+      pie.innerHTML = x.enviado
+        ? `<p class="hoja-pie-nota">Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`
+        : `<button type="button" class="btn primario" id="enviar">Enviar mensaje</button>
+           <a class="btn" id="prueba" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt(x.b))}">Probar en mi WhatsApp</a>
+           <p class="hoja-pie-nota">«Probar» abre WhatsApp con el texto escrito: el contacto lo eliges tú. En la versión real sale desde el número de la clínica y, como mucho, lleva un recordatorio.</p>`;
+    }
+  }
+
+  function abre(k, origen) {
+    const x = HILOS[k];
+    if (!x) return;
+    abierto = k;
+    antes = origen || document.activeElement;
+    if (x.tipo !== "resp") pliega($(`[data-grupo="${x.tipo}"]`), true);
+    pintaHoja(k);
+    $("#velo").classList.add("visible");
+    $("#hoja").classList.add("abierta");
+    $("#hoja").setAttribute("aria-hidden", "false");
+    $("#app").inert = true;
+    $("#volver").focus({preventScroll:true});
+  }
+
+  function cierra() {
+    if (!abierto) return;
+    abierto = null;
+    $("#velo").classList.remove("visible");
+    $("#hoja").classList.remove("abierta");
+    $("#hoja").setAttribute("aria-hidden", "true");
+    $("#app").inert = false;
+    if (antes && antes.isConnected) antes.focus({preventScroll:true});
+  }
+
+  $("#volver").addEventListener("click", cierra);
+  $("#velo").addEventListener("click", cierra);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && abierto) cierra();
+  });
+
+  $("#hojaPie").addEventListener("click", e => {
+    const x = HILOS[abierto];
+    if (!x) return;
+    if (e.target.id === "citar") {
+      x.hecha = true;
+      const k = abierto;
+      cierra();
+      pintaBandeja(true);
+      setTimeout(() => {
+        x.plegada = true;
+        const btn = $(`#resp [data-abre="${k}"]`);
+        if (btn) btn.closest(".resp-fila").classList.add("plegada");
+        setTimeout(() => pintaBandeja(false), 280);
+      }, 900);
+    }
+    if (e.target.id === "enviar") {
+      x.enviado = true;
+      const b = $("#borrador");
+      const r = $("#chat .rotulo-borrador");
+      if (r) r.remove();
+      if (b) {
+        b.className = "globo sale";
+        b.querySelector("small").textContent = "ahora ✓";
+        setTimeout(() => {
+          if (b.isConnected) b.querySelector("small").textContent = "ahora ✓✓";
+        }, 700);
+      }
+      $("#chat").insertAdjacentHTML("beforeend", `<p class="chat-nota">Simulación: no se ha enviado ningún mensaje.</p>`);
+      $("#hojaPie").innerHTML = `<p class="hoja-pie-nota">Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`;
+      ultimaFirmaAgenda = "";
+      pintaBandeja(false);
+      pintaAgenda();
+    }
+  });
+
+  /* ───── Pintado inicial ───── */
+  function pintaTodo(conGiro) {
+    pintaReloj();
+    pintaEquipo();
+    pintaAgenda();
+    pintaBandeja(conGiro);
+  }
+
+  pintaTodo(false);
+})();
+</script>
+</body>
+</html>
