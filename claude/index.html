@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El día de la clínica (prototipo con datos de ejemplo)</title>
+<style>
+@font-face{font-family:"Bodoni Moda";src:url("fonts/bodoni-moda.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url("fonts/bodoni-moda-italic.woff2") format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+/* Las cifras del Bodoni se leen mal (el 1 parece una I): se toman de Playfair Display */
+@font-face{font-family:"Cifras";src:url("fonts/playfair-display.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Instrument Sans";src:url("fonts/instrument-sans.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+
+:root{
+  --ser:"Cifras","Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --san:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fondo:#E8E0D5; --luz:#F7F1E8; --papel:#FCF9F4; --papel-s:#FCF9F4; --papel-2:#F3EDE4;
+  --tinta:#24131A; --tinta-2:#695860; --tinta-3:#9C8F92; --linea:rgba(36,19,26,.11); --linea-2:rgba(36,19,26,.24);
+  --laton:#8F6524; --oro:#F1D8A6;
+  --wa:#178A4C; --chat:#EDE5D9; --sale:#D8F1C3; --sale-t:#16301F; --entra:#fff;
+  --sombra:inset 0 1px 0 rgba(255,255,255,.9),0 26px 50px -32px rgba(64,32,24,.38);
+  --e:cubic-bezier(.2,.8,.2,1);
+}
+[data-tema="noche"]{
+  --fondo:#110A0E; --luz:#2D1522; --papel:rgba(255,255,255,.055); --papel-s:#1C1217; --papel-2:rgba(255,255,255,.05);
+  --tinta:#F7EEE4; --tinta-2:#BDAAA8; --tinta-3:#837173; --linea:rgba(255,255,255,.10); --linea-2:rgba(255,255,255,.26);
+  --laton:#E9CB90;
+  --wa:#3DDC84; --chat:#140C10; --sale:#15503A; --sale-t:#EAF8EF; --entra:rgba(255,255,255,.09);
+  --sombra:inset 0 1px 0 rgba(255,255,255,.09),0 30px 60px -30px rgba(0,0,0,.7);
+}
+[data-w="ruiz"]{--joya:#8E2F45;--joya-1:#6E2337;--joya-2:#38101A;--joya-t:#8E2F45}
+[data-w="salas"]{--joya:#3554A0;--joya-1:#273F80;--joya-2:#111D42;--joya-t:#2F4C95}
+[data-w="hig"]{--joya:#2C7A63;--joya-1:#1F5949;--joya-2:#0C2A22;--joya-t:#21654F}
+[data-tema="noche"] [data-w="ruiz"]{--joya-t:#E9A0B2}
+[data-tema="noche"] [data-w="salas"]{--joya-t:#A3B8F5}
+[data-tema="noche"] [data-w="hig"]{--joya-t:#7FD8BC}
+
+*{box-sizing:border-box;margin:0}
+html{color-scheme:light}
+html[data-tema="noche"]{color-scheme:dark}
+body{font-family:var(--san);color:var(--tinta);font-size:16px;line-height:1.4;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1200px 640px at 10% -10%,var(--luz),transparent 66%),var(--fondo);background-attachment:fixed;
+  height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;transition:background-color .4s,color .4s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}
+ul{list-style:none;padding:0}
+.num{font-variant-numeric:lining-nums tabular-nums}
+:focus-visible{outline:2px solid var(--laton);outline-offset:3px;border-radius:6px}
+::selection{background:var(--oro);color:#24131A}
+
+/* ───── Cabecera ───── */
+.cab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:36px;padding:22px 34px 18px}
+.clin{font-family:var(--ser);font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.01em;display:inline-block;max-width:100%;padding:0 4px;margin-left:-4px;border-radius:6px;outline-offset:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clin:hover{background:var(--papel-2)}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:6px;font-size:14px;color:var(--tinta-2)}
+.chip{padding:3px 10px;border-radius:999px;border:1px solid var(--linea-2);font-size:12.5px;font-weight:500;color:var(--tinta-2)}
+.tema{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--tinta);color:var(--fondo);transition:transform .15s}
+.tema:hover{transform:translateY(-1px)}
+
+.demo{width:clamp(230px,25vw,360px)}
+.demo-txt{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--tinta-2);min-height:18px}
+.demo-txt button{font-weight:600;color:var(--laton);text-decoration:underline;text-underline-offset:3px}
+.escala{position:relative;height:30px;margin-top:2px;cursor:ew-resize;touch-action:none;border-radius:8px}
+.escala::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;border-radius:4px;background:var(--linea-2)}
+.escala-llena{position:absolute;left:0;top:13px;height:4px;border-radius:4px;background:var(--tinta);width:calc(var(--p) * 100%)}
+.escala-pomo{position:absolute;top:5px;left:calc(var(--p) * 100%);width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--papel-s);border:2px solid var(--tinta);box-shadow:0 4px 10px -3px rgba(0,0,0,.4);transition:transform .15s var(--e)}
+.escala:hover .escala-pomo,.escala.arrastrando .escala-pomo{transform:scale(1.2)}
+.demo-pie{display:flex;justify-content:space-between;font-size:12px;color:var(--tinta-3)}
+.reloj{font-family:var(--ser);font-weight:500;font-size:68px;line-height:.9;letter-spacing:-.02em}
+
+/* ───── Cuerpo ───── */
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:24px;padding:0 34px 28px;min-height:0}
+.dia{display:flex;flex-direction:column;min-height:0;min-width:0}
+.seg{align-self:flex-start;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--papel);box-shadow:var(--sombra);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{display:flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--tinta-2);white-space:nowrap;transition:background .2s,color .2s}
+.seg button i{width:9px;height:9px;border-radius:3px;background:var(--joya)}
+.seg button:hover{color:var(--tinta)}
+.seg [aria-pressed="true"]{background:var(--tinta);color:var(--fondo);font-weight:600}
+.seg [aria-pressed="true"]:hover{color:var(--fondo)}
+
+.cols{flex:1;min-height:0;overflow-y:auto;margin:16px -10px 0;padding:0 10px 30px;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:20px;align-items:start;align-content:start;scrollbar-width:thin;scrollbar-color:var(--linea-2) transparent;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.col{container:col / inline-size;min-width:0}
+.col-cab{display:flex;align-items:baseline;gap:9px;width:100%;padding:4px 4px 10px;border-radius:8px}
+.col-cab i{width:11px;height:11px;border-radius:4px;background:var(--joya);align-self:center}
+.col-cab strong{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.col-cab span{margin-left:auto;font-size:13.5px;color:var(--tinta-2)}
+.col-cab:hover strong{text-decoration:underline;text-underline-offset:4px}
+.cols[data-uno] .col-cab{display:none}
+
+/* En consulta ahora */
+.ahora{position:relative;border-radius:26px;padding:22px 22px 22px;color:#FBF1E6;
+  background:radial-gradient(130% 100% at 0% 0%,var(--joya),transparent 62%),linear-gradient(150deg,var(--joya-1),var(--joya-2));
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 34px 54px -30px var(--joya-2)}
+[data-tema="noche"] .ahora{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 80px -34px var(--joya)}
+.ahora.entra{animation:entra .5s var(--e) both}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.ahora-cab{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13.5px;color:rgba(255,255,255,.78)}
+.vivo{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-weight:600;font-size:13px}
+.vivo i{width:7px;height:7px;border-radius:50%;background:var(--oro);box-shadow:0 0 0 3px rgba(241,216,166,.25)}
+.ahora h3{font-family:var(--ser);font-style:italic;font-weight:500;font-size:42px;line-height:1;letter-spacing:-.015em;margin:16px 0 8px;overflow-wrap:anywhere}
+.trat{font-size:15px;color:rgba(255,255,255,.84)}
+.prog{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:12.5px;color:rgba(255,255,255,.7)}
+.prog-barra{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog-barra b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#DDBB7C,#F6E2B8);width:calc(var(--pc) * 1%)}
+.aviso{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2)}
+.aviso p{font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.88)}
+.aviso.alerta p{font-family:var(--ser);font-weight:500;font-size:20px;line-height:1.18;color:var(--oro)}
+.oro{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;padding:11px 20px;border-radius:999px;font-size:14.5px;font-weight:600;color:#24131A;white-space:nowrap;
+  background:linear-gradient(180deg,#F7E4BC,#DDBB7C);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 22px -12px rgba(0,0,0,.6);transition:transform .15s var(--e),filter .15s}
+.oro:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.oro:focus-visible{outline-color:#fff}
+
+/* Libre / esperando */
+.libre{border-radius:26px;padding:20px 22px 22px;border:1.5px dashed var(--linea-2)}
+.libre strong{display:block;font-family:var(--ser);font-weight:500;font-size:26px;line-height:1.1;letter-spacing:-.01em}
+.libre p{margin-top:6px;font-size:14.5px;color:var(--tinta-2)}
+
+/* Después y antes */
+.tit{font-size:13px;font-weight:600;color:var(--tinta-2);margin:20px 4px 8px}
+.lista{background:var(--papel);border-radius:20px;box-shadow:var(--sombra);padding:2px 18px}
+.fila{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 8px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--linea)}
+.fila:last-child{border-bottom:0}
+.fila time{font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--joya-t)}
+.fila strong{display:block;font-size:16px;font-weight:600}
+.fila p{font-size:14px;color:var(--tinta-2)}
+.tag{display:inline-block;margin-top:7px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--joya-t) 13%,transparent);color:var(--joya-t)}
+.tag.alerta{background:color-mix(in srgb,var(--laton) 16%,transparent);color:var(--laton)}
+.hueco{padding:11px 0;font-size:13.5px;color:var(--tinta-3);border-bottom:1px solid var(--linea)}
+.antes{padding:0 4px}
+.antes li{display:flex;align-items:baseline;gap:10px;padding:5px 0;font-size:14px;color:var(--tinta-3)}
+.antes time{width:52px;flex:none}
+.antes em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px dashed var(--linea-2);color:var(--tinta-2)}
+
+/* Un solo trabajador: la columna se abre */
+@container col (min-width:560px){
+  .ahora{padding:36px 42px 36px;border-radius:32px}
+  .ahora-cab{font-size:15px}
+  .vivo{font-size:14px;padding:6px 14px 6px 11px}
+  .ahora h3{font-size:104px;line-height:.92;margin:22px 0 14px}
+  .trat{font-size:20px}
+  .prog{margin-top:26px;font-size:14px;gap:14px}
+  .prog-barra{height:6px}
+  .aviso{display:flex;align-items:center;gap:24px;margin-top:26px;padding-top:24px}
+  .aviso p{font-size:17px}
+  .aviso.alerta p{font-size:28px}
+  .oro{margin:0 0 0 auto;padding:14px 24px;font-size:15.5px}
+  .libre{padding:34px 42px;border-radius:32px}
+  .libre strong{font-size:52px}
+  .libre p{font-size:18px;margin-top:10px}
+  .lista{padding:4px 28px}
+  .fila{grid-template-columns:96px minmax(0,1fr);padding:16px 0}
+  .fila time{font-size:21px}
+  .fila strong{font-size:18px}
+  .fila p{font-size:15px}
+  .antes{padding:0 28px}
+}
+@container col (max-width:250px){
+  .ahora{padding:18px 16px 18px;border-radius:22px}
+  .ahora h3{font-size:32px}
+  .aviso.alerta p{font-size:17px}
+  .oro{padding:10px 14px;font-size:13.5px}
+  .libre{padding:16px;border-radius:22px}
+  .libre strong{font-size:21px}
+  .lista{padding:2px 12px}
+  .fila{grid-template-columns:50px minmax(0,1fr)}
+  .fila time{font-size:15px}
+}
+
+/* ───── Pendiente de WhatsApp ───── */
+.pend{position:relative;border-radius:30px;background:var(--papel);box-shadow:var(--sombra);overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.rollo{flex:1;overflow-y:auto;padding:26px 26px 24px;scrollbar-width:thin;scrollbar-color:var(--linea-2) transparent}
+.pend-tit{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--tinta-2)}
+.pend-tit i,.r-cab i{width:9px;height:9px;border-radius:50%;background:var(--wa);flex:none}
+.cifra-caja{display:flex;align-items:center;gap:20px;margin:14px 0 6px}
+.cifra{--ch:128px;font-family:var(--ser);font-weight:500;font-size:var(--ch);line-height:1;height:var(--ch);margin:-14px 0 -12px;overflow:hidden;display:block;min-width:.5em}
+.cifra span{display:block;height:var(--ch)}
+.cifra.gira span{animation:gira .32s var(--e) both}
+@keyframes gira{to{transform:translateY(calc(var(--ch) * -1))}}
+.cifra-caja p{font-size:19px;line-height:1.25;max-width:11em}
+.resp li{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s var(--e),opacity .3s}
+.resp li.plegada{grid-template-rows:0fr;opacity:0}
+.resp li > div{overflow:hidden;min-height:0}
+.resp button{display:block;width:100%;margin-top:10px;padding:14px 16px;border-radius:16px;background:var(--papel-2);border:1px solid var(--linea);transition:transform .18s var(--e),border-color .18s}
+.resp button:hover{transform:translateY(-1px);border-color:var(--linea-2)}
+.r-cab{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.r-cab time{margin-left:auto;font-size:13px;font-weight:400;color:var(--tinta-2)}
+.r-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:14.5px;line-height:1.42;color:var(--tinta-2)}
+.resp .hecha{opacity:.55}
+.resp .hecha .r-cab strong{text-decoration:line-through}
+.vacio{margin-top:10px;padding:14px 16px;border-radius:16px;border:1.5px dashed var(--linea-2);font-size:14.5px;color:var(--tinta-2)}
+.grupo{margin-top:18px;border-top:1px solid var(--linea)}
+.grupo + .grupo{margin-top:0}
+.grupo-tit{display:flex;align-items:center;gap:14px;width:100%;padding:14px 2px;font-size:15.5px;font-weight:500}
+.grupo-tit b{font-family:var(--ser);font-weight:500;font-size:38px;line-height:.9;min-width:.9em}
+.mas{margin-left:auto;position:relative;width:14px;height:14px;flex:none}
+.mas::before,.mas::after{content:"";position:absolute;left:0;top:6px;width:14px;height:2px;border-radius:2px;background:var(--tinta-2);transition:transform .3s var(--e)}
+.mas::after{transform:rotate(90deg)}
+[aria-expanded="true"] .mas::after{transform:rotate(0)}
+.pliegue{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--e)}
+.pliegue.abierto{grid-template-rows:1fr}
+.pliegue ul{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .4s}
+.pliegue.abierto ul{visibility:visible}
+.pliegue button{display:flex;align-items:baseline;gap:10px;width:100%;padding:10px 12px;border-radius:12px;font-size:15px;transition:background .15s}
+.pliegue button:hover{background:var(--papel-2)}
+.pliegue li:last-child{padding-bottom:10px}
+.p-nom{font-weight:600}
+.p-dato{margin-left:auto;font-size:13.5px;color:var(--tinta-2);text-align:right}
+.p-dato.hoy{color:var(--laton);font-weight:600}
+.enviado .p-nom{color:var(--tinta-2);font-weight:500}
+.bien{margin-top:18px;padding:16px 20px;border-radius:20px;background:var(--tinta);color:var(--fondo);font-size:14.5px;line-height:1.42}
+.bien b{font-family:var(--ser);font-weight:500;font-size:32px;line-height:.9;color:var(--oro);margin-right:2px;vertical-align:-3px}
+[data-tema="noche"] .bien{background:rgba(255,255,255,.09);color:var(--tinta)}
+.sin-permiso{margin-top:14px;font-size:13px;line-height:1.45;color:var(--tinta-2)}
+
+/* Hoja de conversación */
+.hoja{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--papel-s);transform:translateX(103%);visibility:hidden;transition:transform .42s var(--e),visibility .42s}
+.hoja.abierta{transform:none;visibility:visible}
+.hoja-cab{padding:20px 26px 16px;border-bottom:1px solid var(--linea)}
+.volver{font-size:13.5px;font-weight:600;color:var(--tinta-2);text-decoration:underline;text-underline-offset:3px}
+.hoja-cab h2{font-family:var(--ser);font-style:italic;font-weight:500;font-size:38px;line-height:1;margin:12px 0 8px}
+.hoja-cab p{font-size:14px;line-height:1.42;color:var(--tinta-2)}
+.chat{flex:1;overflow-y:auto;padding:20px 22px;background:var(--chat);display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.globo{max-width:86%;padding:10px 13px 7px;border-radius:16px;font-size:15px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.08);transition:background .3s,border-color .3s}
+.globo small{display:block;margin-top:3px;text-align:right;font-size:11.5px;opacity:.65}
+.globo.entra{align-self:flex-start;background:var(--entra);border-bottom-left-radius:5px}
+.globo.sale{align-self:flex-end;background:var(--sale);color:var(--sale-t);border-bottom-right-radius:5px}
+.globo.borrador{align-self:flex-end;background:transparent;border:1.5px dashed var(--linea-2);box-shadow:none}
+.rotulo,.nota{align-self:center;text-align:center;font-size:12.5px;color:var(--tinta-2);padding:4px 12px;border-radius:999px;background:var(--papel-2)}
+.hoja-pie{padding:16px 26px 22px;border-top:1px solid var(--linea);display:flex;flex-wrap:wrap;gap:10px}
+.hoja-pie p{flex-basis:100%;font-size:13px;line-height:1.45;color:var(--tinta-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:600;border:1.5px solid var(--linea-2);text-decoration:none;transition:transform .15s var(--e),background .15s}
+.btn:hover{transform:translateY(-1px);background:var(--papel-2)}
+.btn.lleno{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+.btn.lleno:hover{background:var(--tinta);filter:brightness(1.25)}
+[data-tema="noche"] .btn.lleno:hover{filter:brightness(.9)}
+
+.conmutador{display:none}
+
+/* ───── Tablet ───── */
+@media (max-width:1180px){
+  .cab{gap:22px;padding:18px 22px 14px}
+  .clin{font-size:28px}
+  .reloj{font-size:54px}
+  .cuerpo{grid-template-columns:minmax(0,1fr) 330px;gap:18px;padding:0 22px 22px}
+  .cols{gap:14px}
+  .rollo{padding:22px 20px}
+  .cifra{--ch:104px}
+  .hoja-cab,.hoja-pie{padding-left:20px;padding-right:20px}
+}
+
+/* ───── Móvil ───── */
+@media (max-width:900px){
+  body{height:auto;min-height:100vh;display:block;overflow:auto}
+  .cab{grid-template-columns:minmax(0,1fr) auto;gap:12px 14px;padding:16px 16px 10px}
+  .clin{font-size:25px}
+  .meta{font-size:13px;gap:6px 8px}
+  .reloj{font-size:46px;grid-column:2;grid-row:1}
+  .demo{grid-column:1 / -1;width:100%}
+  .conmutador{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 16px 0;padding:5px;border-radius:999px;background:var(--papel);box-shadow:var(--sombra);position:sticky;top:8px;z-index:4}
+  .conmutador button{padding:10px;border-radius:999px;text-align:center;font-size:15px;font-weight:600;color:var(--tinta-2)}
+  .conmutador [aria-selected="true"]{background:var(--tinta);color:var(--fondo)}
+  .cuerpo{display:block;padding:14px 16px 40px}
+  [data-vista="hoy"] .pend,[data-vista="pendiente"] .dia{display:none}
+  .seg{align-self:stretch}
+  .cols{display:block;overflow:visible;margin:14px 0 0;padding:0;-webkit-mask-image:none;mask-image:none}
+  .col{margin-bottom:26px}
+  .cols[data-uno] .col{margin-bottom:0}
+  .pend{border-radius:26px;overflow:visible}
+  .rollo{overflow:visible;padding:22px 20px}
+  .hoja{position:fixed;transform:translateY(103%);z-index:20}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:0s!important}
+}
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(*),::view-transition-new(*){animation-duration:.3s}
+</style>
+</head>
+<body data-vista="hoy">
+
+<header class="cab">
+  <div>
+    <span class="clin" id="clin" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Nombre de la clínica (se puede cambiar)">Clínica Ejemplo</span>
+    <div class="meta"><span id="fecha"></span><span class="chip">Datos de ejemplo</span><button class="tema" id="tema" type="button"></button></div>
+  </div>
+  <div class="demo">
+    <div class="demo-txt"><span id="pista">Arrastra para ver avanzar el día</span><button id="real" type="button" hidden>Volver a la hora real</button></div>
+    <div class="escala" id="escala" role="slider" tabindex="0" aria-label="Mover la hora del día (demostración)" aria-valuemin="540" aria-valuemax="1200"><span class="escala-llena"></span><span class="escala-pomo"></span></div>
+    <div class="demo-pie num"><span>9:00</span><span>20:00</span></div>
+  </div>
+  <time class="reloj num" id="reloj"></time>
+</header>
+
+<div class="conmutador" role="tablist" aria-label="Qué ver">
+  <button type="button" role="tab" data-vista="hoy" aria-selected="true">Hoy</button>
+  <button type="button" role="tab" data-vista="pendiente" aria-selected="false">Pendiente</button>
+</div>
+
+<main class="cuerpo">
+  <section class="dia" aria-label="El día de hoy">
+    <div class="seg" id="seg" role="group" aria-label="Ver el día de"></div>
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <aside class="pend" id="pend" aria-label="Pendiente de seguimiento por WhatsApp">
+    <div class="rollo" id="rollo">
+      <p class="pend-tit"><i></i>Pendiente de WhatsApp</p>
+      <div class="cifra-caja">
+        <span class="cifra num" id="cifra" aria-hidden="true"><span>2</span></span>
+        <p id="cifraTexto" aria-live="polite"></p>
+      </div>
+      <ul class="resp" id="resp"></ul>
+      <div class="grupo">
+        <button class="grupo-tit" type="button" aria-expanded="false" aria-controls="plPres" data-grupo="pres"><b class="num" id="nPres"></b><span id="tPres"></span><span class="mas" aria-hidden="true"></span></button>
+        <div class="pliegue" id="plPres"><ul></ul></div>
+      </div>
+      <div class="grupo">
+        <button class="grupo-tit" type="button" aria-expanded="false" aria-controls="plInac" data-grupo="inac"><b class="num" id="nInac"></b><span id="tInac"></span><span class="mas" aria-hidden="true"></span></button>
+        <div class="pliegue" id="plInac"><ul></ul></div>
+      </div>
+      <p class="bien" id="semana"></p>
+      <p class="sin-permiso" id="sinPermiso"></p>
+    </div>
+
+    <div class="hoja" id="hoja" role="dialog" aria-labelledby="hojaNom" aria-modal="false">
+      <div class="hoja-cab">
+        <button class="volver" id="volver" type="button">Volver a pendiente</button>
+        <h2 id="hojaNom"></h2>
+        <p id="hojaCtx"></p>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="hoja-pie" id="hojaPie"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ───── Datos de ejemplo (todo inventado) ───── */
+const EQUIPO = {ruiz:{n:"Dra. Ruiz", con:"con la Dra. Ruiz"}, salas:{n:"Dr. Salas", con:"con el Dr. Salas"}, hig:{n:"Higiene", con:"en higiene"}};
+const ORDEN = ["ruiz","salas","hig"];
+const h = (hh,mm=0) => hh*60+mm;
+const CITAS = [
+  {id:"c1", w:"ruiz",  s:h(9),     d:30, n:"Marta G.",  t:"Revisión"},
+  {id:"c2", w:"salas", s:h(9,30),  d:60, n:"Julia M.",  t:"Blanqueamiento", noVino:true},
+  {id:"c3", w:"ruiz",  s:h(9,30),  d:45, n:"Ana R.",    t:"Primera visita"},
+  {id:"c4", w:"hig",   s:h(10),    d:30, n:"Carmen S.", t:"Limpieza"},
+  {id:"c5", w:"ruiz",  s:h(10,30), d:45, n:"Pablo T.",  t:"Empaste", aviso:{alerta:true, corto:"Presupuesto sin respuesta", largo:"Tiene un presupuesto sin respuesta desde octubre.", abre:"q1"}},
+  {id:"c6", w:"salas", s:h(11),    d:60, n:"Andrés P.", t:"Endodoncia", aviso:{corto:"Vuelve tras 14 meses", largo:"Vuelve después de 14 meses: pidió cita tras el aviso de la semana pasada."}},
+  {id:"c7", w:"hig",   s:h(11,15), d:30, n:"Luis H.",   t:"Limpieza"},
+  {id:"c8", w:"ruiz",  s:h(11,30), d:30, n:"Nuria C.",  t:"Revisión de ortodoncia"},
+  {id:"c9", w:"hig",   s:h(12,15), d:30, n:"Paula E.",  t:"Limpieza"},
+  {id:"c10",w:"ruiz",  s:h(12,30), d:30, n:"Sergio M.", t:"Control de implante"},
+  {id:"c11",w:"salas", s:h(12,30), d:30, n:"Rosa F.",   t:"Revisión"},
+  {id:"c12",w:"ruiz",  s:h(16),    d:45, n:"Irene B.",  t:"Primera visita"},
+  {id:"c13",w:"salas", s:h(16,30), d:45, n:"Daniel V.", t:"Extracción"},
+  {id:"c14",w:"hig",   s:h(17),    d:30, n:"Víctor R.", t:"Limpieza"},
+  {id:"c15",w:"ruiz",  s:h(17),    d:45, n:"Óscar D.",  t:"Empaste"},
+  {id:"c16",w:"salas", s:h(18),    d:30, n:"Alba N.",   t:"Revisión"}
+];
+const HILOS = {
+  r1:{tipo:"resp", w:"ruiz", n:"Elena V.", hace:"hace 25 min", ctx:"Ha contestado al aviso de su revisión anual.",
+      m:[["sale","Hola, Elena. Te escribimos de {clinica}. Ya toca tu revisión anual. ¿Te buscamos cita esta semana o la siguiente? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+         ["entra","¡Qué bien que me lo recordéis! Si puede ser un martes a partir de las 17:00, perfecto.","hace 25 min"]]},
+  r2:{tipo:"resp", w:"salas", n:"Javier P.", hace:"hace 2 h", ctx:"Ha contestado al aviso y espera respuesta.",
+      m:[["sale","Hola, Javier. Somos de {clinica}. Ha pasado más de un año desde tu última revisión. ¿Te buscamos un hueco? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+         ["entra","Hola. Sí, me vendría bien. ¿Abrís los viernes por la tarde?","hace 2 h"]]},
+  q1:{tipo:"pres", w:"ruiz", n:"Pablo T.", dato:"Corona, octubre", hoy:"Viene hoy a las 10:30", ctx:"Presupuesto de una corona entregado en octubre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, Pablo. Te escribimos de {clinica}. En octubre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+  q2:{tipo:"pres", w:"ruiz", n:"Inés L.", dato:"Ortodoncia, septiembre", ctx:"Presupuesto de ortodoncia entregado en septiembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, Inés. Te escribimos de {clinica}. En septiembre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+  q3:{tipo:"pres", w:"salas", n:"Marcos G.", dato:"Implante, noviembre", ctx:"Presupuesto de un implante entregado en noviembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, Marcos. Te escribimos de {clinica}. Hace unas semanas te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."}
+};
+[["Raquel S.",14,"ruiz"],["Tomás B.",12,"salas"],["Lorena P.",11,"hig"],["Emilio C.",10,"ruiz"],["Sara J.",9,"hig"],["Gonzalo R.",8,"salas"],["Beatriz M.",8,"ruiz"],["Íker A.",7,"hig"]]
+  .forEach(([n,meses,w],i)=>{ HILOS["i"+(i+1)]={tipo:"inac", w, n, dato:meses+" meses", ctx:"Lleva "+meses+" meses sin venir. Tiene registrado el permiso de seguimiento por WhatsApp.",
+    b:"Hola, "+n.split(" ")[0]+". Te escribimos de {clinica}. Ha pasado más de "+(meses>=12?"un año":"medio año")+" desde tu última visita y conviene hacer una revisión. ¿Te buscamos un hueco esta semana o la que viene? Si prefieres que no te escribamos, responde BAJA."}; });
+const SEMANA = {ruiz:2, salas:1, hig:1};        // han pedido cita esta semana (ejemplo)
+const SIN_PERMISO = {ruiz:2, salas:2, hig:1};   // sin permiso de WhatsApp registrado (ejemplo)
+
+/* ───── Estado ───── */
+const $ = s => document.querySelector(s);
+const INI = 540, FIN = 1200;
+const sinMov = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const movil = matchMedia("(max-width:900px)");
+const realMin = () => { const d = new Date(); return d.getHours()*60+d.getMinutes(); };
+const enHorario = m => m >= INI && m <= FIN-30;
+let sel = "equipo", ahora = enHorario(realMin()) ? realMin() : h(10,40), manual = false, abierto = null, antes = null, vistaAntes = null;
+let enConsulta = new Set(), primera = true;
+const hm = m => Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+const esc = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clinica = () => ($("#clin").textContent.trim() || "la clínica");
+const visible = x => sel === "equipo" || x.w === sel;
+const guarda = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
+const lee = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const arrastrando = () => $("#escala").classList.contains("arrastrando");
+/* Los cambios grandes (elegir trabajador) se funden con una transición de vista si el navegador la tiene */
+const cambia = fn => (document.startViewTransition && !sinMov && !arrastrando()) ? document.startViewTransition(fn) : fn();
+
+/* ───── Cabecera ───── */
+$("#fecha").textContent = new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+if (lee("clin")) $("#clin").textContent = lee("clin");
+$("#clin").addEventListener("input", () => guarda("clin", $("#clin").textContent.trim()));
+$("#clin").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+
+function ponTema(t){ document.documentElement.dataset.tema = t; $("#tema").textContent = t === "noche" ? "Ver de día" : "Ver de noche"; guarda("tema", t); }
+ponTema(lee("tema") === "noche" ? "noche" : "dia");
+$("#tema").addEventListener("click", () => ponTema(document.documentElement.dataset.tema === "noche" ? "dia" : "noche"));
+
+$("#seg").innerHTML = `<button type="button" data-sel="equipo">Todo el equipo</button>` + ORDEN.map(w => `<button type="button" data-sel="${w}" data-w="${w}"><i></i>${EQUIPO[w].n}</button>`).join("");
+function elige(w){
+  if (w === sel) return;
+  cambia(() => { sel = w; pinta(); pintaBandeja(true); $("#cols").scrollTop = 0; });
+}
+$("#seg").addEventListener("click", e => { const b = e.target.closest("[data-sel]"); if (b) elige(b.dataset.sel); });
+
+/* ───── El día, por trabajador ───── */
+function columna(w, nuevas){
+  const cs = CITAS.filter(c => c.w === w);
+  const ya  = cs.find(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d);
+  const esp = cs.find(c => c.noVino && c.s <= ahora && ahora < c.s + 15);   // tenía cita y aún no ha llegado
+  const fut = cs.filter(c => c.s > ahora);
+  const pas = cs.filter(c => c.s <= ahora && c !== ya && c !== esp);
+  let o = `<section class="col" data-w="${w}" style="view-transition-name:col-${w}">
+    <button class="col-cab" type="button" data-sel="${w}" data-k="cab-${w}" aria-label="Ver solo el día de ${EQUIPO[w].n}"><i></i><strong>${EQUIPO[w].n}</strong><span>${cs.length} citas hoy</span></button>`;
+
+  if (ya) {
+    nuevas.add(ya.id);
+    const min = ahora - ya.s;
+    const hilo = ya.aviso && ya.aviso.abre ? HILOS[ya.aviso.abre] : null, escrito = !!(hilo && hilo.enviado);
+    o += `<article class="ahora${!primera && !enConsulta.has(ya.id) ? " entra" : ""}">
+      <p class="ahora-cab"><span class="vivo"><i></i>En consulta</span>${min < 1 ? "acaba de entrar" : "desde hace " + min + " min"}</p>
+      <h3>${ya.n}</h3>
+      <p class="trat">${ya.t}${sel === "equipo" ? "" : ", " + EQUIPO[w].con}</p>
+      <div class="prog num" aria-hidden="true"><span>${hm(ya.s)}</span><div class="prog-barra"><b style="--pc:${Math.round(min / ya.d * 100)}"></b></div><span>${hm(ya.s + ya.d)}</span></div>` +
+      (ya.aviso ? `<div class="aviso${ya.aviso.alerta && !escrito ? " alerta" : ""}"><p>${escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : ya.aviso.largo}</p>` +
+        (ya.aviso.abre ? `<button class="oro" type="button" data-abre="${ya.aviso.abre}" data-k="av-${ya.id}">${escrito ? "Ver el mensaje" : "Ver el presupuesto"}</button>` : "") + `</div>` : "") +
+      `</article>`;
+  } else if (esp) {
+    o += `<div class="libre"><strong>Esperando a ${esp.n}</strong><p>Tenía cita a las ${hm(esp.s)} y todavía no ha llegado.</p></div>`;
+  } else if (fut.length) {
+    const sig = fut[0], falta = sig.s - ahora;
+    o += `<div class="libre"><strong>Libre hasta las ${hm(sig.s)}</strong><p>${falta <= 60 ? "Entra " + sig.n + " en " + falta + " min." : "Siguiente cita: " + sig.n + "."}</p></div>`;
+  } else {
+    o += `<div class="libre"><strong>Sin más citas hoy</strong><p>La última terminó a las ${hm(Math.max(...cs.map(c => c.s + c.d)))}.</p></div>`;
+  }
+
+  if (fut.length) {
+    let fin = ya ? ya.s + ya.d : null;
+    o += `<h4 class="tit">Después</h4><div class="lista">` + fut.map(c => {
+      const hueco = fin !== null && c.s - fin >= 60 ? `<p class="hueco">Sin citas hasta las ${hm(c.s)}</p>` : "";
+      fin = c.s + c.d;
+      const hilo = c.aviso && c.aviso.abre ? HILOS[c.aviso.abre] : null, escrito = !!(hilo && hilo.enviado);
+      const tag = c.aviso ? `<span class="tag${c.aviso.alerta && !escrito ? " alerta" : ""}">${escrito ? "Presupuesto: escrito hoy" : c.aviso.corto}</span>` : "";
+      return hueco + `<div class="fila"><time class="num">${hm(c.s)}</time><div><strong>${c.n}</strong><p>${c.t}</p>${tag}</div></div>`;
+    }).join("") + `</div>`;
+  }
+  if (pas.length) {
+    o += `<h4 class="tit">Antes</h4><ul class="antes">` + pas.map(c => `<li><time class="num">${hm(c.s)}</time><span>${c.n}</span>${c.noVino ? "<em>No vino</em>" : ""}</li>`).join("") + `</ul>`;
+  }
+  return o + `</section>`;
+}
+
+function pinta(){
+  const cols = $("#cols"), foco = document.activeElement && cols.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+  const ws = sel === "equipo" ? ORDEN : [sel], nuevas = new Set();
+  cols.style.setProperty("--n", ws.length);
+  cols.toggleAttribute("data-uno", ws.length === 1);
+  cols.innerHTML = ws.map(w => columna(w, nuevas)).join("");
+  if (sel === "equipo") { enConsulta = nuevas; } else { ORDEN.forEach(w => { if (w !== sel) CITAS.filter(c => c.w === w && !c.noVino && c.s <= ahora && ahora < c.s + c.d).forEach(c => nuevas.add(c.id)); }); enConsulta = nuevas; }
+  primera = false;
+  if (foco) { const el = cols.querySelector(`[data-k="${foco}"]`); if (el) el.focus({preventScroll:true}); }
+  document.querySelectorAll("#seg [data-sel]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sel === sel));
+  // Reloj y mando de la hora
+  $("#reloj").textContent = hm(ahora); $("#reloj").dateTime = hm(ahora);
+  const e = $("#escala"); e.setAttribute("aria-valuenow", ahora); e.setAttribute("aria-valuetext", hm(ahora));
+  e.style.setProperty("--p", (ahora - INI) / (FIN - INI));
+  $("#real").hidden = !manual; $("#pista").hidden = manual;
+  $("#real").textContent = enHorario(realMin()) ? "Volver a la hora real" : "Volver a las 10:40";
+}
+$("#cols").addEventListener("click", e => {
+  const a = e.target.closest("[data-abre]"); if (a) return abre(a.dataset.abre, a);
+  const s = e.target.closest("[data-sel]"); if (s) elige(s.dataset.sel);
+});
+
+/* El mando de la cabecera mueve la hora (para enseñar cómo avanza el día) */
+const escala = $("#escala");
+function horaDesde(e){ const r = escala.getBoundingClientRect(); const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); return INI + Math.round(p * (FIN - INI) / 5) * 5; }
+function ponHora(m){ m = Math.min(FIN, Math.max(INI, m)); if (m === ahora) return; ahora = m; manual = true; pinta(); }
+escala.addEventListener("pointerdown", e => { escala.setPointerCapture(e.pointerId); escala.classList.add("arrastrando"); ponHora(horaDesde(e)); });
+escala.addEventListener("pointermove", e => { if (escala.hasPointerCapture(e.pointerId)) ponHora(horaDesde(e)); });
+["pointerup","pointercancel"].forEach(t => escala.addEventListener(t, () => escala.classList.remove("arrastrando")));
+escala.addEventListener("keydown", e => {
+  const paso = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5, PageUp:30, PageDown:-30}[e.key];
+  if (paso) { e.preventDefault(); ponHora(ahora + paso); }
+  if (e.key === "Home") { e.preventDefault(); ponHora(INI); }
+  if (e.key === "End") { e.preventDefault(); ponHora(FIN); }
+});
+$("#real").addEventListener("click", () => { manual = false; ahora = enHorario(realMin()) ? realMin() : h(10,40); pinta(); escala.focus(); });
+setInterval(() => { if (!manual && enHorario(realMin()) && realMin() !== ahora) { ahora = realMin(); pinta(); } }, 5000);
+
+/* ───── Pendiente de WhatsApp ───── */
+function giraCifra(n){
+  const c = $("#cifra"), viejo = c.textContent.trim();
+  if (String(n) === viejo) return;
+  if (sinMov) { c.innerHTML = `<span>${n}</span>`; return; }
+  c.classList.remove("gira"); c.innerHTML = `<span>${viejo}</span><span>${n}</span>`;
+  c.offsetHeight; c.classList.add("gira");
+  setTimeout(() => { c.classList.remove("gira"); c.innerHTML = `<span>${n}</span>`; }, 330);
+}
+function pintaBandeja(conGiro){
+  const de = t => Object.entries(HILOS).filter(([k,x]) => x.tipo === t && visible(x));
+  const resp = de("resp"), vivas = resp.filter(([k,x]) => !x.hecha).length;
+  conGiro ? giraCifra(vivas) : ($("#cifra").innerHTML = `<span>${vivas}</span>`);
+  $("#cifraTexto").textContent = vivas === 0 ? "respuestas pendientes ahora mismo" : vivas === 1 ? "respuesta espera a una persona" : "respuestas esperan a una persona";
+  $("#resp").innerHTML = resp.length ? resp.map(([k,x]) => `<li class="${x.plegada ? "plegada" : ""}"><div><button type="button" data-abre="${k}" class="${x.hecha ? "hecha" : ""}">
+      <span class="r-cab"><i></i><strong>${x.n}</strong><time>${x.hecha ? "Citada" : x.hace}</time></span>
+      <span class="r-txt">${x.m[x.m.length-1][1]}</span></button></div></li>`).join("")
+    : `<li><div><p class="vacio">Nadie espera respuesta. Las que lleguen aparecerán aquí.</p></div></li>`;
+  const lista = (t, id) => { const xs = de(t); $(id + " ul").innerHTML = xs.map(([k,x]) => `<li><button type="button" data-abre="${k}" class="${x.enviado ? "enviado" : ""}">
+      <span class="p-nom">${x.n}</span><span class="p-dato${x.hoy && !x.enviado ? " hoy" : ""}">${x.enviado ? "Mensaje enviado hoy" : (x.hoy || x.dato)}</span></button></li>`).join("");
+    return xs.filter(([k,x]) => !x.enviado).length; };
+  const nP = lista("pres", "#plPres"), nI = lista("inac", "#plInac");
+  $("#nPres").textContent = nP; $("#tPres").textContent = (nP === 1 ? "presupuesto" : "presupuestos") + " sin respuesta";
+  $("#nInac").textContent = nI; $("#tInac").textContent = (nI === 1 ? "paciente lleva" : "pacientes llevan") + " más de 6 meses sin venir";
+  const suma = o => Object.entries(o).filter(([w]) => sel === "equipo" || w === sel).reduce((a,[,v]) => a + v, 0);
+  const nS = suma(SEMANA) + resp.filter(([k,x]) => x.hecha).length, nN = suma(SIN_PERMISO);
+  $("#semana").innerHTML = `<b class="num">${nS}</b> ${nS === 1 ? "paciente que llevaba meses sin venir ha pedido cita esta semana." : "pacientes que llevaban meses sin venir han pedido cita esta semana."}`;
+  $("#sinPermiso").textContent = nN === 1 ? "A otro paciente que lleva meses sin venir no se le escribe: no tiene registrado el permiso de seguimiento por WhatsApp."
+    : `A otros ${nN} pacientes que llevan meses sin venir no se les escribe: no tienen registrado el permiso de seguimiento por WhatsApp.`;
+}
+function pliega(boton, abrir){
+  const p = $("#" + boton.getAttribute("aria-controls"));
+  const ab = abrir ?? boton.getAttribute("aria-expanded") !== "true";
+  boton.setAttribute("aria-expanded", ab); p.classList.toggle("abierto", ab);
+}
+$("#rollo").addEventListener("click", e => {
+  const g = e.target.closest(".grupo-tit"); if (g) return pliega(g);
+  const b = e.target.closest("[data-abre]"); if (b) abre(b.dataset.abre, b);
+});
+
+/* ───── Hoja de conversación ───── */
+const txt = s => s.replace("{clinica}", clinica());        // texto plano (enlace de WhatsApp)
+const txtH = s => s.replace("{clinica}", esc(clinica()));  // para pintarlo en la página
+function ponVista(v){
+  document.body.dataset.vista = v;
+  document.querySelectorAll(".conmutador button").forEach(x => x.setAttribute("aria-selected", x.dataset.vista === v));
+}
+function abre(k, origen){
+  const x = HILOS[k]; abierto = k; antes = origen || document.activeElement;
+  if (movil.matches && document.body.dataset.vista === "hoy") { vistaAntes = "hoy"; ponVista("pendiente"); }
+  if (x.tipo !== "resp") pliega($(`[data-grupo="${x.tipo}"]`), true);
+  $("#hojaNom").textContent = x.n; $("#hojaCtx").textContent = x.ctx + " Paciente de ejemplo.";
+  const chat = $("#chat"), pie = $("#hojaPie");
+  if (x.tipo === "resp") {
+    chat.innerHTML = x.m.map(([d,t,hr]) => `<div class="globo ${d}">${txtH(t)}<small>${hr}${d === "sale" ? " ✓✓" : ""}</small></div>`).join("");
+    pie.innerHTML = x.hecha ? `<p>Marcada como citada.</p>` : `<button class="btn lleno" type="button" id="citar">Marcar como citada</button><p>La respuesta la escribe una persona de la clínica.</p>`;
+  } else {
+    chat.innerHTML = (x.enviado ? "" : `<span class="rotulo">Borrador de ejemplo. El texto lo aprueba antes la clínica.</span>`) +
+      `<div class="globo ${x.enviado ? "sale" : "borrador"}" id="borrador">${txtH(x.b)}<small>${x.enviado ? "ahora ✓✓" : "sin enviar"}</small></div>` +
+      (x.enviado ? `<p class="nota">Simulación: no se ha enviado ningún mensaje.</p>` : "");
+    pie.innerHTML = x.enviado ? `<p>Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`
+      : `<button class="btn lleno" type="button" id="enviar">Enviar mensaje</button><a class="btn" id="prueba" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt(x.b))}">Probar en mi WhatsApp</a><p>«Probar» abre WhatsApp con el texto escrito: el contacto lo eliges tú. En la versión real sale desde el número de la clínica y, como mucho, lleva un recordatorio.</p>`;
+  }
+  $("#hoja").classList.add("abierta"); $("#rollo").inert = true;
+  $("#volver").focus({preventScroll:true});
+}
+function cierra(){
+  if (!abierto) return;
+  $("#hoja").classList.remove("abierta"); $("#rollo").inert = false; abierto = null;
+  if (vistaAntes) { ponVista(vistaAntes); vistaAntes = null; }
+  if (antes && antes.isConnected) antes.focus({preventScroll:true});
+  else { const el = antes && antes.dataset.k && document.querySelector(`[data-k="${antes.dataset.k}"]`); if (el) el.focus({preventScroll:true}); }
+}
+$("#volver").addEventListener("click", cierra);
+document.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
+$("#hojaPie").addEventListener("click", e => {
+  const x = HILOS[abierto]; if (!x) return;
+  if (e.target.id === "citar") {
+    x.hecha = true; const k = abierto; cierra(); pintaBandeja(true);
+    setTimeout(() => { x.plegada = true; const b = $(`#resp [data-abre="${k}"]`); if (b) b.closest("li").classList.add("plegada"); }, 900);
+  }
+  if (e.target.id === "enviar") {
+    x.enviado = true; const b = $("#borrador"), r = $("#chat .rotulo");
+    if (r) r.remove(); b.className = "globo sale"; b.querySelector("small").textContent = "ahora ✓";
+    setTimeout(() => { if (b.isConnected) b.querySelector("small").textContent = "ahora ✓✓"; }, 700);
+    $("#chat").insertAdjacentHTML("beforeend", `<p class="nota">Simulación: no se ha enviado ningún mensaje.</p>`);
+    $("#hojaPie").innerHTML = `<p>Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`;
+    pintaBandeja(false); pinta();
+  }
+});
+
+/* ───── Móvil: Hoy / Pendiente ───── */
+document.querySelector(".conmutador").addEventListener("click", e => {
+  const b = e.target.closest("[data-vista]"); if (b) { vistaAntes = null; ponVista(b.dataset.vista); }
+});
+
+/* ───── Arranque ───── */
+/* Enlaces directos para enseñarlo: ?w=ruiz · ?hora=11:20 · ?tema=noche */
+const Q = new URLSearchParams(location.search);
+if (ORDEN.includes(Q.get("w"))) sel = Q.get("w");
+if (/^\d{1,2}:\d{2}$/.test(Q.get("hora") || "")) { const [a, b] = Q.get("hora").split(":").map(Number); ahora = Math.min(FIN, Math.max(INI, a * 60 + b)); manual = true; }
+if (Q.get("tema") === "noche" || Q.get("tema") === "dia") ponTema(Q.get("tema"));
+pinta(); pintaBandeja(false);
+</script>
+</body>
+</html>

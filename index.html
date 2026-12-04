@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>El día de la clínica: dos versiones</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#E8E0D5;color:#24131A;min-height:100vh;display:grid;place-items:center;padding:28px}
+main{width:100%;max-width:760px}
+h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.01em}
+p{margin-top:12px;font-size:17px;line-height:1.5;color:#695860;max-width:56ch}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+a.v{display:block;padding:26px 26px 24px;border-radius:24px;text-decoration:none;color:#FBF1E6;transition:transform .2s}
+a.v:hover{transform:translateY(-3px)}
+a.v:focus-visible{outline:3px solid #8F6524;outline-offset:3px}
+a.v b{display:block;font-family:Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1}
+a.v span{display:block;margin-top:10px;font-size:15px;line-height:1.4;opacity:.85}
+.c{background:linear-gradient(150deg,#273F80,#111D42)}
+.n{background:linear-gradient(150deg,#6E2337,#38101A)}
+ul{margin-top:26px;padding:0;list-style:none;font-size:15px;line-height:1.9;color:#695860}
+ul a{color:#24131A}
+small{display:block;margin-top:26px;font-size:13.5px;color:#695860}
+@media (max-width:600px){.dos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>El día de la clínica</h1>
+  <p>El mismo panel de recepción, hecho dos veces por separado. Elige el que más te guste o di qué coger de cada uno.</p>
+  <div class="dos">
+    <a class="v c" href="claude/"><b>Versión de Claude</b><span>Una columna por trabajador, tonos joya y modo noche.</span></a>
+    <a class="v n" href="neon/"><b>Versión de Neon</b><span>Base boutique con una franja de estado por profesional.</span></a>
+  </div>
+  <ul>
+    <li>Claude, de noche y a las 11:20: <a href="claude/?tema=noche&hora=11:20">abrir</a></li>
+    <li>Claude, solo la Dra. Ruiz: <a href="claude/?w=ruiz">abrir</a></li>
+  </ul>
+  <small>Prototipo de diseño con datos de ejemplo. No envía ningún mensaje ni guarda datos de nadie.</small>
+</main>
+</body>
+</html>
