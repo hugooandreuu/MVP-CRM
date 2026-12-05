@@ -8,15 +8,15 @@ Prototipo de diseño de un panel de recepción para clínicas dentales y estéti
 
 | Rama | Qué es |
 |---|---|
-| `main` | El encargo (`BRIEF.md`) y el material de partida (`referencia/`) |
-| `neon` | **Versión de trabajo:** «Panel de llegadas», oscuro, con lenguaje de tablero de estación |
+| `main` | El panel (`index.html`), el encargo (`BRIEF.md`) y el material de partida (`referencia/`) |
+| `neon` | Rama de trabajo del panel; lo que se da por bueno pasa a `main` |
 | `gh-pages` | Vista previa publicada |
 
 ## Cómo verlo
 
 Es un único `index.html`: se abre en el navegador, sin instalar nada (la tipografía se carga de Google Fonts). Vista previa: https://hugooandreuu.github.io/MVP-CRM/
 
-## Esta rama: «Panel de llegadas»
+## El panel: «Panel de llegadas»
 
 - **Un tablero de filas**, como el de una estación: hora, paciente, tratamiento, con quién y estado. El día entero se lee de un vistazo.
 - **Quien está en consulta crece en su sitio**: nombre grande, barra de avance con lo que lleva y lo que queda, y su aviso (por ejemplo, un presupuesto sin respuesta) con el botón para verlo.
