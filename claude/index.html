@@ -7,6 +7,7 @@
 <style>
 @font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
 
+@property --bw{syntax:"<length>";inherits:true;initial-value:320px}
 :root{
   --papel:#F2F3F1; --tinta:#0B0C0E; --gris:#676B72; --raya:rgba(11,12,14,.15);
   --azul:#2230F0; --azul-p:#0F177E; --senal:#FF5226; --wa:#25D366;
@@ -31,99 +32,123 @@ ul{list-style:none;padding:0}
 .clin:hover{background:var(--raya)}
 .fecha{font-size:14.5px;color:var(--gris);white-space:nowrap}
 .ejemplo{font-size:12.5px;font-weight:700;padding:2px 7px;border:1.5px solid var(--tinta);white-space:nowrap}
-.demo{width:clamp(220px,25vw,380px)}
-.demo-txt{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--gris);min-height:17px}
+.demo{width:clamp(260px,33vw,500px)}
+.demo-txt{display:flex;justify-content:flex-end;font-size:12.5px;color:var(--gris);min-height:16px;line-height:16px}
 .demo-txt button{font-weight:700;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
-.escala{position:relative;height:24px;cursor:ew-resize;touch-action:none;
+.escala{position:relative;height:20px;cursor:ew-resize;touch-action:none;
   background:linear-gradient(var(--tinta),var(--tinta)) left bottom / 100% 2px no-repeat,
-    repeating-linear-gradient(to right,var(--tinta) 0 1.5px,transparent 1.5px calc(100% / 11)) left bottom / calc(100% + 1.5px) 9px no-repeat}
-.pomo{position:absolute;bottom:0;left:calc(var(--p) * 100%);width:6px;height:24px;margin-left:-3px;background:var(--azul);transition:height .15s var(--e)}
+    repeating-linear-gradient(to right,var(--tinta) 0 1.5px,transparent 1.5px calc(100% / 11)) left bottom / calc(100% + 1.5px) 10px no-repeat,
+    repeating-linear-gradient(to right,var(--tinta) 0 1px,transparent 1px calc(100% / 22)) left bottom / calc(100% + 1px) 5px no-repeat}
+.pomo{position:absolute;bottom:0;left:calc(var(--p) * 100%);width:7px;height:20px;margin-left:-3.5px;background:var(--azul)}
+.horas{position:relative;height:13px;margin-top:3px;font-size:11px;line-height:13px;font-weight:600;color:var(--gris)}
+.horas span{position:absolute;left:calc(var(--i) / 11 * 100%);transform:translateX(-50%);transition:color .2s}
+.horas .esta{color:var(--tinta);font-weight:800}
 .escala:hover .pomo,.escala.arrastrando .pomo{background:var(--senal)}
 .reloj{font-size:50px;font-weight:800;font-stretch:72%;line-height:1;letter-spacing:-.01em}
 
 /* ───── Cuerpo: tres sillones y el buzón ───── */
-.cuerpo{display:grid;grid-template-columns:1fr 1fr 1fr var(--bz);min-height:0;transition:grid-template-columns .6s var(--e)}
+.cuerpo{display:grid;grid-template-columns:1fr 1fr 1fr var(--bz);grid-template-rows:auto auto minmax(0,1fr);min-height:0;transition:grid-template-columns .6s var(--e)}
 [data-sel="ruiz"] .cuerpo{grid-template-columns:10fr 1fr 1fr var(--bz)}
 [data-sel="salas"] .cuerpo{grid-template-columns:1fr 10fr 1fr var(--bz)}
 [data-sel="hig"] .cuerpo{grid-template-columns:1fr 1fr 10fr var(--bz)}
 
-.banda{container:banda / inline-size;display:flex;flex-direction:column;min-width:0;min-height:0;border-right:2px solid var(--tinta);overflow:hidden}
-.b-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;height:50px;padding:0 5cqi;border-bottom:2px solid var(--tinta);white-space:nowrap;transition:background .15s,color .15s}
+/* Las tres franjas comparten filas (cabecera, escena, lista): la escena mide lo que pida la más llena */
+.banda{--bw:calc((100vw - var(--bz)) / 3);display:grid;grid-row:1 / -1;grid-template-rows:subgrid;min-width:0;min-height:0;border-right:2px solid var(--tinta);overflow:hidden;transition:--bw .6s var(--e)}
+.b-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;height:50px;padding:0 calc(var(--bw) * 0.05);border-bottom:2px solid var(--tinta);white-space:nowrap;transition:background .15s,color .15s}
 .b-cab strong{font-size:17px;font-weight:800}
 .b-cab span{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .b-cab:hover,.b-cab[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
 
+.banda.sel{--bw:calc((100vw - var(--bz)) * 10 / 12)}
+[data-sel] .banda:not(.sel){--bw:calc((100vw - var(--bz)) / 12)}
+
 /* La escena: se llena de azul a medida que avanza la cita */
-.escena{position:relative;flex:0 0 clamp(300px,50vh,480px);display:flex;flex-direction:column;padding:16px 5cqi 14px;overflow:hidden;border-bottom:2px solid var(--tinta);transition:background-color .5s,color .5s,flex-basis .6s var(--e)}
-.banda.sel .escena{flex-basis:clamp(340px,60vh,580px)}
+.escena{position:relative;min-height:clamp(280px,50vh,480px);display:flex;flex-direction:column;padding:16px calc(var(--bw) * 0.05) 14px;overflow:hidden;border-bottom:2px solid var(--tinta);transition:background-color .5s,color .5s,min-height .6s var(--e)}
+.banda.sel .escena{min-height:clamp(340px,62vh,600px)}
 .escena.ocupada{background:var(--azul-p);color:#fff}
 .escena.espera{background:repeating-linear-gradient(135deg,transparent 0 10px,var(--raya) 10px 11.5px)}
-.relleno{position:absolute;left:0;right:0;top:0;height:calc(var(--pc,0) * 1%);background:var(--azul);transition:height .7s var(--e)}
-.e-top,.e-cuerpo,.e-fin{position:relative}
-.e-top,.e-fin{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700;min-height:20px;white-space:nowrap}
+.relleno{position:absolute;left:0;right:0;top:0;height:calc(var(--pc,0) * 1%);background:var(--azul);transition:height .7s var(--e),opacity .3s}
+.escena:not(.ocupada) .relleno{opacity:0}
+.e-top,.e-cuerpo,.e-pie{position:relative}
+.e-top{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700;min-height:20px;white-space:nowrap}
 .e-cuerpo{flex:1;display:flex;flex-direction:column;min-height:0;padding-top:12px}
-.e-nom{--fs:min(27cqi,22vh);font-size:calc(var(--fs) * var(--sc,1));font-weight:800;font-stretch:calc(var(--wd,100) * 1%);line-height:.86;letter-spacing:-.01em;white-space:nowrap;padding-bottom:.08em}
+.e-nom{--fs:min(calc(var(--bw) * 0.27),22vh);font-size:calc(var(--fs) * var(--sc,1));font-weight:800;font-stretch:calc(var(--wd,100) * 1%);line-height:.86;letter-spacing:-.01em;white-space:nowrap;padding-bottom:.08em}
 .e-nom.hueca{color:transparent;-webkit-text-stroke:2px var(--tinta)}
 .e-nom.entra{animation:sube .6s var(--e) both}
 @keyframes sube{from{transform:translateY(34%);opacity:0}}
-.trat{margin-top:10px;font-size:18px;font-weight:600}
+.trat{margin:10px 0 14px;font-size:18px;font-weight:600}
 .trat b{font-weight:800;font-size:26px;font-stretch:80%;display:block;line-height:1.1}
 .e-sub{margin-top:6px;font-size:15px;opacity:.8}
-.e-sub[data-falta]{margin-top:auto;font-size:16px;font-weight:700;opacity:1}
 .aviso{margin-top:auto;padding:13px 14px 14px;background:rgba(255,255,255,.14);font-size:14.5px;font-weight:600;line-height:1.3}
 .aviso.alerta{background:var(--senal);color:var(--tinta);font-size:18px;font-weight:800;line-height:1.12}
 .negro{display:inline-block;margin-top:11px;padding:10px 14px;background:var(--tinta);color:#fff;font-size:14.5px;font-weight:700;white-space:nowrap;transition:background .15s}
 .negro:hover{background:#fff;color:var(--tinta)}
-.e-fin{margin-top:12px}
+/* Pie de la escena: cuánto falta para el siguiente cambio en ese sillón */
+.e-pie{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:12px;min-height:20px}
+.c-rot{display:block;margin-bottom:5px;font-size:13.5px;font-weight:700;line-height:1.15}
+.cuenta b{display:block;font-size:clamp(34px,calc(var(--bw) * 0.155),62px);font-weight:800;font-stretch:66%;line-height:.82;white-space:nowrap}
+.cuenta i{font-style:normal;font-size:.4em;font-weight:700;font-stretch:100%;margin:0 .32em 0 .14em}
+.cuenta i:last-child{margin-right:0}
+.c-fin{font-size:14.5px;font-weight:700;white-space:nowrap}
 
 /* Después y antes */
-.b-lista{flex:1;min-height:0;overflow-y:auto;padding-bottom:20px;scrollbar-width:thin;scrollbar-color:var(--raya) transparent}
-.tit{padding:14px 5cqi 7px;font-size:13px;font-weight:700;color:var(--gris)}
-.fila{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 6px;align-items:baseline;padding:10px 5cqi;border-top:1.5px solid var(--raya)}
+.b-lista{min-height:0;overflow-y:auto;padding-bottom:20px;scrollbar-width:thin;scrollbar-color:var(--raya) transparent}
+.tit{padding:14px calc(var(--bw) * 0.05) 7px;font-size:13px;font-weight:700;color:var(--gris)}
+.fila{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 6px;align-items:baseline;padding:10px calc(var(--bw) * 0.05);border-top:1.5px solid var(--raya)}
 .fila time{font-size:20px;font-weight:800;font-stretch:76%}
 .fila strong{display:block;font-size:16.5px;font-weight:700}
 .fila p{font-size:14px;color:var(--gris)}
 .nota{display:block;margin-top:3px;font-size:13.5px;font-weight:700;color:var(--azul)}
 .nota.alerta{color:#C93A12}
-.hueco{padding:9px 5cqi;border-top:1.5px solid var(--raya);font-size:13.5px;color:var(--gris)}
-.antes li{display:flex;align-items:baseline;gap:8px;padding:4px 5cqi;font-size:14px;color:var(--gris)}
+.hueco{padding:9px calc(var(--bw) * 0.05);border-top:1.5px solid var(--raya);font-size:13.5px;color:var(--gris)}
+.antes li{display:flex;align-items:baseline;gap:8px;padding:4px calc(var(--bw) * 0.05);font-size:14px;color:var(--gris)}
 .antes time{width:54px;flex:none}
 .antes em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--tinta);padding:0 6px;border:1.5px solid var(--tinta)}
 
 /* Sillón abierto a todo el ancho */
-@container banda (min-width:560px){
-  .b-cab{height:56px}
-  .b-cab strong{font-size:20px}
-  .e-top,.e-fin{font-size:17px}
-  .trat{font-size:24px;margin-top:14px}
-  .trat b{font-size:44px}
-  .e-sub{font-size:19px}
-  .aviso{display:flex;align-items:center;gap:22px;padding:16px 20px;font-size:18px}
-  .aviso.alerta{font-size:30px}
-  .aviso p{flex:1}
-  .negro{margin:0;padding:14px 20px;font-size:16px}
-  .fila{grid-template-columns:104px minmax(0,1fr);padding:14px 5cqi}
-  .fila time{font-size:28px}
-  .fila strong{font-size:20px}
-  .fila p{font-size:15.5px}
-  .nota{font-size:15px}
-  .antes li{font-size:15.5px}
-  .antes time{width:98px}
+@media (min-width:901px){
+  .banda.sel .b-cab{height:56px}
+  .banda.sel .b-cab strong{font-size:20px}
+  .banda.sel .e-top,.banda.sel .c-fin{font-size:17px}
+  .banda.sel .c-rot{font-size:16px;margin-bottom:8px}
+  .banda.sel .cuenta b{font-size:clamp(56px,10.5vh,100px)}
+  .banda.sel .trat{font-size:24px;margin:14px 0 24px}
+  .banda.sel .trat b{font-size:44px}
+  .banda.sel .e-sub{font-size:19px}
+  .banda.sel .aviso{display:flex;align-items:center;gap:22px;padding:16px 20px;font-size:18px}
+  .banda.sel .aviso.alerta{font-size:30px}
+  .banda.sel .aviso p{flex:1}
+  .banda.sel .negro{margin:0;padding:14px 20px;font-size:16px}
+  .banda.sel .fila{grid-template-columns:104px minmax(0,1fr);padding:14px calc(var(--bw) * 0.05)}
+  .banda.sel .fila time{font-size:28px}
+  .banda.sel .fila strong{font-size:20px}
+  .banda.sel .fila p{font-size:15.5px}
+  .banda.sel .nota{font-size:15px}
+  .banda.sel .antes li{font-size:15.5px}
+  .banda.sel .antes time{width:98px}
+}
+@media (min-width:901px) and (max-width:1180px){
+  .banda:not(.sel) .aviso.alerta{font-size:16px}
+  .banda:not(.sel) .negro{margin-top:9px;padding:9px 12px;font-size:14px}
 }
 /* Sillón plegado: una tira con el nombre en vertical */
-@container banda (max-width:170px){
-  .b-cab{padding:0 4px;justify-content:center}
-  .b-cab strong{font-size:13.5px;font-stretch:62%}
-  .b-cab span,.e-top,.e-fin,.trat,.e-sub,.aviso,.b-lista{display:none}
-  .escena{flex:1;padding:14px 0;align-items:center}
-  .e-cuerpo{padding-top:0;align-items:center}
-  .e-nom{writing-mode:vertical-rl;font-size:46cqw;font-stretch:74%;line-height:1;padding:0}
-  .e-nom.hueca{-webkit-text-stroke-width:1.5px}
+@media (min-width:901px){
+  [data-sel] .banda:not(.sel) .b-cab{padding:0 4px;justify-content:center}
+  [data-sel] .banda:not(.sel) .b-cab strong{font-size:13.5px;font-stretch:62%}
+  [data-sel] .banda:not(.sel) .b-cab span,[data-sel] .banda:not(.sel) .e-top,[data-sel] .banda:not(.sel) .c-rot,[data-sel] .banda:not(.sel) .c-fin,[data-sel] .banda:not(.sel) .trat,[data-sel] .banda:not(.sel) .e-sub,[data-sel] .banda:not(.sel) .aviso,[data-sel] .banda:not(.sel) .b-lista{display:none}
+  [data-sel] .banda:not(.sel) .escena{grid-row:2 / 4;min-height:0;padding:14px 0 16px;align-items:center}
+  [data-sel] .banda:not(.sel) .e-pie{display:block;margin:0;text-align:center}
+  [data-sel] .banda:not(.sel) .cuenta b{font-size:17px;line-height:1.05;white-space:normal}
+  [data-sel] .banda:not(.sel) .cuenta i{display:block;margin:0;font-size:11px}
+  [data-sel] .banda:not(.sel) .e-cuerpo{padding-top:0;align-items:center}
+  [data-sel] .banda:not(.sel) .e-nom{writing-mode:vertical-rl;font-size:calc(var(--bw) * 0.46);font-stretch:74%;line-height:1;padding:0}
+  [data-sel] .banda:not(.sel) .e-nom.hueca{-webkit-text-stroke-width:1.5px}
 }
 
 /* ───── Buzón de WhatsApp ───── */
-.buzon{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--tinta);color:#F2F3F1}
-.rollo{flex:1;overflow-y:auto;padding:16px 24px 24px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.buzon{position:relative;grid-row:1 / -1;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--tinta);color:#F2F3F1}
+.rollo{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;padding:16px 24px 22px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+.rollo > *{flex:none}
 .bz-tit{font-size:14.5px;font-weight:700}
 .bz-tit b{color:var(--wa);font-weight:800}
 .cifra-caja{display:flex;align-items:flex-end;gap:16px;margin:6px 0 16px}
@@ -162,8 +187,10 @@ ul{list-style:none;padding:0}
 .p-dato{margin-left:auto;font-size:13.5px;color:rgba(242,243,241,.7);text-align:right}
 .p-dato.hoy{color:var(--senal);font-weight:700}
 .enviado .p-nom{font-weight:500;color:rgba(242,243,241,.7)}
-.bien{padding:14px 0 0;border-top:1.5px solid rgba(255,255,255,.2);font-size:15.5px;font-weight:700;line-height:1.3;color:var(--wa)}
-.sin-permiso{margin-top:12px;font-size:13px;line-height:1.45;color:rgba(242,243,241,.66)}
+.cierre{margin-top:auto;padding-top:26px}
+.bien{display:flex;align-items:center;gap:14px;padding:16px 0 0;border-top:1.5px solid rgba(255,255,255,.2);font-size:15.5px;font-weight:700;line-height:1.25;color:var(--wa)}
+.bien b{flex:none;font-size:84px;font-weight:800;font-stretch:66%;line-height:.78}
+.sin-permiso{margin-top:14px;font-size:13px;line-height:1.45;color:rgba(242,243,241,.66)}
 
 /* Hoja de conversación */
 .hoja{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--papel);color:var(--tinta);transform:translateX(102%);visibility:hidden;transition:transform .42s var(--e),visibility .42s}
@@ -187,6 +214,20 @@ ul{list-style:none;padding:0}
 .bt.lleno:hover{background:var(--tinta);border-color:var(--tinta)}
 
 .conmutador{display:none}
+
+/* ───── Portátil con poca altura ───── */
+@media (max-height:740px) and (min-width:901px){
+  .b-cab{height:44px}
+  .escena{padding-top:12px;padding-bottom:12px}
+  .e-nom{--fs:min(calc(var(--bw) * 0.27),19vh)}
+  .trat{margin:6px 0 10px}
+  .aviso{padding:10px 12px 11px}
+  .aviso.alerta{font-size:16px}
+  .negro{margin-top:8px;padding:8px 12px}
+  .cuenta b{font-size:clamp(30px,calc(var(--bw) * 0.13),50px)}
+  .cifra{--ch:132px}
+  .bien b{font-size:64px}
+}
 
 /* ───── Tablet ───── */
 @media (max-width:1180px){
@@ -216,16 +257,17 @@ ul{list-style:none;padding:0}
   .conmutador [aria-selected="true"]{background:var(--tinta);color:var(--papel)}
   .cuerpo,[data-sel] .cuerpo{display:block}
   [data-vista="hoy"] .buzon,[data-vista="pendiente"] .banda{display:none}
-  .banda{border-right:0;overflow:visible}
+  .banda,.banda.sel,[data-sel] .banda:not(.sel){--bw:100vw}
+  .banda{display:flex;flex-direction:column;border-right:0;overflow:visible}
   .b-cab{height:52px;padding:0 16px}
-  .escena,.banda.sel .escena{flex:none;min-height:270px;padding:16px 16px 14px}
-  .e-nom{--fs:min(26cqi,150px)}
+  .escena,.banda.sel .escena{min-height:270px;padding:16px 16px 14px}
+  .e-nom{--fs:min(calc(var(--bw) * 0.26),150px)}
   .b-lista{overflow:visible;border-bottom:2px solid var(--tinta)}
   .tit,.fila,.hueco,.antes li{padding-left:16px;padding-right:16px}
   /* con un trabajador elegido, los otros dos quedan en su franja */
   [data-sel] .banda:not(.sel) .escena,[data-sel] .banda:not(.sel) .b-lista{display:none}
   .buzon{overflow:visible;min-height:calc(100vh - 60px)}
-  .rollo{overflow:visible}
+  .rollo{position:static;overflow:visible;min-height:calc(100vh - 60px)}
   .hoja{position:fixed;transform:translateY(102%);z-index:20}
 }
 
@@ -244,8 +286,9 @@ ul{list-style:none;padding:0}
     <span class="ejemplo">Datos de ejemplo</span>
   </div>
   <div class="demo">
-    <div class="demo-txt num"><span>9:00</span><span id="pista">Arrastra para ver avanzar el día</span><button id="real" type="button" hidden></button><span>20:00</span></div>
+    <div class="demo-txt"><span id="pista">Arrastra la regla para ver avanzar el día</span><button id="real" type="button" hidden></button></div>
     <div class="escala" id="escala" role="slider" tabindex="0" aria-label="Mover la hora del día (demostración)" aria-valuemin="540" aria-valuemax="1200"><span class="pomo"></span></div>
+    <div class="horas num" id="horas" aria-hidden="true"></div>
   </div>
   <time class="reloj num" id="reloj"></time>
 </header>
@@ -272,8 +315,10 @@ ul{list-style:none;padding:0}
         <button class="grupo-tit" type="button" aria-expanded="false" aria-controls="plInac" data-grupo="inac"><b class="num" id="nInac"></b><span id="tInac"></span><span class="mas" aria-hidden="true"></span></button>
         <div class="pliegue" id="plInac"><ul></ul></div>
       </div>
-      <p class="bien" id="semana"></p>
-      <p class="sin-permiso" id="sinPermiso"></p>
+      <div class="cierre">
+        <p class="bien" id="semana"></p>
+        <p class="sin-permiso" id="sinPermiso"></p>
+      </div>
     </div>
 
     <div class="hoja" id="hoja" role="dialog" aria-labelledby="hojaNom" aria-modal="false">
@@ -340,6 +385,8 @@ const realMin = () => { const d = new Date(); return d.getHours()*60+d.getMinute
 const enHorario = m => m >= INI && m <= FIN-30;
 let sel = "equipo", ahora = enHorario(realMin()) ? realMin() : h(10,40), manual = false, abierto = null, antes = null, vistaAntes = null;
 const hm = m => Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+const dur = m => m < 60 ? `${m}<i>min</i>` : `${Math.floor(m/60)}<i>h</i>` + (m % 60 ? `${m%60}<i>min</i>` : "");   // «25 min», «2 h 20 min»
+let listo = false;   // hasta que carga la tipografía; después las franjas se llenan una sola vez
 const esc = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clinica = () => ($("#clin").textContent.trim() || "la clínica");
 const visible = x => sel === "equipo" || x.w === sel;
@@ -350,6 +397,7 @@ const lee = k => { try { return localStorage.getItem(k); } catch(e){ return null
 $("#fecha").textContent = new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 if (lee("clin")) $("#clin").textContent = lee("clin");
 $("#clin").addEventListener("input", () => guarda("clin", $("#clin").textContent.trim()));
+$("#horas").innerHTML = Array.from({length:12}, (_, i) => `<span style="--i:${i}">${i + 9}</span>`).join("");
 $("#clin").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
 
 /* ───── El nombre grande llena el ancho del sillón: se ajusta la anchura de la letra, no su altura ───── */
@@ -368,7 +416,7 @@ ORDEN.forEach(w => {
   const b = document.createElement("section");
   b.className = "banda"; b.dataset.w = w; b.setAttribute("aria-label", "El día de " + EQUIPO[w].n);
   b.innerHTML = `<button class="b-cab" type="button" data-sel="${w}" aria-pressed="false"><strong>${EQUIPO[w].n}</strong><span></span></button>
-    <div class="escena"><div class="relleno"></div><div class="e-top num"></div><div class="e-cuerpo"></div><div class="e-fin num"></div></div>
+    <div class="escena"><div class="relleno"></div><div class="e-top num"></div><div class="e-cuerpo"></div><div class="e-pie num"></div></div>
     <div class="b-lista"></div>`;
   cuerpo.insertBefore(b, $("#buzon"));
   bandas[w] = {el:b, clave:"", lista:""};
@@ -396,29 +444,29 @@ function pintaBanda(w){
   q(".b-cab span").textContent = elegida ? "Ver todo el equipo" : "Ampliar";
   const escena = q(".escena");
   escena.className = "escena " + (ya ? "ocupada" : esp ? "espera" : "libre");
-  q(".relleno").style.setProperty("--pc", ya ? Math.max(1.5, (ahora - ya.s) / ya.d * 100) : 0);
+  q(".relleno").style.setProperty("--pc", ya && listo ? Math.max(1.5, (ahora - ya.s) / ya.d * 100) : 0);
 
-  let top = ["",""], fin = "", clave, html;
+  let top = ["",""], pie = ["","",""], clave, html;   // pie: rótulo, cuánto falta, a qué hora
   if (ya) {
     const hilo = ya.aviso && ya.aviso.abre ? HILOS[ya.aviso.abre] : null, escrito = !!(hilo && hilo.enviado), queda = ya.s + ya.d - ahora;
-    top = [hm(ya.s), "queda" + (queda === 1 ? " 1 min" : "n " + queda + " min")]; fin = hm(ya.s + ya.d);
+    top = ["desde las " + hm(ya.s), ""]; pie = [queda === 1 ? "queda" : "quedan", dur(queda), "hasta las " + hm(ya.s + ya.d)];
     clave = "ya" + ya.id + escrito;
     html = `<h3 class="e-nom" style="${encaja(ya.n)}">${ya.n}</h3><p class="trat">${ya.t}</p>` +
       (ya.aviso ? `<div class="aviso${ya.aviso.alerta && !escrito ? " alerta" : ""}"><p>${escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : ya.aviso.largo}</p>` +
         (ya.aviso.abre ? `<button class="negro" type="button" data-abre="${ya.aviso.abre}" data-k="av-${ya.id}">${escrito ? "Ver el mensaje" : "Ver el presupuesto"}</button>` : "") + `</div>` : "");
   } else if (esp) {
-    top = [hm(esp.s), "no ha llegado"]; clave = "esp" + esp.id;
-    html = `<h3 class="e-nom" style="${encaja(esp.n)}">${esp.n}</h3><p class="trat">Esperando</p><p class="e-sub">Tenía cita a las ${hm(esp.s)} y todavía no ha llegado.</p>`;
+    top = ["cita de las " + hm(esp.s), ""]; pie = ["lleva de retraso", dur(ahora - esp.s), ""]; clave = "esp" + esp.id;
+    html = `<h3 class="e-nom" style="${encaja(esp.n)}">${esp.n}</h3><p class="trat">No ha llegado</p>`;
   } else if (fut.length) {
-    const sig = fut[0], falta = sig.s - ahora; clave = "libre" + sig.id + (falta <= 60);
-    html = `<h3 class="e-nom hueca" style="${encaja("Libre")}">Libre</h3><p class="trat"><b class="num">hasta las ${hm(sig.s)}</b></p><p class="e-sub" data-falta></p>`;
-    B.falta = falta <= 60 ? "Entra " + sig.n + " en " + falta + " min." : "Siguiente cita: " + sig.n + ".";
+    const sig = fut[0]; clave = "libre";
+    pie = ["entra " + sig.n + " en", dur(sig.s - ahora), "a las " + hm(sig.s)];
+    html = `<h3 class="e-nom hueca" style="${encaja("Libre")}">Libre</h3>`;
   } else {
-    clave = "fin";
-    html = `<h3 class="e-nom hueca" style="${encaja("Fin")}">Fin</h3><p class="trat"><b>Sin más citas hoy</b></p><p class="e-sub">La última terminó a las ${hm(Math.max(...cs.map(c => c.s + c.d)))}.</p>`;
+    clave = "fin"; pie = ["la última cita terminó a las", hm(Math.max(...cs.map(c => c.s + c.d))), ""];
+    html = `<h3 class="e-nom hueca" style="${encaja("Fin")}">Fin</h3><p class="trat">Sin más citas hoy</p>`;
   }
   q(".e-top").innerHTML = `<span>${top[0]}</span><span>${top[1]}</span>`;
-  q(".e-fin").innerHTML = `<span>${fin}</span>`;
+  q(".e-pie").innerHTML = `<p class="cuenta"><span class="c-rot">${pie[0]}</span><b>${pie[1]}</b></p><span class="c-fin">${pie[2]}</span>`;
   if (clave !== B.clave) {
     const foco = B.el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     q(".e-cuerpo").innerHTML = html;
@@ -426,7 +474,6 @@ function pintaBanda(w){
     B.clave = clave;
     if (foco) { const el = B.el.querySelector(`[data-k="${foco}"]`); if (el) el.focus({preventScroll:true}); }
   }
-  const f = q("[data-falta]"); if (f) f.textContent = B.falta;
 
   let lista = "";
   if (fut.length) {
@@ -448,6 +495,7 @@ function pinta(){
   $("#reloj").textContent = hm(ahora); $("#reloj").dateTime = hm(ahora);
   const e = $("#escala"); e.setAttribute("aria-valuenow", ahora); e.setAttribute("aria-valuetext", hm(ahora));
   e.style.setProperty("--p", (ahora - INI) / (FIN - INI));
+  document.querySelectorAll("#horas span").forEach((x, i) => x.classList.toggle("esta", i === Math.floor(ahora / 60) - 9));
   $("#real").hidden = !manual; $("#pista").hidden = manual;
   $("#real").textContent = enHorario(realMin()) ? "Volver a la hora real" : "Volver a las 10:40";
 }
@@ -494,7 +542,7 @@ function pintaBandeja(conGiro){
   $("#nInac").textContent = nI; $("#tInac").textContent = (nI === 1 ? "paciente lleva" : "pacientes llevan") + " más de 6 meses sin venir";
   const suma = o => Object.entries(o).filter(([w]) => sel === "equipo" || w === sel).reduce((a,[,v]) => a + v, 0);
   const nS = suma(SEMANA) + resp.filter(([k,x]) => x.hecha).length, nN = suma(SIN_PERMISO);
-  $("#semana").textContent = nS === 1 ? "Esta semana ha pedido cita 1 paciente que llevaba meses sin venir." : `Esta semana han pedido cita ${nS} pacientes que llevaban meses sin venir.`;
+  $("#semana").innerHTML = `<b class="num">${nS}</b><span>${nS === 1 ? "paciente que llevaba meses sin venir ha pedido cita esta semana" : "pacientes que llevaban meses sin venir han pedido cita esta semana"}</span>`;
   $("#sinPermiso").textContent = nN === 1 ? "A otro paciente que lleva meses sin venir no se le escribe: no tiene registrado el permiso de seguimiento por WhatsApp."
     : `A otros ${nN} pacientes que llevan meses sin venir no se les escribe: no tienen registrado el permiso de seguimiento por WhatsApp.`;
 }
@@ -573,7 +621,7 @@ pinta(); pintaBandeja(false);
 /* Con la tipografía ya cargada se vuelven a medir los nombres */
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   Object.keys(medidas).forEach(k => delete medidas[k]);
-  ORDEN.forEach(w => { bandas[w].clave = ""; }); pinta();
+  ORDEN.forEach(w => { bandas[w].clave = ""; }); listo = true; pinta();
   document.querySelectorAll(".e-nom.entra").forEach(n => n.classList.remove("entra"));
 });
 </script>
