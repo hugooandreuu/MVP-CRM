@@ -9,10 +9,9 @@ Prototipo de diseño de un panel de recepción para clínicas dentales y estéti
 | Rama | Qué es |
 |---|---|
 | `main` | El encargo (`BRIEF.md`) y el material de partida (`referencia/`) |
-| `claude` | Versión de Claude: fusión de las tres direcciones |
-| `neon` | Versión de Neon (Gemini): su propia fusión, hecha por separado |
-| `gh-pages` | Vista previa publicada de las dos versiones |
+| `neon` | El panel: «Panel de llegadas», oscuro, con lenguaje de tablero de estación |
+| `gh-pages` | Vista previa publicada |
 
 ## Cómo verlo
 
-Cada versión es un `index.html` sin dependencias: se abre con doble clic.
+El panel es un único `index.html` (rama `neon`): se abre en el navegador, sin instalar nada. Vista previa: https://hugooandreuu.github.io/MVP-CRM/
