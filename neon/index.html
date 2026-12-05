@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>El día de la clínica — Panel de recepción</title>
+<title>El día de la clínica: panel de recepción</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Overpass+Mono:wght@500;600;700&family=Overpass:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Overpass:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Señalética real de estación: chasis carbono, esmalte blanco, ámbar de panel y verde de estado */
@@ -42,7 +42,6 @@
 
     --f-tablero:"Barlow Condensed","Arial Narrow",sans-serif;
     --f-via:"Overpass",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --f-mono:"Overpass Mono",ui-monospace,"Cascadia Mono",monospace;
 
     --e-mec:cubic-bezier(.2,.85,.25,1);
     --e-std:cubic-bezier(.4,0,.2,1);
@@ -67,8 +66,7 @@
     outline-offset:2px;
   }
   .btn.primario:focus-visible,
-  .btn-aviso:focus-visible,
-  .via[aria-selected="true"]:focus-visible{
+  .btn-aviso:focus-visible{
     outline:2px solid var(--blanco);
     outline-offset:-3px;
   }
@@ -76,8 +74,14 @@
     outline:2px solid var(--ambar);
     outline-offset:-2px;
   }
+  .via[aria-selected="true"]:focus-visible,
+  .seg-fila.elegida:focus-visible{
+    outline:2px solid var(--chasis);
+    outline-offset:-4px;
+  }
 
   .num{font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
   .solo-lector{
     position:absolute;
     width:1px;
@@ -115,7 +119,7 @@
   .cab{
     flex:none;
     display:grid;
-    grid-template-columns:minmax(220px,280px) minmax(0,1fr) auto;
+    grid-template-columns:minmax(220px,280px) minmax(0,1fr) auto auto;
     align-items:center;
     gap:16px 28px;
     padding:10px 24px 11px;
@@ -184,7 +188,7 @@
   .mando-lbl{
     font-size:13.5px;
     font-weight:500;
-    color:var(--plata);
+    color:var(--acero);
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
@@ -218,8 +222,8 @@
     left:0;
     right:0;
     top:50%;
-    height:4px;
-    margin-top:-2px;
+    height:2px;
+    margin-top:-1px;
     background:var(--borde-placa);
   }
   .mando-marcas{
@@ -238,16 +242,6 @@
   .mando-marca.mayor{
     height:10px;
     background:var(--acero);
-  }
-  .mando-relleno{
-    position:absolute;
-    left:0;
-    top:50%;
-    height:4px;
-    margin-top:-2px;
-    width:var(--pct,0%);
-    background:var(--ambar);
-    transition:width 160ms var(--e-mec);
   }
   .mando-indice{
     position:absolute;
@@ -272,15 +266,15 @@
     transform:translateX(-50%);
   }
   .mando-pista:hover .mando-indice{background:var(--ambar-hover)}
-  .mando-pista.arrastrando .mando-relleno,
   .mando-pista.arrastrando .mando-indice{transition:none}
 
   .mando-horas{
     position:relative;
     height:16px;
     margin-top:3px;
-    font-family:var(--f-mono);
-    font-size:12.5px;
+    font-family:var(--f-tablero);
+    font-variant-numeric:tabular-nums;
+    font-size:15px;
     font-weight:500;
     color:var(--acero);
     line-height:1;
@@ -348,46 +342,26 @@
     background:var(--ambar);
   }
 
-  /* Paleta individual para cifras del tablero de WhatsApp */
-  .flap-grupo{
-    display:inline-flex;
-    align-items:center;
-    gap:3px;
-    flex:none;
-  }
-  .flap-cell{
-    position:relative;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    width:32px;
-    height:42px;
-    border-radius:2px;
-    border:1px solid #2A2D33;
-    background:linear-gradient(to bottom,var(--flap-sup) 0%,var(--flap-sup) 48.5%,var(--flap-bisagra) 48.5%,var(--flap-bisagra) 51.5%,var(--flap-inf) 51.5%,var(--flap-inf) 100%);
+  /* Cifras del tablero de WhatsApp: planas, en la condensada del tablero (las paletas son solo del reloj) */
+  .cifra-n{
+    min-width:1.05ch;
     font-family:var(--f-tablero);
-    font-variant-numeric:tabular-nums;
-    font-size:34px;
+    font-size:46px;
     font-weight:700;
-    line-height:1;
+    line-height:.9;
     color:var(--blanco);
-    user-select:none;
   }
-  .flap-cell::before,
-  .flap-cell::after{
-    content:"";
-    position:absolute;
-    top:50%;
-    width:2px;
-    height:5px;
-    margin-top:-2.5px;
-    background:var(--flap-bisagra);
+  .cifra-n.cero{color:var(--acero)}
+  .cifra-n.cita{color:var(--estado)}
+  #cifra:not(.cero){color:var(--ambar)}
+
+  /* ───── 2. Pantallas ───── */
+  .vistas{
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
   }
-  .flap-cell::before{left:-1px}
-  .flap-cell::after{right:-1px}
-  .flap-grupo.verde .flap-cell{color:var(--estado)}
-  .flap-grupo.cero .flap-cell{color:var(--acero)}
-  .flap-grupo.ambar .flap-cell{color:var(--ambar)}
 
   /* ───── 2. Cuerpo en 2 tableros paralelos ───── */
   .cuerpo{
@@ -430,7 +404,7 @@
   .via:last-child{border-right:0}
   .via:hover{background:var(--lama)}
   .via[aria-selected="true"]{
-    background:var(--ambar);
+    background:var(--blanco);
     color:var(--chasis);
   }
   .via-nom{
@@ -456,7 +430,7 @@
     font-weight:600;
   }
   .via[aria-selected="true"] .via-est{
-    color:#2C2002;
+    color:#3B3D41;
     font-weight:600;
   }
 
@@ -471,7 +445,7 @@
   .tablero-izq.un-prof{
     --cols:88px minmax(180px,1.1fr) minmax(200px,1.6fr) 200px;
     --f-min:46px;
-    --f-max:70px;
+    --f-max:92px;
     --p-min:32px;
     --p-max:42px;
   }
@@ -491,21 +465,46 @@
   }
   .tabla-cols .col-der{text-align:right}
 
-  /* Aviso breve cuando nadie está en consulta (fijo, encima de las filas) */
-  .agenda-nota{
+  /* Línea de «ahora» cuando no hay nadie en consulta: la hora, en su sitio dentro del día */
+  .fila-ahora{
+    flex:none;
     display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:12px;
-    padding:10px 24px;
-    background:var(--panel-alt);
-    border-bottom:1px solid var(--mullion);
-    font-size:15px;
-    color:var(--plata);
+    align-items:center;
+    gap:14px;
+    padding:9px 24px 8px;
+    background:var(--panel);
+    border-bottom:1px solid var(--linea);
   }
-  .agenda-nota strong{
-    color:var(--blanco);
+  .fila-ahora time{
+    font-family:var(--f-tablero);
+    font-variant-numeric:tabular-nums;
+    font-size:22px;
+    font-weight:700;
+    line-height:1;
+    color:var(--ambar);
+  }
+  .fila-ahora span{
+    font-size:14.5px;
     font-weight:600;
+    color:var(--ambar);
+    white-space:nowrap;
+  }
+  .fila-ahora::after{
+    content:"";
+    flex:1;
+    height:2px;
+    background:var(--ambar);
+  }
+
+  /* Cierre del tablero */
+  .pie-tablero{
+    flex:none;
+    padding:9px 24px 10px;
+    background:var(--pozo);
+    border-top:1px solid var(--mullion);
+    font-size:13.5px;
+    color:var(--acero);
+    font-variant-numeric:tabular-nums;
   }
 
   /* Las filas se reparten la altura del tablero; si no caben, se desplaza y se coloca en «ahora» */
@@ -539,8 +538,9 @@
   }
 
   .fila-hora{
-    font-family:var(--f-mono);
-    font-size:16px;
+    font-family:var(--f-tablero);
+    font-variant-numeric:tabular-nums;
+    font-size:21px;
     font-weight:600;
     color:var(--plata);
     line-height:1.1;
@@ -608,7 +608,7 @@
   /* Fila pasada: atenuada y compacta */
   .fila.pasada{background:var(--pozo)}
   .fila.pasada .fila-hora{
-    font-size:14px;
+    font-size:18px;
     font-weight:500;
     color:var(--apagado);
   }
@@ -659,8 +659,9 @@
     margin-top:-1px;
   }
   .fila.en-curso .fila-hora{
-    font-size:19px;
+    font-size:30px;
     font-weight:700;
+    line-height:.95;
     color:var(--ambar);
   }
   .fila.en-curso .fila-nom{
@@ -699,37 +700,29 @@
       flex:0 0 auto;
       max-height:none;
     }
-    .un-prof .fila-hora{font-size:18px}
+    .un-prof .fila-hora{font-size:25px}
     .un-prof .fila-nom{font-size:30px}
     .un-prof .fila-trat{font-size:17px}
     .un-prof .fila-est{font-size:15.5px}
-    .un-prof .fila.pasada .fila-hora{font-size:15px}
+    .un-prof .fila.pasada .fila-hora{font-size:20px}
     .un-prof .fila.pasada .fila-nom{font-size:22px}
     .un-prof .fila.pasada .fila-trat{font-size:14.5px}
     .un-prof .fila.pasada .fila-est{font-size:14px}
-    .un-prof .fila.en-curso .fila-hora{font-size:21px}
+    .un-prof .fila.en-curso .fila-hora{font-size:36px}
     .un-prof .fila.en-curso .fila-nom{font-size:50px}
     .un-prof .fila.en-curso .fila-trat{font-size:19px}
     .un-prof .fila.en-curso .fila-est{font-size:17px}
   }
 
-  /* Sub-fila de barra de avance dentro de la fila activa */
+  /* Barra de avance de la cita activa: cada tramo son 5 minutos */
   .fila-prog{
     grid-column:2 / -1;
     display:grid;
-    grid-template-columns:auto minmax(120px,1fr) auto auto;
+    grid-template-columns:minmax(120px,1fr) auto auto;
     align-items:center;
-    gap:12px;
-    margin-top:10px;
+    gap:16px;
+    margin-top:11px;
   }
-  .prog-hora{
-    font-family:var(--f-mono);
-    font-size:13.5px;
-    font-weight:600;
-    color:var(--ambar);
-    line-height:1;
-  }
-  .prog-hora.fin{color:var(--plata)}
   .prog-barra{
     position:relative;
     height:10px;
@@ -741,7 +734,7 @@
     content:"";
     position:absolute;
     inset:0;
-    background:repeating-linear-gradient(to right,transparent 0,transparent calc(10% - 2px),var(--chasis) calc(10% - 2px),var(--chasis) 10%);
+    background:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / var(--n,6) - 2px),var(--chasis) calc(100% / var(--n,6) - 2px),var(--chasis) calc(100% / var(--n,6)));
     pointer-events:none;
   }
   .prog-lleno{
@@ -750,19 +743,20 @@
     transition:width 180ms var(--e-mec);
   }
   body.arrastrando .prog-lleno{transition:none}
-  .prog-tiempos{
-    display:inline-flex;
-    align-items:baseline;
-    gap:14px;
-    margin-left:6px;
+  .prog-fin{
     font-size:14.5px;
     color:var(--plata);
     white-space:nowrap;
     font-variant-numeric:tabular-nums;
   }
-  .prog-tiempos strong{
-    color:var(--blanco);
+  .prog-rest{
+    min-width:112px;
+    text-align:right;
+    font-size:15.5px;
     font-weight:700;
+    color:var(--blanco);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
   }
 
   /* Nota de contexto de la cita activa: una línea de texto, sin caja */
@@ -774,38 +768,27 @@
     color:var(--plata);
   }
 
-  /* Aviso operativo de la cita activa: el único bloque con botón del tablero */
+  /* Aviso de la cita activa: una línea bajo un filete, con el único botón del tablero */
   .fila-aviso{
     grid-column:2 / -1;
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:16px;
-    margin-top:10px;
-    padding:10px 10px 10px 14px;
-    background:var(--ambar-aviso);
-    border:1px solid var(--ambar-borde);
-    border-radius:2px;
-  }
-  .fila-aviso.suave{
-    background:var(--panel-alt);
-    border-color:var(--mullion);
+    margin-top:12px;
+    padding-top:11px;
+    border-top:1px solid var(--ambar-borde);
   }
   .fila-aviso-txt{
     min-width:0;
-    font-size:14.5px;
-    line-height:1.3;
-    color:var(--plata);
-  }
-  .fila-aviso-txt strong{
-    color:var(--ambar);
-    font-weight:700;
-    margin-right:8px;
-  }
-  .fila-aviso.suave .fila-aviso-txt strong{
-    color:var(--blanco);
+    font-size:15.5px;
     font-weight:600;
-    margin-right:0;
+    line-height:1.3;
+    color:var(--ambar);
+  }
+  .fila-aviso.hecho .fila-aviso-txt{
+    font-weight:500;
+    color:var(--plata);
   }
   .btn-aviso{
     flex:none;
@@ -822,12 +805,8 @@
   .btn-aviso.sutil{
     background:var(--lama);
     color:var(--blanco);
-    border:1px solid var(--borde-placa);
   }
-  .btn-aviso.sutil:hover{
-    background:var(--lama-hover);
-    border-color:var(--blanco);
-  }
+  .btn-aviso.sutil:hover{background:var(--lama-hover)}
 
   /* Separador de tramo libre del mediodía */
   .fila-corte{
@@ -839,8 +818,9 @@
     color:var(--acero);
   }
   .fila-corte .hora-inline{
-    font-family:var(--f-mono);
-    font-size:12.5px;
+    font-family:var(--f-tablero);
+    font-variant-numeric:tabular-nums;
+    font-size:15.5px;
   }
 
   /* ───── Tablero derecho: Pendiente de WhatsApp (mismo lenguaje de filas) ───── */
@@ -943,7 +923,7 @@
   .resp-hace{
     font-size:13.5px;
     font-weight:600;
-    color:var(--estado);
+    color:var(--ambar);
     white-space:nowrap;
   }
   .resp-cita{
@@ -962,6 +942,7 @@
     color:var(--acero);
   }
   .resp-btn.hecha .resp-cita{color:var(--apagado)}
+  .resp-btn.hecha .resp-hace{color:var(--estado)}
   .resp-vacio{
     padding:14px 24px;
     font-size:14.5px;
@@ -992,107 +973,29 @@
     line-height:1.3;
     color:var(--blanco);
   }
+  .grupo-lbl small{
+    display:block;
+    margin-top:3px;
+    font-size:13.5px;
+    font-weight:400;
+    color:var(--acero);
+  }
   .grupo-accion{
-    min-width:72px;
-    padding:5px 10px;
-    border:1px solid var(--borde-placa);
-    border-radius:2px;
-    font-size:13.5px;
+    font-size:14px;
     font-weight:600;
-    color:var(--blanco);
-    text-align:center;
-    white-space:nowrap;
-    transition:border-color 120ms,color 120ms;
-  }
-  .grupo-fila:hover .grupo-accion,
-  .grupo-fila[aria-expanded="true"] .grupo-accion{
-    border-color:var(--ambar);
-    color:var(--ambar);
-  }
-
-  .pliegue{
-    display:grid;
-    grid-template-rows:0fr;
-    transition:grid-template-rows 200ms var(--e-mec);
-    background:var(--pozo);
-  }
-  .pliegue.abierto{grid-template-rows:1fr}
-  .pliegue > div{
-    overflow:hidden;
-    min-height:0;
-    visibility:hidden;
-    transition:visibility 0s 200ms;
-  }
-  .pliegue.abierto > div{
-    visibility:visible;
-    transition:visibility 0s;
-    border-top:1px solid var(--linea);
-  }
-  .pliegue-item{border-bottom:1px solid var(--linea)}
-  .pliegue-item:last-child{border-bottom:0}
-  .pliegue-btn{
-    width:100%;
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto auto;
-    align-items:baseline;
-    gap:10px;
-    padding:10px 24px;
-    transition:background-color 120ms;
-  }
-  .pliegue-btn:hover{background:var(--lama)}
-  .p-nom{
-    font-family:var(--f-tablero);
-    font-size:21px;
-    font-weight:600;
-    line-height:1.05;
-    color:var(--blanco);
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-  .p-prof{
-    font-size:13.5px;
-    color:var(--acero);
-    white-space:nowrap;
-  }
-  .p-dato{
-    font-size:13.5px;
     color:var(--plata);
     white-space:nowrap;
-    text-align:right;
+    transition:color 120ms;
   }
-  .p-dato.hoy{
-    color:var(--ambar);
-    font-weight:600;
-  }
-  .pliegue-btn.enviado .p-nom{color:var(--acero);font-weight:500}
-  .pliegue-btn.enviado .p-dato{color:var(--estado)}
-  .pliegue-vacio{
-    padding:11px 24px;
-    font-size:14.5px;
-    color:var(--acero);
-  }
+  .grupo-fila:hover .grupo-accion{color:var(--ambar)}
 
-  /* Fila semanal (mismo lenguaje de filas, sin borde izquierdo de color) */
-  .semana-fila{
-    margin-top:auto;
-    display:grid;
-    grid-template-columns:auto minmax(0,1fr);
-    align-items:center;
-    gap:16px;
-    padding:14px 24px;
-    background:var(--pozo);
-    border-top:1px solid var(--mullion);
-    border-bottom:1px solid var(--linea);
-  }
-  .semana-txt{
-    font-size:14.5px;
-    line-height:1.4;
-    color:var(--plata);
-  }
-  .semana-txt strong{
-    color:var(--blanco);
-    font-weight:600;
+  /* El cierre de la columna (pacientes sin permiso) queda abajo, como el pie del tablero */
+  @media (min-width:861px){
+    #vistaHoy .grupo-fila{padding-top:18px;padding-bottom:18px}
+    #vistaHoy .sin-permiso{
+      margin-top:auto;
+      border-top:1px solid var(--mullion);
+    }
   }
 
   /* Nota RGPD sin permiso */
@@ -1145,21 +1048,13 @@
     background:var(--pozo);
   }
   .volver{
-    display:inline-flex;
-    align-items:center;
-    padding:5px 12px;
-    border-radius:2px;
-    border:1px solid var(--borde-placa);
-    background:var(--panel);
-    font-size:13px;
+    font-size:14px;
     font-weight:600;
     color:var(--plata);
-    transition:border-color 140ms,color 140ms;
+    text-decoration:underline;
+    text-underline-offset:3px;
   }
-  .volver:hover{
-    border-color:var(--ambar);
-    color:var(--ambar);
-  }
+  .volver:hover{color:var(--ambar)}
   .hoja-cab h2{
     font-family:var(--f-tablero);
     font-size:38px;
@@ -1181,58 +1076,70 @@
     padding:20px 24px;
     display:flex;
     flex-direction:column;
-    gap:12px;
     background:var(--panel);
   }
-  .rotulo-borrador{
-    align-self:flex-end;
-    font-size:13px;
-    font-weight:500;
-    color:var(--ambar);
+  /* Mensajes como entradas de un registro: quién, cuándo y el texto. Sin globos. */
+  .msj{
+    padding:15px 0 16px;
+    border-bottom:1px solid var(--linea);
   }
-  .globo{
-    max-width:90%;
-    padding:12px 15px 10px;
-    border-radius:2px;
-    font-size:14.5px;
-    line-height:1.45;
-    color:var(--blanco);
+  .msj:first-child{padding-top:0}
+  .msj-cab{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    font-size:13.5px;
+    color:var(--acero);
   }
-  .globo small{
-    display:block;
-    text-align:right;
-    font-size:12px;
+  .msj-cab b{
+    font-family:var(--f-tablero);
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:.01em;
     color:var(--plata);
-    margin-top:6px;
   }
-  .globo.sale{
-    align-self:flex-end;
-    background:var(--estado-fondo);
-    border:1px solid var(--estado-borde);
+  .msj-txt{
+    max-width:60ch;
+    margin-top:5px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--plata);
   }
-  .globo.sale small{color:#86D8A9}
-  .globo.entra{
-    align-self:flex-start;
-    background:var(--lama);
-    border:1px solid var(--mullion);
+  .msj.entra .msj-cab b{color:var(--blanco)}
+  [data-ficha].viva .msj.entra:last-child .msj-cab b{color:var(--ambar)}
+  .msj.entra .msj-txt{color:var(--blanco)}
+  .msj.borrador{
+    margin:-20px -24px 0;
+    padding:18px 24px 18px;
+    background:var(--ambar-fila);
+    border-bottom:1px solid var(--ambar-borde);
   }
-  .globo.borrador{
-    align-self:flex-end;
-    background:var(--pozo);
-    border:1.5px dashed var(--ambar-borde);
+  .msj.borrador .msj-cab b{color:var(--ambar)}
+  .msj.borrador .msj-txt{color:var(--blanco)}
+  .msj-nota{
+    margin-top:9px;
+    font-size:13.5px;
+    color:var(--plata);
   }
   .chat-nota{
-    align-self:stretch;
-    margin-top:4px;
-    padding:10px 14px;
-    border-radius:2px;
-    border:1px solid var(--borde-placa);
-    background:var(--pozo);
-    font-size:13.5px;
+    margin:0 -24px;
+    padding:12px 24px;
+    background:var(--panel-alt);
+    border-bottom:1px solid var(--linea);
+    font-size:14px;
     font-weight:600;
-    color:var(--plata);
-    text-align:center;
+    color:var(--blanco);
   }
+  .enlace{
+    padding:10px 6px;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--blanco);
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .enlace:hover{color:var(--ambar)}
 
   .hoja-pie{
     padding:16px 24px 20px;
@@ -1279,16 +1186,232 @@
     margin-top:2px;
   }
 
+  /* ───── Navegación entre pantallas (en la cabecera, junto al reloj) ───── */
+  .cab-nav{
+    display:flex;
+    align-items:stretch;
+    align-self:stretch;
+    margin:-10px 0 -11px;
+  }
+  .nav-b{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 16px;
+    font-family:var(--f-tablero);
+    font-size:26px;
+    font-weight:600;
+    letter-spacing:.01em;
+    color:var(--acero);
+    transition:color 120ms var(--e-std);
+  }
+  .nav-b:hover{color:var(--blanco)}
+  .nav-b[aria-current="page"]{color:var(--blanco)}
+  .nav-b[aria-current="page"]::after{
+    content:"";
+    position:absolute;
+    left:16px;
+    right:16px;
+    bottom:0;
+    height:3px;
+    background:var(--blanco);
+  }
+  .nav-b:focus-visible{outline-offset:-4px}
+  .nav-n{
+    font-weight:700;
+    color:var(--ambar);
+  }
+  .nav-n:empty{display:none}
+
+  /* Resultado de la semana: ocupa en «Seguimiento» el sitio del mando de la hora */
+  .semana-cab{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    min-width:0;
+  }
+  .sem-rot{
+    font-size:13.5px;
+    color:var(--acero);
+  }
+  .sem-datos{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:0 34px;
+  }
+  .sem-dato{
+    display:flex;
+    align-items:baseline;
+    gap:9px;
+    font-size:15.5px;
+    color:var(--blanco);
+    white-space:nowrap;
+  }
+  .sem-dato b{
+    font-family:var(--f-tablero);
+    font-size:40px;
+    font-weight:700;
+    line-height:.92;
+  }
+  .sem-dato.cita b{color:var(--estado)}
+
+  /* ───── Pantalla «Seguimiento»: lista completa y conversación al lado ───── */
+  .cuerpo.seg{grid-template-columns:minmax(0,1fr) 416px}
+  .seg-izq{--scols:minmax(170px,1.05fr) minmax(210px,1.5fr) 124px minmax(200px,1.15fr)}
+  .seg-izq.un-prof{--scols:minmax(190px,1.05fr) minmax(230px,1.5fr) minmax(220px,1.15fr)}
+  .seg-cols{grid-template-columns:var(--scols)}
+  #segScroll{display:block}
+
+  .seg-grupo{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding:15px 24px 7px;
+    background:var(--pozo);
+    border-bottom:1px solid var(--mullion);
+    font-size:14px;
+    font-weight:600;
+    color:var(--plata);
+  }
+  .seg-grupo .num{
+    font-family:var(--f-tablero);
+    font-size:20px;
+    font-weight:600;
+    line-height:1;
+    color:var(--blanco);
+  }
+  .seg-grupo.viva,
+  .seg-grupo.viva .num{color:var(--ambar)}
+
+  .seg-fila{
+    width:100%;
+    display:grid;
+    grid-template-columns:var(--scols);
+    align-items:baseline;
+    gap:0 16px;
+    padding:8px 24px 9px;
+    border-bottom:1px solid var(--linea);
+    background:var(--panel);
+    transition:background-color 120ms;
+  }
+  .seg-fila:hover{background:var(--lama)}
+  .seg-nom{
+    font-family:var(--f-tablero);
+    font-size:24px;
+    font-weight:600;
+    line-height:1.05;
+    letter-spacing:.005em;
+    color:var(--blanco);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .seg-motivo{
+    font-size:15px;
+    color:var(--plata);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .seg-prof{
+    font-size:14.5px;
+    color:var(--plata);
+    white-space:nowrap;
+  }
+  .seg-sit{
+    text-align:right;
+    font-size:14.5px;
+    color:var(--plata);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .seg-sit.viva,
+  .seg-sit.hoy{
+    color:var(--ambar);
+    font-weight:600;
+  }
+  .seg-sit.cita{
+    color:var(--estado);
+    font-weight:600;
+  }
+  .seg-sit.fin{color:var(--acero)}
+
+  /* El estado se lee en la propia fila: encendida si espera a alguien, apagada si ya está resuelta */
+  .seg-fila.g-resp{background:var(--ambar-fila)}
+  .seg-fila.g-resp:hover{background:#231D10}
+  .seg-fila.g-esp .seg-nom{color:#C9CBC5}
+  .seg-fila.g-cit,
+  .seg-fila.g-baja{background:var(--pozo)}
+  .seg-fila.g-cit:hover,
+  .seg-fila.g-baja:hover{background:var(--lama)}
+  .seg-fila.g-cit .seg-nom{
+    font-weight:500;
+    color:var(--acero);
+  }
+  .seg-fila.g-baja .seg-nom{
+    font-weight:500;
+    color:var(--apagado);
+    text-decoration:line-through;
+  }
+  .seg-fila.g-cit .seg-motivo,
+  .seg-fila.g-cit .seg-prof,
+  .seg-fila.g-baja .seg-motivo,
+  .seg-fila.g-baja .seg-prof{color:var(--apagado)}
+
+  /* Conversación del paciente elegido, fija a la derecha */
+  .seg-ficha{overflow:hidden}
+  .seg-ficha.vacia > *{visibility:hidden}
+  .seg-ficha .hoja-cab h2{margin-top:0}
+  .seg-ficha .hoja-cab,
+  .seg-ficha .hoja-pie{border-width:1px}
+  .seg-ficha .chat{flex:0 1 auto}
+  .seg-ficha .hoja-pie{border-bottom:1px solid var(--mullion)}
+
+  /* Paciente elegido: placa de esmalte blanco, como el profesional elegido (solo con la conversación al lado) */
+  @media (min-width:861px){
+    .seg-fila.elegida,
+    .seg-fila.elegida:hover{background:var(--blanco)}
+    .seg-fila.elegida .seg-nom{
+      font-weight:700;
+      color:var(--chasis);
+      text-decoration:none;
+    }
+    .seg-fila.elegida .seg-motivo,
+    .seg-fila.elegida .seg-prof,
+    .seg-fila.elegida .seg-sit{
+      font-weight:600;
+      color:#3B3D41;
+    }
+  }
+
   /* ───── Tablet y portátil compacto (1024×768) ───── */
   @media (max-width:1180px){
     .cab{
-      grid-template-columns:minmax(185px,225px) minmax(0,1fr) auto;
-      gap:12px 18px;
+      grid-template-columns:minmax(160px,200px) minmax(0,1fr) auto auto;
+      gap:12px 16px;
       padding:10px 16px;
     }
     .flap-dig{width:28px;height:44px;font-size:35px}
-    .mando-horas{font-size:11px}
+    .mando-horas{font-size:13.5px}
     .cab-sep{display:none}
+    .nav-b{padding:0 10px;font-size:22px}
+    .nav-b[aria-current="page"]::after{left:10px;right:10px}
+    .sem-datos{gap:0 16px;flex-wrap:nowrap}
+    .sem-dato{font-size:14px;gap:6px}
+    .sem-dato b{font-size:30px}
+    .sem-largo{display:none}
+    .cuerpo.seg{grid-template-columns:minmax(0,1fr) 334px}
+    .seg-izq{--scols:minmax(104px,.8fr) minmax(210px,1.7fr) 74px minmax(140px,1fr)}
+    .seg-izq.un-prof{--scols:minmax(130px,1fr) minmax(160px,1.4fr) minmax(160px,1.1fr)}
+    .seg-fila,.seg-grupo{padding-left:16px;padding-right:16px}
+    .seg-fila{gap:0 10px}
+    .seg-nom{font-size:21px}
+    .seg-motivo{font-size:14px}
+    .seg-sit{font-size:13.5px}
+    .pie-tablero,.fila-ahora{padding-left:16px;padding-right:16px}
 
     .cuerpo{grid-template-columns:minmax(0,1fr) 334px}
     .via{padding:7px 12px;min-height:48px}
@@ -1304,27 +1427,29 @@
       padding-left:16px;
       padding-right:16px;
     }
-    .fila-hora{font-size:15px}
+    .fila-hora{font-size:19px}
     .fila-nom{font-size:21px}
     .fila-trat{font-size:14px}
     .fila-prof{font-size:13.5px}
     .fila-est{font-size:13px}
-    .fila.en-curso .fila-hora{font-size:16.5px}
+    .fila.en-curso .fila-hora{font-size:25px}
     .fila.en-curso .fila-nom{font-size:32px}
     .fila.en-curso .fila-trat{font-size:15.5px}
     .fila.en-curso .fila-est{font-size:14.5px}
-    .prog-tiempos{font-size:13.5px;gap:10px;margin-left:0}
-    .fila-corte,.agenda-nota{padding-left:16px;padding-right:16px}
+    .fila-prog{gap:10px}
+    .prog-fin{font-size:13.5px}
+    .prog-rest{min-width:0;font-size:14.5px}
+    .fila-corte{padding-left:16px;padding-right:16px}
     .fila-aviso{flex-wrap:wrap;gap:8px}
 
-    .der-cab,.wa-fila-resumen,.resp-btn,.resp-vacio,.grupo-fila,.pliegue-btn,.pliegue-vacio,.semana-fila,.sin-permiso{
+    .der-cab,.wa-fila-resumen,.resp-btn,.resp-vacio,.grupo-fila,.sin-permiso{
       padding-left:16px;
       padding-right:16px;
     }
-    .wa-fila-resumen,.grupo-fila,.semana-fila{gap:12px}
+    .wa-fila-resumen,.grupo-fila{gap:12px}
     .wa-fila-resumen p,.grupo-lbl{font-size:15px}
     .grupo-accion{min-width:0}
-    .flap-cell{width:28px;height:38px;font-size:30px}
+    .cifra-n{font-size:40px}
   }
 
   /* ───── Móvil (390px y pantallas estrechas) ───── */
@@ -1346,7 +1471,19 @@
     .flap-dig{width:24px;height:38px;font-size:30px}
     .reloj-dp{gap:6px;padding:0 1px}
     .reloj-dp i{width:3px;height:3px}
-    .mando{grid-column:1 / -1;grid-row:2}
+    .cab-nav{
+      grid-column:1 / -1;
+      grid-row:2;
+      margin:0 -16px;
+      padding:0 4px;
+      border-top:1px solid var(--linea);
+      border-bottom:1px solid var(--linea);
+    }
+    .nav-b{padding:9px 12px 10px;font-size:23px}
+    .nav-b[aria-current="page"]::after{left:12px;right:12px}
+    .mando,.semana-cab{grid-column:1 / -1;grid-row:3}
+    .sem-datos{gap:2px 20px;flex-wrap:wrap}
+    .sem-dato b{font-size:34px}
     .mando-cab{flex-wrap:wrap;gap:4px 10px}
     .mando-regla{height:30px}
     .mando-indice{width:12px;height:24px}
@@ -1386,9 +1523,9 @@
       padding-top:6px;
       padding-bottom:6px;
     }
-    .fila-hora{grid-column:1;grid-row:1;font-size:14.5px}
+    .fila-hora{grid-column:1;grid-row:1;font-size:19px}
     .fila-nom{grid-column:2;grid-row:1;font-size:21px}
-    .fila.en-curso .fila-hora{font-size:15.5px}
+    .fila.en-curso .fila-hora{font-size:22px}
     .fila.en-curso .fila-trat{font-size:15.5px}
     .fila-nota{grid-column:1 / -1}
     .via{min-height:48px}
@@ -1413,13 +1550,11 @@
     .fila-prog{
       grid-column:1 / -1;
       grid-row:3;
-      grid-template-columns:auto 1fr auto;
+      grid-template-columns:1fr auto;
       gap:6px 10px;
     }
-    .prog-tiempos{
-      grid-column:1 / -1;
-      justify-content:space-between;
-    }
+    .prog-barra{grid-column:1 / -1}
+    .prog-rest{min-width:0}
     .fila-aviso{
       grid-column:1 / -1;
       grid-row:4;
@@ -1428,6 +1563,23 @@
       gap:10px;
     }
     .btn-aviso{width:100%;text-align:center}
+    .pie-tablero,.fila-ahora{padding-left:16px;padding-right:16px}
+
+    .cuerpo.seg{grid-template-columns:1fr}
+    .seg-ficha{display:none}
+    .seg-cols{display:none}
+    .seg-grupo{padding-left:16px;padding-right:16px}
+    .seg-fila,
+    .seg-izq.un-prof .seg-fila{
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:3px 10px;
+      padding:10px 16px;
+    }
+    .seg-nom{grid-column:1;grid-row:1;font-size:22px}
+    .seg-sit{grid-column:2;grid-row:1}
+    .seg-motivo{grid-column:1;grid-row:2;font-size:14px}
+    .seg-prof{grid-column:2;grid-row:2;text-align:right;font-size:13.5px}
+    .msj.borrador,.chat-nota{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
 
     .hoja{
       top:auto;
@@ -1481,7 +1633,7 @@
       </div>
     </div>
 
-    <div class="mando">
+    <div class="mando" id="mando">
       <div class="mando-cab">
         <span class="mando-lbl" id="mandoLbl">Mueve la hora para ver avanzar el día</span>
         <button type="button" class="btn-real" id="real" hidden>Volver a la hora real</button>
@@ -1490,12 +1642,25 @@
         <div class="mando-regla" id="mandoRegla">
           <div class="mando-carril" aria-hidden="true"></div>
           <div class="mando-marcas" id="mandoMarcas" aria-hidden="true"></div>
-          <div class="mando-relleno" id="relleno"></div>
           <div class="mando-indice" id="indice"></div>
         </div>
         <div class="mando-horas num" id="mandoHoras" aria-hidden="true"></div>
       </div>
     </div>
+
+    <div class="semana-cab" id="semana" hidden>
+      <p class="sem-rot">Esta semana</p>
+      <div class="sem-datos">
+        <p class="sem-dato"><b class="num" id="semEscritos"></b><span id="semEscritosTxt"></span></p>
+        <p class="sem-dato"><b class="num" id="semContestan"></b><span id="semContestanTxt"></span></p>
+        <p class="sem-dato cita"><b class="num" id="semCitas"></b><span id="semCitasTxt"></span></p>
+      </div>
+    </div>
+
+    <nav class="cab-nav" id="nav" aria-label="Pantallas">
+      <button type="button" class="nav-b" data-vista="hoy" aria-current="page">Hoy</button>
+      <button type="button" class="nav-b" data-vista="seg">Seguimiento<span class="nav-n num" id="navN"></span></button>
+    </nav>
 
     <time class="reloj" id="reloj" datetime="10:40">
       <span class="solo-lector" id="relojSr">10:40</span>
@@ -1507,16 +1672,17 @@
     </time>
   </header>
 
-  <!-- 2. Cuerpo en dos tableros paralelos -->
-  <main class="cuerpo">
+  <main class="vistas">
+  <!-- 2. Pantalla «Hoy»: dos tableros paralelos -->
+  <div class="cuerpo" id="vistaHoy">
     <!-- Tablero izquierdo: Llegadas del día -->
     <section class="tablero-izq" aria-label="Agenda del día">
-      <nav class="selector-bar" id="equipo" role="tablist" aria-label="Ver el día de"></nav>
+      <nav class="selector-bar" id="equipo" data-equipo role="tablist" aria-label="Ver el día de"></nav>
       <div class="tabla-cols" id="tablaCols" aria-hidden="true"></div>
-      <div id="agendaNota"></div>
       <div class="agenda-scroll" id="agendaScroll">
         <ol id="agendaLista" aria-live="polite"></ol>
       </div>
+      <p class="pie-tablero" id="pieTablero"></p>
     </section>
 
     <!-- Tablero derecho: Pendiente de WhatsApp -->
@@ -1528,58 +1694,73 @@
 
       <section aria-label="Respuestas que esperan a una persona">
         <div class="wa-fila-resumen">
-          <span class="flap-grupo verde" id="cifra" aria-hidden="true"></span>
+          <b class="cifra-n num" id="cifra"></b>
           <p id="cifraTexto" aria-live="polite">respuestas esperan a una persona</p>
         </div>
         <ul class="resp-lista" id="resp"></ul>
       </section>
 
       <section class="grupo-bloque" aria-label="Presupuestos sin respuesta">
-        <button type="button" class="grupo-fila" id="btnPres" aria-expanded="false" aria-controls="plPres" data-grupo="pres">
-          <span class="flap-grupo" id="nPres" aria-hidden="true"></span>
-          <span class="grupo-lbl" id="lPres">presupuestos sin respuesta</span>
-          <span class="grupo-accion" id="aPres">Ver</span>
+        <button type="button" class="grupo-fila" id="btnPres" data-grupo="pres">
+          <b class="cifra-n num" id="nPres"></b>
+          <span class="grupo-lbl"><span id="lPres">presupuestos sin respuesta</span><small>por escribir</small></span>
+          <span class="grupo-accion">Abrir</span>
         </button>
-        <div class="pliegue" id="plPres">
-          <div>
-            <ul id="listaPres"></ul>
-          </div>
-        </div>
       </section>
 
       <section class="grupo-bloque" aria-label="Pacientes sin venir en más de 6 meses">
-        <button type="button" class="grupo-fila" id="btnInac" aria-expanded="false" aria-controls="plInac" data-grupo="inac">
-          <span class="flap-grupo" id="nInac" aria-hidden="true"></span>
-          <span class="grupo-lbl" id="lInac">llevan más de 6 meses sin venir</span>
-          <span class="grupo-accion" id="aInac">Ver</span>
+        <button type="button" class="grupo-fila" id="btnInac" data-grupo="inac">
+          <b class="cifra-n num" id="nInac"></b>
+          <span class="grupo-lbl"><span id="lInac">llevan más de 6 meses sin venir</span><small>por escribir</small></span>
+          <span class="grupo-accion">Abrir</span>
         </button>
-        <div class="pliegue" id="plInac">
-          <div>
-            <ul id="listaInac"></ul>
-          </div>
-        </div>
       </section>
 
-      <section class="semana-fila" aria-label="Resumen de la semana">
-        <span class="flap-grupo verde" id="semanaNum" aria-hidden="true"></span>
-        <p class="semana-txt" id="semanaTxt"></p>
+      <section class="grupo-bloque" aria-label="Resultado de la semana">
+        <button type="button" class="grupo-fila" id="btnSem" data-grupo="cit">
+          <b class="cifra-n num cita" id="semanaNum"></b>
+          <span class="grupo-lbl"><span id="semanaTxt"></span><small>después del aviso</small></span>
+          <span class="grupo-accion">Abrir</span>
+        </button>
       </section>
 
       <p class="sin-permiso" id="sinPermiso"></p>
     </aside>
+  </div>
+
+  <!-- 3. Pantalla «Seguimiento»: lista completa a la izquierda, conversación a la derecha -->
+  <div class="cuerpo seg" id="vistaSeg" hidden>
+    <section class="tablero-izq seg-izq" aria-label="Pacientes en seguimiento">
+      <nav class="selector-bar" id="equipoSeg" data-equipo role="tablist" aria-label="Ver el seguimiento de"></nav>
+      <div class="tabla-cols seg-cols" id="segCols" aria-hidden="true"></div>
+      <div class="agenda-scroll" id="segScroll">
+        <ol id="segLista"></ol>
+        <p class="sin-permiso" id="segSinPermiso"></p>
+      </div>
+    </section>
+
+    <aside class="tablero-der seg-ficha" id="segFicha" data-ficha aria-label="Conversación con el paciente">
+      <div class="hoja-cab">
+        <h2 data-f="nom"></h2>
+        <p data-f="ctx"></p>
+      </div>
+      <div class="chat" data-f="chat"></div>
+      <div class="hoja-pie" data-f="pie"></div>
+    </aside>
+  </div>
   </main>
 </div>
 
 <!-- Hoja de conversación / borrador -->
 <div class="velo" id="velo" aria-hidden="true"></div>
-<div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaNom" aria-hidden="true">
+<div class="hoja" id="hoja" data-ficha role="dialog" aria-modal="true" aria-labelledby="hojaNom" aria-hidden="true">
   <div class="hoja-cab">
-    <button type="button" class="volver" id="volver">Volver a pendiente</button>
-    <h2 id="hojaNom"></h2>
-    <p id="hojaCtx"></p>
+    <button type="button" class="volver" id="volver">Volver</button>
+    <h2 id="hojaNom" data-f="nom"></h2>
+    <p data-f="ctx"></p>
   </div>
-  <div class="chat" id="chat"></div>
-  <div class="hoja-pie" id="hojaPie"></div>
+  <div class="chat" data-f="chat"></div>
+  <div class="hoja-pie" data-f="pie"></div>
 </div>
 
 <script>
@@ -1614,13 +1795,13 @@
   ];
 
   const HILOS = {
-    r1:{tipo:"resp", w:"ruiz", n:"Elena V.", hace:"hace 25 min", ctx:"Ha contestado al aviso de su revisión anual.",
+    r1:{tipo:"resp", w:"ruiz", n:"Elena V.", g:"f", hace:"hace 25 min", ctx:"Ha contestado al aviso de su revisión anual.",
         m:[["sale","Hola, Elena. Te escribimos de {clinica}. Ya toca tu revisión anual. ¿Te buscamos cita esta semana o la siguiente? Si prefieres que no te escribamos, responde BAJA.","ayer"],
            ["entra","¡Qué bien que me lo recordéis! Si puede ser un martes a partir de las 17:00, perfecto.","hace 25 min"]]},
-    r2:{tipo:"resp", w:"salas", n:"Javier P.", hace:"hace 2 h", ctx:"Ha contestado al aviso y espera respuesta.",
+    r2:{tipo:"resp", w:"salas", n:"Javier P.", g:"m", hace:"hace 2 h", ctx:"Ha contestado al aviso y espera respuesta.",
         m:[["sale","Hola, Javier. Somos de {clinica}. Ha pasado más de un año desde tu última revisión. ¿Te buscamos un hueco? Si prefieres que no te escribamos, responde BAJA.","ayer"],
            ["entra","Hola. Sí, me vendría bien. ¿Abrís los viernes por la tarde?","hace 2 h"]]},
-    q1:{tipo:"pres", w:"ruiz", n:"Pablo T.", dato:"Corona, octubre", hoy:"Viene hoy a las 10:30", ctx:"Presupuesto de una corona entregado en octubre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+    q1:{tipo:"pres", w:"ruiz", n:"Pablo T.", dato:"Corona, octubre", ctx:"Presupuesto de una corona entregado en octubre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
         b:"Hola, Pablo. Te escribimos de {clinica}. En octubre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
     q2:{tipo:"pres", w:"ruiz", n:"Inés L.", dato:"Ortodoncia, septiembre", ctx:"Presupuesto de ortodoncia entregado en septiembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
         b:"Hola, Inés. Te escribimos de {clinica}. En septiembre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
@@ -1648,7 +1829,55 @@
     };
   });
 
-  const SEMANA = {ruiz:2, salas:1, hig:1};
+  HILOS.r1.motivo = "Revisión anual";
+  HILOS.r2.motivo = "Más de un año sin venir";
+
+  /* Seguimiento ya en marcha esta semana (ejemplo): escritos sin respuesta, citados y una baja */
+  const aviso = (nombre, cuanto) => "Hola, " + nombre + ". Te escribimos de {clinica}. Ha pasado más de " + cuanto + " desde tu última visita y conviene hacer una revisión. ¿Te buscamos un hueco esta semana o la que viene? Si prefieres que no te escribamos, responde BAJA.";
+  const avisoPres = (nombre, cuando) => "Hola, " + nombre + ". Te escribimos de {clinica}. " + cuando + " te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA.";
+  Object.assign(HILOS, {
+    e1:{tipo:"esp", w:"ruiz", n:"Noelia F.", motivo:"Presupuesto: ortodoncia, noviembre", sit:"Aviso enviado hace 4 días",
+        ctx:"Presupuesto de ortodoncia entregado en noviembre. Se le escribió hace 4 días y todavía no ha contestado.",
+        m:[["sale", avisoPres("Noelia", "Hace unas semanas"), "hace 4 días"]]},
+    e2:{tipo:"esp", w:"salas", n:"Adrián M.", motivo:"11 meses sin venir", sit:"Aviso enviado hace 3 días",
+        ctx:"Lleva 11 meses sin venir. Se le escribió hace 3 días y todavía no ha contestado.",
+        m:[["sale", aviso("Adrián", "medio año"), "hace 3 días"]]},
+    e3:{tipo:"esp", w:"hig", n:"Pilar C.", motivo:"8 meses sin venir", sit:"Aviso enviado ayer",
+        ctx:"Lleva 8 meses sin venir. Se le escribió ayer y todavía no ha contestado.",
+        m:[["sale", aviso("Pilar", "medio año"), "ayer"]]},
+    e4:{tipo:"esp", w:"ruiz", n:"Joaquín R.", motivo:"13 meses sin venir", sit:"Recordatorio enviado ayer", fin:true,
+        ctx:"Lleva 13 meses sin venir. Se le escribió hace 5 días y ayer recibió su único recordatorio.",
+        m:[["sale", aviso("Joaquín", "un año"), "hace 5 días"],
+           ["sale", "Hola, Joaquín. Te escribimos otra vez de {clinica} por si se te pasó nuestro mensaje. Si quieres que te busquemos un hueco, dinos qué días te vienen bien. Si prefieres que no te escribamos, responde BAJA.", "ayer"]]},
+    e5:{tipo:"esp", w:"salas", n:"Mónica E.", motivo:"Presupuesto: implante, octubre", sit:"Aviso enviado hace 3 días",
+        ctx:"Presupuesto de un implante entregado en octubre. Se le escribió hace 3 días y todavía no ha contestado.",
+        m:[["sale", avisoPres("Mónica", "En octubre"), "hace 3 días"]]},
+    k1:{tipo:"cit", w:"ruiz", n:"Nerea T.", motivo:"9 meses sin venir", sit:"Cita el jueves a las 17:30",
+        ctx:"Llevaba 9 meses sin venir. Contestó al aviso y ya tiene cita.",
+        m:[["sale", aviso("Nerea", "medio año"), "hace 4 días"],
+           ["entra", "Hola. Pues sí, ya me tocaba. ¿Tenéis algo por la tarde?", "hace 4 días"],
+           ["sale", "Te hemos reservado el jueves a las 17:30. ¡Nos vemos!", "hace 4 días"]]},
+    k2:{tipo:"cit", w:"ruiz", n:"Fermín O.", motivo:"Presupuesto: corona, septiembre", sit:"Cita el lunes a las 10:00",
+        ctx:"Presupuesto de una corona entregado en septiembre. Contestó al aviso y ya tiene cita para verlo.",
+        m:[["sale", avisoPres("Fermín", "En septiembre"), "hace 3 días"],
+           ["entra", "Buenas. Sí, tenía alguna duda con los plazos. ¿Puedo pasarme el lunes por la mañana?", "hace 2 días"],
+           ["sale", "Claro. Te esperamos el lunes a las 10:00 y lo vemos con calma.", "hace 2 días"]]},
+    k3:{tipo:"cit", w:"salas", n:"Clara D.", motivo:"15 meses sin venir", sit:"Cita el viernes a las 12:30",
+        ctx:"Llevaba 15 meses sin venir. Contestó al aviso y ya tiene cita.",
+        m:[["sale", aviso("Clara", "un año"), "hace 3 días"],
+           ["entra", "Gracias por avisar. El viernes a mediodía me viene bien.", "hace 3 días"],
+           ["sale", "Perfecto, Clara. Viernes a las 12:30. ¡Hasta entonces!", "hace 3 días"]]},
+    k4:{tipo:"cit", w:"hig", n:"Rubén S.", motivo:"10 meses sin venir", sit:"Cita el miércoles a las 16:00",
+        ctx:"Llevaba 10 meses sin venir. Contestó al aviso y ya tiene cita.",
+        m:[["sale", aviso("Rubén", "medio año"), "hace 2 días"],
+           ["entra", "Vale. ¿El miércoles por la tarde puede ser?", "ayer"],
+           ["sale", "Sí. Miércoles a las 16:00. Te esperamos.", "ayer"]]},
+    b1:{tipo:"baja", w:"hig", n:"Ernesto V.", motivo:"13 meses sin venir", sit:"Pidió no recibir más mensajes",
+        ctx:"Llevaba 13 meses sin venir. Contestó BAJA al aviso: no se le vuelve a escribir.",
+        m:[["sale", aviso("Ernesto", "un año"), "hace 3 días"],
+           ["entra", "BAJA", "hace 3 días"]]}
+  });
+
   const SIN_PERMISO = {ruiz:2, salas:2, hig:1};
 
   /* ───── Utilidades y estado (formato único de panel HH:MM en todo) ───── */
@@ -1671,6 +1900,8 @@
   let antes = null;
   let iniciado = false;
   let ultimaFirmaAgenda = "";
+  let vista = "hoy";
+  let segSel = null;
 
   /* Atajos por URL: ?hora=11:20 y ?w=ruiz|salas|hig (valores inválidos se ignoran sin error) */
   try {
@@ -1678,6 +1909,13 @@
     const wParam = (params.get("w") || "").trim().toLowerCase();
     if (["equipo", "ruiz", "salas", "hig"].includes(wParam)) {
       sel = wParam;
+    }
+    if ((params.get("vista") || "").trim().toLowerCase().startsWith("seg")) {
+      vista = "seg";
+    }
+    const pParam = (params.get("p") || "").trim();
+    if (pParam && Object.prototype.hasOwnProperty.call(HILOS, pParam)) {
+      segSel = pParam;
     }
     const horaParam = (params.get("hora") || "").trim();
     const match = /^(\d{1,2}):(\d{2})$/.exec(horaParam);
@@ -1709,22 +1947,6 @@
     }
   }
 
-  function ponFlapNumero(contenedor, num, animar) {
-    if (!contenedor) return;
-    const digitos = String(num).split("");
-    while (contenedor.children.length > digitos.length) {
-      contenedor.lastElementChild.remove();
-    }
-    while (contenedor.children.length < digitos.length) {
-      const sp = document.createElement("span");
-      sp.className = "flap-cell";
-      contenedor.appendChild(sp);
-    }
-    digitos.forEach((d, idx) => {
-      ponFlap(contenedor.children[idx], d, animar);
-    });
-  }
-
   /* ───── Cabecera: fecha en minúsculas y nombre editable ───── */
   $("#fecha").textContent = new Intl.DateTimeFormat("es-ES", {
     weekday:"long", day:"numeric", month:"long"
@@ -1738,7 +1960,7 @@
   $("#clin").addEventListener("input", () => {
     const limpio = $("#clin").textContent.replace(/[\r\n]+/g, " ");
     try { localStorage.setItem("clin", limpio.trim()); } catch (e) {}
-    if (abierto) pintaHoja(abierto);
+    repintaFichas();
   });
   $("#clin").addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); e.target.blur(); }
@@ -1756,13 +1978,13 @@
       $("#clin").textContent = plano;
     }
     try { localStorage.setItem("clin", $("#clin").textContent.trim()); } catch (err) {}
-    if (abierto) pintaHoja(abierto);
+    repintaFichas();
   });
   $("#clin").addEventListener("blur", () => {
     const t = $("#clin").textContent.replace(/\s+/g, " ").trim();
     $("#clin").textContent = t || "Clínica Ejemplo";
     try { localStorage.setItem("clin", $("#clin").textContent); } catch (e) {}
-    if (abierto) pintaHoja(abierto);
+    repintaFichas();
   });
 
   /* ───── Escala horaria 09 … 20 alineada al píxel ───── */
@@ -1782,42 +2004,52 @@
     horasEl.appendChild(lbl);
   }
 
-  /* ───── Selector de profesional integrado en el tablero ───── */
+  /* ───── Selector de profesional: cabecera del tablero en «Hoy» y en «Seguimiento» ───── */
   const equipoEl = $("#equipo");
-  equipoEl.innerHTML = EQUIPO.map(p => `
-    <button type="button" class="via" role="tab" data-w="${p.k}" aria-selected="${p.k === sel}">
-      <span class="via-nom">${p.l}</span>
-      <span class="via-est" data-est="${p.k}"></span>
-    </button>
-  `).join("");
+  const equipoSegEl = $("#equipoSeg");
+  const selectores = [equipoEl, equipoSegEl];
 
-  equipoEl.addEventListener("click", e => {
-    const b = e.target.closest("[data-w]");
-    if (!b) return;
-    sel = b.dataset.w;
-    equipoEl.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
-    ultimaFirmaAgenda = "";
-    pintaTodo(true, false);
-  });
+  function marcaSel() {
+    selectores.forEach(el => {
+      el.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-selected", String(x.dataset.w === sel)));
+    });
+  }
 
-  equipoEl.addEventListener("keydown", e => {
-    const tabs = [...equipoEl.querySelectorAll("[role='tab']")];
-    const i = tabs.indexOf(document.activeElement);
-    if (i < 0) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-      next.focus();
-      next.click();
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      tabs[0].focus();
-      tabs[0].click();
-    } else if (e.key === "End") {
-      e.preventDefault();
-      tabs[tabs.length - 1].focus();
-      tabs[tabs.length - 1].click();
-    }
+  selectores.forEach(el => {
+    el.innerHTML = EQUIPO.map(p => `
+      <button type="button" class="via" role="tab" data-w="${p.k}" aria-selected="${p.k === sel}">
+        <span class="via-nom">${p.l}</span>
+        <span class="via-est" data-est="${p.k}"></span>
+      </button>
+    `).join("");
+
+    el.addEventListener("click", e => {
+      const b = e.target.closest("[data-w]");
+      if (!b) return;
+      sel = b.dataset.w;
+      marcaSel();
+      ultimaFirmaAgenda = "";
+      pintaTodo(true, false);
+    });
+
+    el.addEventListener("keydown", e => {
+      const tabs = [...el.querySelectorAll("[role='tab']")];
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      let next = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      } else if (e.key === "Home") {
+        next = tabs[0];
+      } else if (e.key === "End") {
+        next = tabs[tabs.length - 1];
+      }
+      if (next) {
+        e.preventDefault();
+        next.focus();
+        next.click();
+      }
+    });
   });
 
   function pintaEquipo() {
@@ -1833,7 +2065,7 @@
     } else if (sigTodos) {
       estEq.textContent = `Siguiente a las ${hm(sigTodos.s)}`;
     } else {
-      estEq.textContent = "Jornada terminada";
+      estEq.textContent = "Sin más citas hoy";
     }
 
     ["ruiz", "salas", "hig"].forEach(w => {
@@ -1847,7 +2079,7 @@
       } else if (sig) {
         est.textContent = `Libre hasta las ${hm(sig.s)}`;
       } else {
-        est.textContent = "Sin más citas";
+        est.textContent = "Sin más citas hoy";
       }
     });
   }
@@ -1864,7 +2096,6 @@
       ponFlap($("#clk" + i), digitos[i], animar);
     }
 
-    $("#relleno").style.setProperty("--pct", pct + "%");
     $("#indice").style.setProperty("--pct", pct + "%");
 
     const horaAct = String(Math.floor(ahora / 60));
@@ -1944,26 +2175,27 @@
   }, 5000);
 
   /* ───── Tablero de llegadas unificado (todo el día visible) ───── */
+  const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h` + (m % 60 ? ` ${m % 60} min` : "");
+  const avance = c => Math.min(100, Math.max(2, ((ahora - c.s) / c.d) * 100)).toFixed(1);
+  const quedanTxt = c => { const r = c.s + c.d - ahora; return r <= 1 ? "Queda 1 min" : `Quedan ${r} min`; };
+
   function actualizaTiemposEnSitio(vis, sigSet) {
+    const ahoraEl = document.querySelector(".fila-ahora time");
+    if (ahoraEl) {
+      ahoraEl.textContent = hm(ahora);
+      ahoraEl.dateTime = hm(ahora);
+    }
     vis.forEach(c => {
       const fila = document.querySelector(`[data-cita-id="${c.id}"]`);
       if (!fila) return;
       if (!c.noVino && c.s <= ahora && ahora < c.s + c.d) {
-        const trans = ahora - c.s;
-        const rest = c.s + c.d - ahora;
-        const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
         const lleno = fila.querySelector(".prog-lleno");
-        const transEl = fila.querySelector("[data-trans]");
         const restEl = fila.querySelector("[data-rest]");
-        if (lleno) lleno.style.width = pct.toFixed(1) + "%";
-        if (transEl) transEl.textContent = trans < 1 ? "Acaba de entrar" : `Lleva ${trans} min`;
-        if (restEl) restEl.textContent = rest <= 1 ? "Queda 1 min" : `Quedan ${rest} min`;
+        if (lleno) lleno.style.width = avance(c) + "%";
+        if (restEl) restEl.textContent = quedanTxt(c);
       } else if (sigSet.has(c.id)) {
         const faltaEl = fila.querySelector("[data-falta]");
-        if (faltaEl) {
-          const falta = c.s - ahora;
-          faltaEl.textContent = falta <= 60 ? `, en ${falta} min` : "";
-        }
+        if (faltaEl) faltaEl.textContent = `En ${dur(c.s - ahora)}`;
       }
     });
   }
@@ -1983,7 +2215,7 @@
       if (sig) sigSet.add(sig.id);
     });
 
-    const proximaGlobal = !enCursoIds.size ? vis.find(c => !c.noVino && c.s > ahora) : null;
+    const quedan = vis.filter(c => !c.noVino && c.s > ahora);
     const q1Sent = Boolean(HILOS.q1.enviado);
 
     const firma = [
@@ -1991,8 +2223,7 @@
       [...enCursoIds].join(","),
       [...pasadasIds].join(","),
       [...sigSet].join(","),
-      q1Sent ? "s" : "n",
-      proximaGlobal ? proximaGlobal.id : "fin"
+      q1Sent ? "s" : "n"
     ].join("|");
 
     if (firma === ultimaFirmaAgenda) {
@@ -2002,7 +2233,7 @@
     ultimaFirmaAgenda = firma;
 
     /* Cabecera fija de columnas */
-    $(".tablero-izq").classList.toggle("un-prof", !mostrarProf);
+    $("#vistaHoy .tablero-izq").classList.toggle("un-prof", !mostrarProf);
     const colsEl = $("#tablaCols");
     colsEl.className = "tabla-cols" + (mostrarProf ? "" : " sin-prof");
     colsEl.innerHTML = `
@@ -2013,29 +2244,18 @@
       <span class="col-der">Estado</span>
     `;
 
-    /* Nota discreta si no hay nadie en consulta */
-    const notaEl = $("#agendaNota");
-    if (enCursoIds.size) {
-      notaEl.innerHTML = "";
-    } else if (proximaGlobal) {
-      notaEl.innerHTML = `
-        <div class="agenda-nota">
-          <span>Ahora no hay nadie en consulta</span>
-          <strong>Siguiente a las ${hm(proximaGlobal.s)}</strong>
-        </div>
-      `;
-    } else {
-      notaEl.innerHTML = `
-        <div class="agenda-nota">
-          <strong>Jornada completada</strong>
-          <span>Todas las consultas previstas para ${PROF_MAP[sel].para} ya han terminado.</span>
-        </div>
-      `;
-    }
+    /* Si no hay nadie en consulta, una línea marca la hora en su sitio, entre lo pasado y lo que viene */
+    const lineaAhora = `
+      <li class="fila-ahora">
+        <time datetime="${hm(ahora)}">${hm(ahora)}</time>
+        <span>${quedan.length ? "Nadie en consulta" : "Sin más citas hoy"}</span>
+      </li>
+    `;
+    let ahoraPuesta = enCursoIds.size > 0;
 
     /* Filas del día completo */
     let prevFin = null;
-    const html = vis.map(c => {
+    let html = vis.map(c => {
       let sep = "";
       if (prevFin !== null && c.s - prevFin >= 60) {
         sep = `<li class="fila-corte" aria-hidden="true">Sin citas de <span class="hora-inline">${hm(prevFin)}</span> a <span class="hora-inline">${hm(c.s)}</span></li>`;
@@ -2048,45 +2268,42 @@
       const profNom = PROF_MAP[c.w].l;
       const escrito = Boolean(c.aviso && c.aviso.abre && HILOS[c.aviso.abre].enviado);
 
+      let pre = "";
+      if (!ahoraPuesta && !esPasada) {
+        pre = lineaAhora;
+        ahoraPuesta = true;
+      }
+
+      /* El estado solo habla cuando hay algo que decir */
       let estadoHtml = "";
       if (esActiva) {
         estadoHtml = "En consulta";
       } else if (esPasada) {
-        estadoHtml = c.noVino ? "No vino" : "Finalizada";
+        estadoHtml = c.noVino ? "No vino" : "";
       } else if (esSig) {
-        const falta = c.s - ahora;
-        estadoHtml = `Siguiente<span class="fila-est-falta" data-falta>${falta <= 60 ? `, en ${falta} min` : ""}</span>`;
+        estadoHtml = `<span data-falta>En ${dur(c.s - ahora)}</span>`;
       }
 
-      /* Aviso inline para citas futuras (cuando no están en consulta) */
+      /* Aviso en línea para citas futuras */
       let tratExtra = "";
       if (!esActiva && !esPasada && c.aviso) {
         if (c.aviso.abre) {
-          tratExtra = `<button type="button" class="fila-aviso-link${escrito ? " enviado" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Presupuesto escrito hoy" : esc(c.aviso.corto)}</button>`;
+          tratExtra = `<button type="button" class="fila-aviso-link${escrito ? " enviado" : ""}" data-ir="${c.aviso.abre}">${escrito ? "Presupuesto escrito hoy" : esc(c.aviso.corto)}</button>`;
         } else {
           tratExtra = `<span class="fila-nota-inline">${esc(c.aviso.corto)}</span>`;
         }
       }
 
-      /* Sub-filas expandidas solo para citas EN CONSULTA */
+      /* Solo quien está EN CONSULTA crece: barra de avance (un tramo cada 5 minutos) y su aviso */
       let expansion = "";
       if (esActiva) {
-        const trans = ahora - c.s;
-        const rest = c.s + c.d - ahora;
-        const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
-        const esAlerta = Boolean(c.aviso && c.aviso.alerta) && !escrito;
-
         expansion += `
           <div class="fila-prog">
-            <span class="prog-hora">${hm(c.s)}</span>
-            <div class="prog-barra" aria-hidden="true">
-              <div class="prog-lleno" style="width:${pct.toFixed(1)}%"></div>
+            <div class="prog-barra" style="--n:${c.d / 5}" aria-hidden="true">
+              <div class="prog-lleno" style="width:${avance(c)}%"></div>
             </div>
-            <span class="prog-hora fin">${hm(c.s + c.d)}</span>
-            <span class="prog-tiempos">
-              <span data-trans>${trans < 1 ? "Acaba de entrar" : `Lleva ${trans} min`}</span>
-              <strong data-rest>${rest <= 1 ? "Queda 1 min" : `Quedan ${rest} min`}</strong>
-            </span>
+            <span class="prog-fin">hasta las ${hm(c.s + c.d)}</span>
+            <strong class="prog-rest" data-rest>${quedanTxt(c)}</strong>
           </div>
         `;
 
@@ -2094,11 +2311,9 @@
           expansion += `<p class="fila-nota">${esc(c.aviso.largo)}</p>`;
         } else if (c.aviso) {
           expansion += `
-            <div class="fila-aviso${esAlerta ? "" : " suave"}">
-              <p class="fila-aviso-txt">
-                <strong>${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : c.aviso.largo)}</strong>${esAlerta ? `<span>Buen momento para comentárselo antes de que salga.</span>` : ""}
-              </p>
-              ${c.aviso.abre ? `<button type="button" class="btn-aviso${escrito ? " sutil" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>` : ""}
+            <div class="fila-aviso${escrito ? " hecho" : ""}">
+              <p class="fila-aviso-txt">${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : c.aviso.largo)}</p>
+              <button type="button" class="btn-aviso${escrito ? " sutil" : ""}" data-ir="${c.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>
             </div>
           `;
         }
@@ -2113,7 +2328,7 @@
         esSig ? "siguiente" : ""
       ].filter(Boolean).join(" ");
 
-      return sep + `
+      return pre + sep + `
         <li class="${clases}" data-cita-id="${c.id}">
           <time class="fila-hora" datetime="${hm(c.s)}">${hm(c.s)}</time>
           <span class="fila-nom">${esc(c.n)}</span>
@@ -2124,13 +2339,20 @@
         </li>
       `;
     }).join("");
+    if (!ahoraPuesta) html += lineaAhora;
 
     $("#agendaLista").innerHTML = html;
+
+    /* Cierre del tablero: lo que queda del día */
+    const finDia = hm(Math.max(...vis.map(c => c.s + c.d)));
+    $("#pieTablero").textContent = quedan.length
+      ? `${quedan.length === 1 ? "Queda 1 cita por empezar" : `Quedan ${quedan.length} citas por empezar`}. La última termina a las ${finDia}.`
+      : (enCursoIds.size ? `No queda ninguna cita por empezar. La última termina a las ${finDia}.` : "No quedan citas hoy.");
 
     /* Si el día no cabe entero, el tablero se coloca solo en lo que pasa ahora */
     const sc = $("#agendaScroll");
     if (sc.scrollHeight > sc.clientHeight + 1) {
-      const primera = $("#agendaLista .fila:not(.pasada)");
+      const primera = $("#agendaLista .fila:not(.pasada)") || $("#agendaLista .fila-ahora");
       const anterior = primera && primera.previousElementSibling;
       sc.scrollTop = primera ? (anterior || primera).offsetTop : sc.scrollHeight;
     } else {
@@ -2138,30 +2360,50 @@
     }
   }
 
-  $(".tablero-izq").addEventListener("click", e => {
-    const b = e.target.closest("[data-abre]");
-    if (b) abre(b.dataset.abre, b);
+  $("#vistaHoy .tablero-izq").addEventListener("click", e => {
+    const b = e.target.closest("[data-ir]");
+    if (b) ir(b.dataset.ir, b);
   });
 
-  /* ───── Tablero derecho: Pendiente de WhatsApp ───── */
-  function pintaBandeja(conSalto) {
-    const de = tipo => Object.entries(HILOS).filter(([, x]) => x.tipo === tipo && visible(x));
-    const resp = de("resp");
+  /* ───── Estado de cada paciente en seguimiento ───── */
+  const esEscritorio = () => matchMedia("(min-width:861px)").matches;
+  const grupoDe = x => x.tipo === "resp" ? (x.hecha ? "cit" : "resp")
+    : x.tipo === "cit" ? "cit"
+    : x.tipo === "baja" ? "baja"
+    : (x.tipo === "esp" || x.enviado) ? "esp"
+    : "porEscribir";
+  const motivoDe = x => x.motivo || (x.tipo === "pres"
+    ? "Presupuesto: " + x.dato.charAt(0).toLowerCase() + x.dato.slice(1)
+    : x.dato + " sin venir");
+  const enGrupo = g => Object.entries(HILOS).filter(([, x]) => visible(x) && grupoDe(x) === g);
+  const suma = obj => Object.entries(obj).filter(([w]) => sel === "equipo" || w === sel).reduce((a, [, v]) => a + v, 0);
+  const textoSinPermiso = () => {
+    const nN = suma(SIN_PERMISO);
+    return nN === 1
+      ? "Otro paciente no tiene registrado el permiso de WhatsApp: no se le escribe."
+      : `Otros ${nN} pacientes no tienen registrado el permiso de WhatsApp: no se les escribe.`;
+  };
+
+  const ponCifra = (el, n) => {
+    el.textContent = String(n);
+    el.classList.toggle("cero", n === 0);
+  };
+
+  /* ───── «Hoy», tablero derecho: lo pendiente de WhatsApp, en resumen ───── */
+  function pintaBandeja() {
+    const resp = Object.entries(HILOS).filter(([, x]) => x.tipo === "resp" && visible(x));
     const respVisibles = resp.filter(([, x]) => !x.plegada);
     const vivas = resp.filter(([, x]) => !x.hecha).length;
 
-    const cifraEl = $("#cifra");
-    ponFlapNumero(cifraEl, vivas, conSalto);
-    cifraEl.classList.toggle("cero", vivas === 0);
-    cifraEl.classList.toggle("verde", vivas > 0);
+    ponCifra($("#cifra"), vivas);
 
     $("#derEstado").textContent = PROF_MAP[sel].l;
 
     $("#cifraTexto").textContent = vivas === 0
-      ? "respuestas pendientes ahora mismo"
+      ? "Nadie espera respuesta ahora mismo"
       : vivas === 1
-        ? "respuesta espera a una persona"
-        : "respuestas esperan a una persona";
+        ? "paciente ha contestado y espera respuesta"
+        : "pacientes han contestado y esperan respuesta";
 
     const mostrarProf = sel === "equipo";
 
@@ -2172,11 +2414,11 @@
           return `
             <li class="resp-fila">
               <div>
-                <button type="button" class="resp-btn${x.hecha ? " hecha" : ""}" data-abre="${k}">
+                <button type="button" class="resp-btn${x.hecha ? " hecha" : ""}" data-ir="${k}">
                   <span class="resp-cab">
                     <span class="resp-nom">${esc(x.n)}</span>
                     ${profTxt}
-                    <span class="resp-hace">${x.hecha ? "Citada" : esc(x.hace)}</span>
+                    <span class="resp-hace">${x.hecha ? (x.g === "m" ? "Citado" : "Citada") : esc(x.hace)}</span>
                   </span>
                   <span class="resp-cita">«${esc(ultimo)}»</span>
                 </button>
@@ -2184,113 +2426,253 @@
             </li>
           `;
         }).join("")
-      : `<li class="resp-vacio">Nadie espera respuesta. Las que lleguen aparecerán aquí.</li>`;
+      : `<li class="resp-vacio">Las respuestas que lleguen aparecerán aquí.</li>`;
 
-    const pintaLista = (tipo, selector) => {
-      const xs = de(tipo);
-      const ul = $(selector);
-      ul.innerHTML = xs.length
-        ? xs.map(([k, x]) => {
-            const profTxt = mostrarProf ? `<span class="p-prof">${PROF_MAP[x.w].l}</span>` : `<span></span>`;
-            return `
-              <li class="pliegue-item">
-                <button type="button" class="pliegue-btn${x.enviado ? " enviado" : ""}" data-abre="${k}">
-                  <span class="p-nom">${esc(x.n)}</span>
-                  ${profTxt}
-                  <span class="p-dato${x.hoy && !x.enviado ? " hoy" : ""}">${x.enviado ? "Mensaje enviado hoy" : esc(x.hoy || x.dato)}</span>
-                </button>
-              </li>
-            `;
-          }).join("")
-        : `<li class="pliegue-vacio">Ningún paciente pendiente en esta selección.</li>`;
-      return xs.filter(([, x]) => !x.enviado).length;
-    };
+    const porEscribir = enGrupo("porEscribir");
+    const nP = porEscribir.filter(([, x]) => x.tipo === "pres").length;
+    const nI = porEscribir.filter(([, x]) => x.tipo === "inac").length;
 
-    const nP = pintaLista("pres", "#listaPres");
-    const nI = pintaLista("inac", "#listaInac");
-
-    const nPresEl = $("#nPres");
-    ponFlapNumero(nPresEl, nP, conSalto);
-    nPresEl.classList.toggle("cero", nP === 0);
-    nPresEl.classList.toggle("ambar", nP > 0 && $("#btnPres").getAttribute("aria-expanded") === "true");
+    ponCifra($("#nPres"), nP);
     $("#lPres").textContent = nP === 1 ? "presupuesto sin respuesta" : "presupuestos sin respuesta";
 
-    const nInacEl = $("#nInac");
-    ponFlapNumero(nInacEl, nI, conSalto);
-    nInacEl.classList.toggle("cero", nI === 0);
-    nInacEl.classList.toggle("ambar", nI > 0 && $("#btnInac").getAttribute("aria-expanded") === "true");
+    ponCifra($("#nInac"), nI);
     $("#lInac").textContent = nI === 1 ? "lleva más de 6 meses sin venir" : "llevan más de 6 meses sin venir";
 
-    const suma = obj => Object.entries(obj).filter(([w]) => sel === "equipo" || w === sel).reduce((a, [, v]) => a + v, 0);
-    const nS = suma(SEMANA) + resp.filter(([, x]) => x.hecha).length;
-    const nN = suma(SIN_PERMISO);
+    const nS = enGrupo("cit").length;
+    ponCifra($("#semanaNum"), nS);
+    $("#semanaTxt").textContent = nS === 1
+      ? "ha pedido cita esta semana"
+      : "han pedido cita esta semana";
 
-    ponFlapNumero($("#semanaNum"), nS, conSalto);
-    $("#semanaTxt").innerHTML = nS === 1
-      ? `<strong>1 paciente</strong> que llevaba meses sin venir ha pedido cita esta semana.`
-      : `<strong>${nS} pacientes</strong> que llevaban meses sin venir han pedido cita esta semana.`;
-
-    $("#sinPermiso").textContent = nN === 1
-      ? "A otro paciente que lleva meses sin venir no se le escribe: no tiene registrado el permiso de seguimiento por WhatsApp."
-      : `A otros ${nN} pacientes que llevan meses sin venir no se les escribe: no tienen registrado el permiso de seguimiento por WhatsApp.`;
+    $("#sinPermiso").textContent = textoSinPermiso();
   }
 
-  function pliega(boton, abrir) {
-    if (!boton) return;
-    const p = $("#" + boton.getAttribute("aria-controls"));
-    const ab = abrir ?? boton.getAttribute("aria-expanded") !== "true";
-    boton.setAttribute("aria-expanded", String(ab));
-    p.classList.toggle("abierto", ab);
-    const accion = boton.querySelector(".grupo-accion");
-    if (accion) accion.textContent = ab ? "Ocultar" : "Ver";
-    const flap = boton.querySelector(".flap-grupo");
-    if (flap && !flap.classList.contains("cero")) {
-      flap.classList.toggle("ambar", ab);
-    }
+  /* Desde «Hoy»: en escritorio se pasa a «Seguimiento» con el paciente elegido; en móvil se abre su hoja */
+  function ir(k, origen) {
+    if (esEscritorio()) ponVista("seg", k);
+    else abre(k, origen);
   }
 
-  $(".tablero-der").addEventListener("click", e => {
+  $("#vistaHoy .tablero-der").addEventListener("click", e => {
     const g = e.target.closest("[data-grupo]");
-    if (g) { pliega(g); return; }
-    const b = e.target.closest("[data-abre]");
-    if (b) abre(b.dataset.abre, b);
+    if (g) {
+      const tipo = g.dataset.grupo;
+      const grupo = tipo === "cit" ? "cit" : "porEscribir";
+      const primero = enGrupo(grupo).find(([, x]) => tipo === "cit" || x.tipo === tipo);
+      ponVista("seg", primero ? primero[0] : null, grupo);
+      return;
+    }
+    const b = e.target.closest("[data-ir]");
+    if (b) ir(b.dataset.ir, b);
   });
 
-  /* ───── Hoja de conversación / borrador ───── */
-  function pintaHoja(k) {
-    const x = HILOS[k];
-    if (!x) return;
-    $("#hojaNom").textContent = x.n;
-    $("#hojaCtx").textContent = x.ctx + " Paciente de ejemplo.";
-    const chat = $("#chat");
-    const pie = $("#hojaPie");
+  /* ───── «Seguimiento»: la lista completa, agrupada por lo que toca hacer ───── */
+  const GRUPOS = [
+    ["resp", "Han contestado y esperan respuesta"],
+    ["porEscribir", "Por escribir"],
+    ["esp", "Aviso enviado, sin respuesta todavía"],
+    ["cit", "Han pedido cita esta semana"],
+    ["baja", "No se les escribe más"]
+  ];
 
-    if (x.tipo === "resp") {
-      chat.innerHTML = x.m.map(([dir, texto, hora]) => `
-        <div class="globo ${dir}">
-          ${txtH(texto)}
-          <small>${esc(hora)}${dir === "sale" ? " ✓✓" : ""}</small>
-        </div>
-      `).join("");
-      pie.innerHTML = x.hecha
-        ? `<p class="hoja-pie-nota">Marcada como citada.</p>`
-        : `<button type="button" class="btn primario" id="citar">Marcar como citada</button>
-           <p class="hoja-pie-nota">La respuesta la escribe una persona de la clínica.</p>`;
+  const citado = x => x.g === "m" ? "citado" : "citada";
+
+  function situacion(x) {
+    const g = grupoDe(x);
+    if (g === "resp") return [`Contestó ${x.hace}`, "viva"];
+    if (x.tipo === "resp") return [x.g === "m" ? "Citado ahora" : "Citada ahora", "cita"];
+    if (g === "cit") return [x.sit, "cita"];
+    if (g === "baja") return [x.sit, "fin"];
+    if (x.tipo === "esp") return [x.sit, x.fin ? "fin" : ""];
+    if (x.enviado) return ["Aviso enviado hoy", ""];
+    const c = CITAS.find(c => c.aviso && c.aviso.abre && HILOS[c.aviso.abre] === x);
+    if (!c) return ["", ""];
+    if (ahora < c.s) return [`Viene hoy a las ${hm(c.s)}`, "hoy"];
+    if (ahora < c.s + c.d) return ["En consulta ahora", "hoy"];
+    return [`Ha venido hoy a las ${hm(c.s)}`, ""];
+  }
+
+  function pintaSeg() {
+    const mostrarProf = sel === "equipo";
+    $(".seg-izq").classList.toggle("un-prof", !mostrarProf);
+
+    $("#segCols").innerHTML = `
+      <span>Paciente</span>
+      <span>Motivo</span>
+      ${mostrarProf ? "<span>Con quién</span>" : ""}
+      <span class="col-der">Situación</span>
+    `;
+
+    const porGrupo = GRUPOS.map(([g, titulo]) => [g, titulo, enGrupo(g)]).filter(([, , xs]) => xs.length);
+    const orden = porGrupo.flatMap(([, , xs]) => xs.map(([k]) => k));
+    if (!orden.includes(segSel)) segSel = orden[0] || null;
+
+    $("#segLista").innerHTML = porGrupo.length
+      ? porGrupo.map(([g, titulo, xs]) => `
+          <li class="seg-grupo${g === "resp" ? " viva" : ""}" data-g="${g}">
+            <span>${titulo}</span>
+            <span class="num">${xs.length}</span>
+          </li>
+        ` + xs.map(([k, x]) => {
+          const [sitTxt, sitCl] = situacion(x);
+          return `
+            <li>
+              <button type="button" class="seg-fila g-${g}${k === segSel ? " elegida" : ""}" data-seg="${k}" aria-pressed="${k === segSel}">
+                <span class="seg-nom">${esc(x.n)}</span>
+                <span class="seg-motivo">${esc(motivoDe(x))}</span>
+                ${mostrarProf ? `<span class="seg-prof">${PROF_MAP[x.w].l}</span>` : ""}
+                <span class="seg-sit${sitCl ? " " + sitCl : ""}">${esc(sitTxt)}</span>
+              </button>
+            </li>
+          `;
+        }).join("")).join("")
+      : `<li class="resp-vacio">Ningún paciente en seguimiento con ${PROF_MAP[sel].para}.</li>`;
+
+    $("#segSinPermiso").textContent = textoSinPermiso();
+
+    /* Resultado de la semana, contado sobre la propia lista */
+    const n = g => enGrupo(g).length;
+    const nEsc = n("resp") + n("esp") + n("cit") + n("baja");
+    const nCon = n("resp") + n("cit") + n("baja");
+    const nCit = n("cit");
+    $("#semEscritos").textContent = String(nEsc);
+    $("#semContestan").textContent = String(nCon);
+    $("#semCitas").textContent = String(nCit);
+    $("#semEscritosTxt").innerHTML = nEsc === 1
+      ? `aviso<span class="sem-largo"> enviado</span>`
+      : `avisos<span class="sem-largo"> enviados</span>`;
+    $("#semContestanTxt").textContent = nCon === 1 ? "ha contestado" : "han contestado";
+    $("#semCitasTxt").textContent = nCit === 1 ? "ha pedido cita" : "han pedido cita";
+
+    /* Estado de cada profesional en la cabecera del tablero */
+    EQUIPO.forEach(p => {
+      const mios = Object.values(HILOS).filter(x => p.k === "equipo" || x.w === p.k);
+      const esperan = mios.filter(x => grupoDe(x) === "resp").length;
+      const porEsc = mios.filter(x => grupoDe(x) === "porEscribir").length;
+      const est = equipoSegEl.querySelector(`[data-est="${p.k}"]`);
+      est.classList.toggle("vivo", esperan > 0);
+      est.textContent = esperan > 0
+        ? (esperan === 1 ? "1 espera respuesta" : `${esperan} esperan respuesta`)
+        : (porEsc === 1 ? "1 por escribir" : `${porEsc} por escribir`);
+    });
+
+    /* Contador de la navegación: lo que espera a una persona, en toda la clínica */
+    const total = Object.values(HILOS).filter(x => grupoDe(x) === "resp").length;
+    $("#navN").textContent = total ? String(total) : "";
+
+    const ficha = $("#segFicha");
+    ficha.classList.toggle("vacia", !segSel);
+    if (segSel) pintaFicha(ficha, segSel);
+  }
+
+  $("#segLista").addEventListener("click", e => {
+    const b = e.target.closest("[data-seg]");
+    if (!b) return;
+    if (esEscritorio()) {
+      segSel = b.dataset.seg;
+      pintaSeg();
+      const nuevo = $(`#segLista [data-seg="${segSel}"]`);
+      if (nuevo) nuevo.focus({preventScroll:true});
     } else {
-      chat.innerHTML =
-        (x.enviado ? "" : `<span class="rotulo-borrador">Borrador de ejemplo. El texto lo aprueba antes la clínica.</span>`) +
-        `<div class="globo ${x.enviado ? "sale" : "borrador"}" id="borrador">
-          ${txtH(x.b)}
-          <small>${x.enviado ? "ahora ✓✓" : "sin enviar"}</small>
-        </div>` +
-        (x.enviado ? `<p class="chat-nota">Simulación: no se ha enviado ningún mensaje.</p>` : "");
-
-      pie.innerHTML = x.enviado
-        ? `<p class="hoja-pie-nota">Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`
-        : `<button type="button" class="btn primario" id="enviar">Enviar mensaje</button>
-           <a class="btn" id="prueba" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt(x.b))}">Probar en mi WhatsApp</a>
-           <p class="hoja-pie-nota">«Probar» abre WhatsApp con el texto escrito: el contacto lo eliges tú. En la versión real sale desde el número de la clínica y, como mucho, lleva un recordatorio.</p>`;
+      abre(b.dataset.seg, b);
     }
+  });
+
+  /* ───── Cambio de pantalla ───── */
+  function ponVista(v, k, grupo) {
+    vista = v === "seg" ? "seg" : "hoy";
+    if (k && HILOS[k]) {
+      segSel = k;
+      if (!visible(HILOS[k])) { sel = "equipo"; marcaSel(); }
+    }
+    $("#vistaHoy").hidden = vista !== "hoy";
+    $("#vistaSeg").hidden = vista !== "seg";
+    $("#mando").hidden = vista !== "hoy";
+    $("#semana").hidden = vista !== "seg";
+    $("#nav").querySelectorAll("[data-vista]").forEach(b => {
+      if (b.dataset.vista === vista) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    try {
+      const u = new URL(window.location.href);
+      if (vista === "seg") u.searchParams.set("vista", "seguimiento");
+      else u.searchParams.delete("vista");
+      u.searchParams.delete("p");
+      history.replaceState(null, "", u);
+    } catch (e) {}
+
+    ultimaFirmaAgenda = "";
+    pintaTodo(false, false);
+
+    if (vista === "seg") {
+      const destino = (k && $(`#segLista [data-seg="${k}"]`)) || (grupo && $(`#segLista [data-g="${grupo}"]`));
+      if (destino) destino.scrollIntoView({block:"center"});
+    }
+  }
+
+  $("#nav").addEventListener("click", e => {
+    const b = e.target.closest("[data-vista]");
+    if (b && b.dataset.vista !== vista) ponVista(b.dataset.vista);
+  });
+
+  /* ───── Ficha del paciente: conversación o borrador (hoja sobre «Hoy» y en móvil; panel fijo en «Seguimiento») ───── */
+  const PIE_ESPERA = "Si no contesta, recibe un único recordatorio. Después no se le escribe más.";
+
+  function pintaFicha(root, k) {
+    const x = HILOS[k];
+    if (!root || !x) return;
+    root.dataset.k = k;
+    root.classList.toggle("viva", grupoDe(x) === "resp");
+    const q = f => root.querySelector(`[data-f="${f}"]`);
+    q("nom").textContent = x.n;
+    q("ctx").textContent = x.ctx + " Paciente de ejemplo.";
+    const chat = q("chat");
+    const pie = q("pie");
+
+    const entrada = (dir, quien, hora, texto) => `
+      <div class="msj ${dir}">
+        <p class="msj-cab"><b>${esc(quien)}</b><span>${esc(hora)}</span></p>
+        <p class="msj-txt">${texto}</p>
+      </div>
+    `;
+
+    if (x.m) {
+      chat.innerHTML = x.m.map(([dir, texto, hora]) => entrada(dir, dir === "sale" ? "Clínica" : x.n, hora, txtH(texto))).join("");
+      if (x.tipo === "resp") {
+        pie.innerHTML = x.hecha
+          ? `<p class="hoja-pie-nota">${x.g === "m" ? "Marcado como citado" : "Marcada como citada"}.</p>`
+          : `<button type="button" class="btn primario" data-acc="citar">Marcar como ${citado(x)}</button>
+             <p class="hoja-pie-nota">La respuesta la escribe una persona de la clínica.</p>`;
+      } else if (x.tipo === "cit") {
+        pie.innerHTML = `<p class="hoja-pie-nota">Ya tiene cita. No queda nada pendiente.</p>`;
+      } else if (x.tipo === "baja") {
+        pie.innerHTML = `<p class="hoja-pie-nota">Pidió no recibir más mensajes: no se le vuelve a escribir.</p>`;
+      } else {
+        pie.innerHTML = `<p class="hoja-pie-nota">${x.fin ? "Ya ha recibido su único recordatorio. Si no contesta, no se le escribe más." : PIE_ESPERA}</p>`;
+      }
+    } else if (x.enviado) {
+      chat.innerHTML = entrada("sale", "Clínica", "ahora", txtH(x.b)) +
+        `<p class="chat-nota">Simulación: no se ha enviado ningún mensaje.</p>`;
+      pie.innerHTML = `<p class="hoja-pie-nota">${PIE_ESPERA}</p>`;
+    } else {
+      chat.innerHTML = `
+        <div class="msj borrador">
+          <p class="msj-cab"><b>Borrador de ejemplo</b><span>sin enviar</span></p>
+          <p class="msj-txt">${txtH(x.b)}</p>
+          <p class="msj-nota">El texto lo aprueba antes la clínica.</p>
+        </div>
+      `;
+      pie.innerHTML = `
+        <button type="button" class="btn primario" data-acc="enviar">Enviar mensaje</button>
+        <a class="enlace" data-prueba target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt(x.b))}">Probar en mi WhatsApp</a>
+        <p class="hoja-pie-nota">«Probar» abre WhatsApp con el texto escrito: el contacto lo eliges tú. En la versión real sale desde el número de la clínica y, como mucho, lleva un recordatorio.</p>
+      `;
+    }
+  }
+
+  function repintaFichas() {
+    if (abierto) pintaFicha($("#hoja"), abierto);
+    if (vista === "seg" && segSel) pintaFicha($("#segFicha"), segSel);
   }
 
   function abre(k, origen) {
@@ -2298,8 +2680,7 @@
     if (!x) return;
     abierto = k;
     antes = origen || document.activeElement;
-    if (x.tipo !== "resp") pliega($(`[data-grupo="${x.tipo}"]`), true);
-    pintaHoja(k);
+    pintaFicha($("#hoja"), k);
     $("#velo").classList.add("visible");
     $("#hoja").classList.add("abierta");
     $("#hoja").setAttribute("aria-hidden", "false");
@@ -2323,50 +2704,51 @@
     if (e.key === "Escape" && abierto) cierra();
   });
 
-  $("#hojaPie").addEventListener("click", e => {
-    const x = HILOS[abierto];
+  /* Acciones de la ficha: valen igual en la hoja y en el panel fijo */
+  document.addEventListener("click", e => {
+    const boton = e.target.closest("[data-acc]");
+    if (!boton) return;
+    const root = boton.closest("[data-ficha]");
+    const k = root && root.dataset.k;
+    const x = HILOS[k];
     if (!x) return;
-    if (e.target.id === "citar") {
+    const enHoja = root.id === "hoja";
+
+    if (boton.dataset.acc === "citar") {
       x.hecha = true;
-      const k = abierto;
-      cierra();
-      pintaBandeja(true);
+      if (enHoja) cierra();
+      pintaBandeja();
+      pintaSeg();
+      /* En «Hoy», la respuesta atendida se pliega y desaparece de lo pendiente */
       setTimeout(() => {
         x.plegada = true;
-        const btn = $(`#resp [data-abre="${k}"]`);
+        const btn = $(`#resp [data-ir="${k}"]`);
         if (btn) btn.closest(".resp-fila").classList.add("plegada");
-        setTimeout(() => pintaBandeja(false), 260);
+        setTimeout(pintaBandeja, 260);
       }, 900);
     }
-    if (e.target.id === "enviar") {
+
+    if (boton.dataset.acc === "enviar") {
       x.enviado = true;
-      const b = $("#borrador");
-      const r = $("#chat .rotulo-borrador");
-      if (r) r.remove();
-      if (b) {
-        b.className = "globo sale";
-        b.querySelector("small").textContent = "ahora ✓";
-        setTimeout(() => {
-          if (b.isConnected) b.querySelector("small").textContent = "ahora ✓✓";
-        }, 700);
-      }
-      $("#chat").insertAdjacentHTML("beforeend", `<p class="chat-nota">Simulación: no se ha enviado ningún mensaje.</p>`);
-      $("#hojaPie").innerHTML = `<p class="hoja-pie-nota">Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`;
       ultimaFirmaAgenda = "";
-      pintaBandeja(true);
       pintaAgenda();
+      pintaBandeja();
+      pintaSeg();
+      repintaFichas();
     }
   });
 
   /* ───── Pintado inicial ───── */
-  function pintaTodo(conSaltoBandeja, conSaltoReloj = false) {
+  function pintaTodo(_sinUso, conSaltoReloj = false) {
     pintaReloj(conSaltoReloj);
     pintaEquipo();
     pintaAgenda();
-    pintaBandeja(conSaltoBandeja);
+    pintaBandeja();
+    pintaSeg();
   }
 
-  pintaTodo(false, false);
+  if (vista === "seg") ponVista("seg", segSel);
+  else pintaTodo(false, false);
   iniciado = true;
 })();
 </script>
