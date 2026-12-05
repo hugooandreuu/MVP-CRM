@@ -9,33 +9,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Overpass+Mono:wght@500;600;700&family=Overpass:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* Paleta de señalética real de estación: chasis carbono neutro, blanco esmalte, ámbar de panel y verde de señal */
-    --chasis:#0B0C0D;
-    --panel:#121315;
+    /* Señalética real de estación: chasis carbono, esmalte blanco, ámbar de panel y verde de estado */
+    --chasis:#090A0B;
+    --panel:#111214;
     --panel-alt:#15171A;
-    --lama:#1A1C20;
-    --lama-hover:#22252A;
-    --pozo:#0D0E10;
+    --pozo:#0C0D0F;
+    --lama:#1B1D21;
+    --lama-hover:#23262C;
+
     --flap-sup:#15171A;
-    --flap-inf:#1B1D21;
+    --flap-inf:#1B1E22;
     --flap-bisagra:#060708;
 
-    --mullion:#2C2F35;
-    --linea:#22252A;
+    --mullion:#2A2D33;
+    --linea:#1E2025;
     --borde-placa:#343840;
 
-    --blanco:#F3F2EE;
-    --plata:#B6B8B3;
-    --acero:#868983;
-    --apagado:#626560;
+    --blanco:#F4F3EE;
+    --plata:#B8BAB5;
+    --acero:#848781;
+    --apagado:#595C57;
 
-    --ambar:#F2A900;
-    --ambar-fondo:#1E180B;
-    --ambar-borde:#6A4C0B;
+    --ambar:#F5AE0B;
+    --ambar-hover:#FFBF2B;
+    --ambar-fila:#1A160D;
+    --ambar-aviso:#231C0D;
+    --ambar-borde:#5A410B;
 
-    --estado:#2FA866;
-    --estado-fondo:#11261B;
-    --estado-borde:#24573C;
+    --estado:#34B76E;
+    --estado-fondo:#102419;
+    --estado-borde:#24573B;
 
     --f-tablero:"Barlow Condensed","Arial Narrow",sans-serif;
     --f-via:"Overpass",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -51,22 +54,27 @@
     min-height:100dvh;
     background:var(--chasis);
     color:var(--blanco);
-    font:400 15px/1.45 var(--f-via);
+    font:400 14.5px/1.4 var(--f-via);
     -webkit-font-smoothing:antialiased;
     overflow-x:clip;
   }
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
   a{color:inherit}
-  ul{list-style:none}
+  ul,ol{list-style:none}
 
   :focus-visible{
     outline:2px solid var(--ambar);
     outline-offset:2px;
   }
   .btn.primario:focus-visible,
-  .btn-visor:focus-visible{
+  .btn-aviso:focus-visible,
+  .via[aria-selected="true"]:focus-visible{
     outline:2px solid var(--blanco);
-    outline-offset:3px;
+    outline-offset:-3px;
+  }
+  .via:focus-visible{
+    outline:2px solid var(--ambar);
+    outline-offset:-2px;
   }
 
   .num{font-variant-numeric:tabular-nums}
@@ -79,127 +87,123 @@
     white-space:nowrap;
   }
 
-  /* ───── Mecánica Split-Flap (solo al cambiar el dato, nunca en bucle) ───── */
+  /* ───── Mecánica Split-Flap (solo celdas por carácter, solo al cambiar el dato) ───── */
   @keyframes flap-caida{
-    0%{transform:perspective(360px) rotateX(-68deg)}
-    65%{transform:perspective(360px) rotateX(6deg)}
-    100%{transform:perspective(360px) rotateX(0deg)}
-  }
-  @keyframes flap-placa{
-    0%{transform:perspective(720px) rotateX(-38deg);opacity:.72}
-    100%{transform:perspective(720px) rotateX(0deg);opacity:1}
+    0%{transform:perspective(320px) rotateX(-70deg)}
+    65%{transform:perspective(320px) rotateX(6deg)}
+    100%{transform:perspective(320px) rotateX(0deg)}
   }
   .flap-salta{
     transform-origin:center 50%;
     animation:flap-caida 170ms var(--e-mec) 1;
   }
-  .flap-salta-ancho{
-    transform-origin:center 50%;
-    animation:flap-placa 210ms var(--e-mec) 1;
-  }
 
   /* ───── Chasis principal ───── */
   .tablero{
     max-width:1440px;
-    min-height:100dvh;
+    height:100dvh;
     margin:0 auto;
     background:var(--panel);
     border-left:1px solid var(--mullion);
     border-right:1px solid var(--mullion);
     display:flex;
     flex-direction:column;
+    overflow:hidden;
   }
 
-  /* ───── 1. Cabecera de estación ───── */
+  /* ───── 1. Cabecera de estación: identidad · mando ancho de hora · reloj ───── */
   .cab{
+    flex:none;
     display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-columns:minmax(220px,280px) minmax(0,1fr) auto;
     align-items:center;
-    gap:20px 28px;
-    padding:16px 28px;
+    gap:16px 28px;
+    padding:10px 24px 11px;
     background:var(--pozo);
     border-bottom:2px solid var(--mullion);
   }
   .cab-id{
     display:flex;
     flex-direction:column;
-    gap:5px;
-    min-width:0;
-  }
-  .cab-linea-sup{
-    display:flex;
-    align-items:baseline;
-    flex-wrap:wrap;
-    gap:8px 14px;
+    gap:3px;
     min-width:0;
   }
   .clin{
+    display:inline-block;
+    align-self:flex-start;
     font-family:var(--f-tablero);
-    font-size:clamp(30px,2.5vw,38px);
+    font-size:clamp(26px,2.2vw,32px);
     font-weight:700;
-    line-height:.95;
+    line-height:.96;
     letter-spacing:.01em;
     color:var(--blanco);
     border-bottom:1px solid transparent;
-    padding-bottom:2px;
+    padding-bottom:1px;
     min-width:3ch;
     max-width:100%;
-    transition:border-color 150ms var(--e-std);
+    transition:border-color 140ms var(--e-std);
   }
   .clin:hover{border-bottom-color:var(--acero)}
   .clin:focus{border-bottom-color:var(--ambar);outline:none}
-  .clin:focus-visible{outline:2px solid var(--ambar);outline-offset:4px}
+  .clin:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
 
   .cab-meta{
     display:flex;
     align-items:center;
     flex-wrap:wrap;
-    gap:6px 12px;
-    font-size:14px;
+    gap:4px 10px;
+    font-size:13px;
     color:var(--plata);
-  }
-  .fecha{
-    color:var(--plata);
+    line-height:1.25;
   }
   .cab-sep{
     width:1px;
-    height:13px;
+    height:11px;
     background:var(--borde-placa);
     flex:none;
   }
-  .demo-sello{
-    display:inline-flex;
-    align-items:center;
-    padding:2px 8px;
-    border:1px solid var(--borde-placa);
-    border-radius:2px;
-    background:var(--panel-alt);
-    font-family:var(--f-mono);
-    font-size:12px;
-    font-weight:500;
-    color:var(--plata);
+  .demo-nota{
+    color:var(--acero);
     white-space:nowrap;
   }
 
-  /* Mando de hora + reloj split-flap */
-  .cab-hora{
-    display:flex;
-    align-items:center;
-    gap:24px;
-    flex:none;
-  }
+  /* Mando ancho y legible de la hora (09 … 20) */
   .mando{
-    width:clamp(210px,21vw,286px);
     display:flex;
     flex-direction:column;
-    gap:6px;
+    gap:5px;
+    min-width:0;
   }
+  .mando-cab{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    min-height:18px;
+  }
+  .mando-lbl{
+    font-size:13px;
+    font-weight:500;
+    color:var(--plata);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .btn-real{
+    flex:none;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ambar);
+    text-decoration:underline;
+    text-underline-offset:3px;
+    white-space:nowrap;
+  }
+  .btn-real:hover{color:var(--blanco)}
+  .btn-real[hidden]{display:none}
+
   .mando-pista{
     position:relative;
-    height:28px;
-    padding:0 4px;
-    display:flex;
-    align-items:center;
+    padding:0 10px;
     cursor:ew-resize;
     touch-action:none;
     user-select:none;
@@ -207,19 +211,33 @@
   .mando-regla{
     position:relative;
     width:100%;
-    height:16px;
-    background:
-      linear-gradient(var(--borde-placa),var(--borde-placa)) left center/100% 2px no-repeat,
-      repeating-linear-gradient(to right,var(--borde-placa) 0 1px,transparent 1px 9.0909%) left bottom/100% 8px no-repeat;
+    height:22px;
   }
-  .mando-regla::after{
-    content:"";
+  .mando-carril{
     position:absolute;
+    left:0;
     right:0;
-    bottom:0;
-    width:1px;
-    height:8px;
+    top:50%;
+    height:3px;
+    margin-top:-1.5px;
     background:var(--borde-placa);
+  }
+  .mando-marcas{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+  }
+  .mando-marca{
+    position:absolute;
+    bottom:1px;
+    width:1px;
+    height:7px;
+    background:var(--borde-placa);
+    transform:translateX(-50%);
+  }
+  .mando-marca.mayor{
+    height:10px;
+    background:var(--acero);
   }
   .mando-relleno{
     position:absolute;
@@ -229,19 +247,19 @@
     margin-top:-1.5px;
     width:var(--pct,0%);
     background:var(--ambar);
-    transition:width 180ms var(--e-mec);
+    transition:width 160ms var(--e-mec);
   }
   .mando-indice{
     position:absolute;
     left:var(--pct,0%);
     top:50%;
-    width:8px;
-    height:22px;
+    width:10px;
+    height:20px;
     border-radius:1px;
     background:var(--ambar);
     border:1px solid var(--chasis);
     transform:translate(-50%,-50%);
-    transition:left 180ms var(--e-mec),background-color 140ms;
+    transition:left 160ms var(--e-mec),background-color 140ms;
   }
   .mando-indice::after{
     content:"";
@@ -253,43 +271,36 @@
     background:var(--chasis);
     transform:translateX(-50%);
   }
-  .mando-pista:hover .mando-indice{background:#FFBA1A}
+  .mando-pista:hover .mando-indice{background:var(--ambar-hover)}
   .mando-pista.arrastrando .mando-relleno,
   .mando-pista.arrastrando .mando-indice{transition:none}
 
-  .mando-pie{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
+  .mando-horas{
+    position:relative;
+    height:15px;
+    margin-top:2px;
     font-family:var(--f-mono);
     font-size:11.5px;
+    font-weight:500;
     color:var(--acero);
-    line-height:1.1;
+    line-height:1;
   }
-  .mando-centro{
-    font-family:var(--f-via);
-    font-size:12.5px;
-    text-align:center;
-    white-space:nowrap;
+  .mando-horas span{
+    position:absolute;
+    top:0;
+    transform:translateX(-50%);
+    transition:color 140ms;
   }
-  .btn-real{
-    font-family:var(--f-via);
-    font-size:12.5px;
-    font-weight:600;
+  .mando-horas span.activa{
     color:var(--ambar);
-    text-decoration:underline;
-    text-underline-offset:3px;
-    white-space:nowrap;
+    font-weight:700;
   }
-  .btn-real:hover{color:var(--blanco)}
-  .btn-real[hidden],.mando-pista-txt[hidden]{display:none}
 
-  /* Reloj Solari de 4 paletas */
+  /* Reloj Solari de 4 paletas individuales */
   .reloj{
     display:inline-flex;
     align-items:center;
-    gap:4px;
+    gap:3px;
     flex:none;
   }
   .flap-dig{
@@ -297,14 +308,14 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    width:34px;
-    height:52px;
+    width:32px;
+    height:48px;
     border-radius:2px;
     border:1px solid #2A2D33;
     background:linear-gradient(to bottom,var(--flap-sup) 0%,var(--flap-sup) 48.5%,var(--flap-bisagra) 48.5%,var(--flap-bisagra) 51.5%,var(--flap-inf) 51.5%,var(--flap-inf) 100%);
     font-family:var(--f-tablero);
     font-variant-numeric:tabular-nums;
-    font-size:44px;
+    font-size:40px;
     font-weight:700;
     line-height:1;
     color:var(--ambar);
@@ -322,11 +333,12 @@
   }
   .flap-dig::before{left:-1px}
   .flap-dig::after{right:-1px}
+
   .reloj-dp{
     display:flex;
     flex-direction:column;
     justify-content:center;
-    gap:8px;
+    gap:7px;
     padding:0 2px;
   }
   .reloj-dp i{
@@ -336,281 +348,365 @@
     background:var(--ambar);
   }
 
-  /* ───── 2. Carril de vías / profesionales ───── */
-  .equipo{
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    background:var(--panel-alt);
-    border-bottom:2px solid var(--mullion);
+  /* Paleta individual para cifras del tablero de WhatsApp */
+  .flap-grupo{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    flex:none;
   }
-  .via{
+  .flap-cell{
     position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:32px;
+    height:42px;
+    border-radius:2px;
+    border:1px solid #2A2D33;
+    background:linear-gradient(to bottom,var(--flap-sup) 0%,var(--flap-sup) 48.5%,var(--flap-bisagra) 48.5%,var(--flap-bisagra) 51.5%,var(--flap-inf) 51.5%,var(--flap-inf) 100%);
+    font-family:var(--f-tablero);
+    font-variant-numeric:tabular-nums;
+    font-size:34px;
+    font-weight:700;
+    line-height:1;
+    color:var(--blanco);
+    user-select:none;
+  }
+  .flap-cell::before,
+  .flap-cell::after{
+    content:"";
+    position:absolute;
+    top:50%;
+    width:2px;
+    height:5px;
+    margin-top:-2.5px;
+    background:var(--flap-bisagra);
+  }
+  .flap-cell::before{left:-1px}
+  .flap-cell::after{right:-1px}
+  .flap-grupo.verde .flap-cell{color:var(--estado)}
+  .flap-grupo.cero .flap-cell{color:var(--acero)}
+  .flap-grupo.ambar .flap-cell{color:var(--ambar)}
+
+  /* ───── 2. Cuerpo en 2 tableros paralelos ───── */
+  .cuerpo{
+    flex:1;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 416px;
+    align-items:stretch;
+  }
+
+  /* ───── Tablero izquierdo: Llegadas del día ───── */
+  .tablero-izq{
     display:flex;
     flex-direction:column;
-    gap:7px;
-    padding:13px 20px 14px;
+    min-width:0;
+    min-height:0;
+    border-right:2px solid var(--mullion);
+  }
+
+  /* Selector de profesional integrado como cabecera del tablero */
+  .selector-bar{
+    flex:none;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    background:var(--pozo);
+    border-bottom:1px solid var(--mullion);
+  }
+  .via{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:1px;
+    min-height:44px;
+    padding:6px 16px;
     border-right:1px solid var(--linea);
-    border-top:3px solid transparent;
-    background:var(--panel-alt);
-    transition:background-color 140ms var(--e-std),border-color 140ms var(--e-std);
+    background:var(--pozo);
+    transition:background-color 120ms var(--e-std),color 120ms var(--e-std);
     min-width:0;
   }
   .via:last-child{border-right:0}
   .via:hover{background:var(--lama)}
   .via[aria-selected="true"]{
-    background:var(--lama);
-    border-top-color:var(--ambar);
-  }
-  .via-cab{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    min-width:0;
-  }
-  .codigo{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:2px 6px;
-    border-radius:2px;
-    border:1px solid var(--borde-placa);
-    background:var(--pozo);
-    font-family:var(--f-mono);
-    font-size:11.5px;
-    font-weight:700;
-    line-height:1.2;
-    color:var(--plata);
-    flex:none;
-  }
-  .via[aria-selected="true"] .codigo{
     background:var(--ambar);
-    border-color:var(--ambar);
     color:var(--chasis);
   }
   .via-nom{
-    font-size:15px;
-    font-weight:600;
+    font-size:14px;
+    font-weight:700;
+    line-height:1.15;
     color:var(--blanco);
     overflow:hidden;
     text-overflow:ellipsis;
     white-space:nowrap;
   }
+  .via[aria-selected="true"] .via-nom{color:var(--chasis)}
   .via-est{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:10px;
-    font-size:13.5px;
+    font-size:12.5px;
+    line-height:1.15;
     color:var(--acero);
-    min-width:0;
-  }
-  .via-est-libre{
     overflow:hidden;
     text-overflow:ellipsis;
     white-space:nowrap;
   }
-  .via-est-vivo{
+  .via-est.vivo{
     color:var(--ambar);
     font-weight:600;
-    white-space:nowrap;
-    flex:none;
   }
-  .via-est-pac{
-    color:var(--blanco);
+  .via[aria-selected="true"] .via-est{
+    color:#2C2002;
     font-weight:600;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-    text-align:right;
   }
 
-  /* ───── 3. Cuerpo en 2 zonas arquitectónicas ───── */
-  .cuerpo{
-    flex:1;
+  /* Cabecera de columnas fija del tablero de llegadas */
+  .tabla-cols{
+    flex:none;
     display:grid;
-    grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr);
-    align-items:stretch;
+    grid-template-columns:66px minmax(140px,1.05fr) minmax(170px,1.55fr) 92px 144px;
+    gap:14px;
+    padding:6px 20px;
+    background:var(--panel-alt);
+    border-bottom:1px solid var(--mullion);
+    font-size:12px;
+    font-weight:600;
+    color:var(--acero);
+  }
+  .tabla-cols.sin-prof{
+    grid-template-columns:66px minmax(140px,1.05fr) minmax(170px,1.7fr) 152px;
+  }
+  .tabla-cols .col-der{text-align:right}
+
+  /* Cuerpo desplazable solo si hace falta (1024×768); sin scroll a 1440×900 */
+  .agenda-scroll{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:clip;
+    scrollbar-width:thin;
+    scrollbar-color:var(--mullion) var(--panel);
   }
 
-  /* ───── Columna izquierda: Tablero de llegadas y visor ───── */
-  .tablero-izq{
-    display:flex;
-    flex-direction:column;
-    border-right:2px solid var(--mullion);
-    min-width:0;
-  }
-
-  /* Anteriores (plegable) */
-  .pasadas-wrap:empty{display:none}
-  .pasadas-wrap{
-    background:var(--pozo);
-    border-bottom:1px solid var(--linea);
-  }
-  .pasadas-toggle{
-    width:100%;
+  /* Aviso breve cuando nadie está en consulta */
+  .agenda-nota{
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:12px;
-    padding:11px 28px;
+    padding:8px 20px;
+    background:var(--panel-alt);
+    border-bottom:1px solid var(--mullion);
     font-size:13.5px;
     color:var(--plata);
-    transition:background-color 140ms;
   }
-  .pasadas-toggle:hover{background:var(--panel-alt)}
-  .pasadas-toggle strong{color:var(--blanco);font-weight:600}
-  .pasadas-accion{
-    padding:3px 10px;
-    border:1px solid var(--borde-placa);
-    border-radius:2px;
+  .agenda-nota strong{
+    color:var(--blanco);
+    font-weight:600;
+  }
+
+  /* Filas de la tabla de llegadas */
+  .fila{
+    display:grid;
+    grid-template-columns:66px minmax(140px,1.05fr) minmax(170px,1.55fr) 92px 144px;
+    align-items:center;
+    gap:0 14px;
+    padding:6px 20px;
+    border-bottom:1px solid var(--linea);
+    background:var(--panel);
+    transition:background-color 120ms;
+  }
+  .fila.sin-prof{
+    grid-template-columns:66px minmax(140px,1.05fr) minmax(170px,1.7fr) 152px;
+  }
+  .fila:hover{background:var(--panel-alt)}
+
+  .fila-hora{
+    font-family:var(--f-mono);
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--plata);
+    line-height:1.1;
+  }
+  .fila-nom{
+    font-family:var(--f-tablero);
+    font-size:20px;
+    font-weight:600;
+    line-height:1.05;
+    letter-spacing:.005em;
+    color:#E2E3DE;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .fila-trat{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    min-width:0;
+    font-size:14px;
+    color:var(--plata);
+  }
+  .fila-trat-txt{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .fila-nota-inline{
+    flex:none;
+    font-size:12.5px;
+    color:var(--acero);
+    white-space:nowrap;
+  }
+  .fila-aviso-link{
+    flex:none;
     font-size:12.5px;
     font-weight:600;
-    color:var(--plata);
-    background:var(--panel);
+    color:var(--ambar);
+    text-decoration:underline;
+    text-underline-offset:2px;
     white-space:nowrap;
   }
-  .pasadas-toggle:hover .pasadas-accion{
-    border-color:var(--ambar);
-    color:var(--ambar);
+  .fila-aviso-link:hover{color:var(--blanco)}
+  .fila-aviso-link.enviado{
+    color:var(--acero);
+    font-weight:500;
   }
-  .pasadas-lista{
-    display:grid;
-    grid-template-rows:0fr;
-    transition:grid-template-rows 220ms var(--e-mec);
-  }
-  .pasadas-lista.abierta{grid-template-rows:1fr}
-  .pasadas-lista > ul{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s 220ms}
-  .pasadas-lista.abierta > ul{visibility:visible;transition:visibility 0s;border-top:1px solid var(--linea)}
 
-  /* Visor principal: En consulta (escala de estación, legible a 2 metros) */
-  .visor{
-    background:var(--chasis);
-    border-bottom:2px solid var(--mullion);
-    border-left:4px solid var(--ambar);
-    padding:24px 28px 26px;
-  }
-  .visor.proxima,
-  .visor.fin{
-    border-left-color:var(--acero);
-  }
-  .visor-lista{
-    display:flex;
-    flex-direction:column;
-    gap:24px;
-  }
-  .visor-item + .visor-item{
-    padding-top:24px;
-    border-top:1px solid var(--mullion);
-  }
-  .visor-cab{
-    display:flex;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:10px 14px;
-    font-size:14.5px;
-    color:var(--plata);
-  }
-  .estado-placa{
-    display:inline-flex;
-    align-items:center;
-    padding:4px 10px;
-    border-radius:2px;
-    background:var(--ambar);
-    color:var(--chasis);
-    font-weight:700;
+  .fila-prof{
     font-size:13.5px;
-    line-height:1.15;
+    color:var(--acero);
     white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
-  .visor.proxima .estado-placa,
-  .visor.fin .estado-placa{
-    background:var(--lama);
-    color:var(--blanco);
-    border:1px solid var(--borde-placa);
+  .fila-est{
+    text-align:right;
+    font-size:13px;
+    color:var(--apagado);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
   }
-  .visor-prof{
-    margin-left:auto;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    font-size:14px;
+
+  /* Fila pasada: atenuada y compacta */
+  .fila.pasada{
+    padding-top:4px;
+    padding-bottom:4px;
+    background:var(--pozo);
+  }
+  .fila.pasada:hover{background:#101114}
+  .fila.pasada .fila-hora{
+    font-size:13px;
+    font-weight:500;
+    color:var(--apagado);
+  }
+  .fila.pasada .fila-nom{
+    font-size:16.5px;
+    font-weight:500;
+    color:var(--acero);
+  }
+  .fila.pasada .fila-trat{
+    font-size:13px;
+    color:var(--apagado);
+  }
+  .fila.pasada .fila-prof{
+    font-size:12.5px;
+    color:var(--apagado);
+  }
+  .fila.pasada .fila-est{
+    font-size:12px;
+    color:var(--apagado);
+  }
+  .fila.pasada.no-vino .fila-nom{
+    text-decoration:line-through;
+    text-decoration-color:var(--acero);
+  }
+  .fila.pasada.no-vino .fila-est{
+    color:var(--plata);
     font-weight:600;
-    color:var(--blanco);
   }
 
-  /* Placa mecánica split-flap del nombre del paciente en consulta */
-  .visor-placa{
-    position:relative;
-    margin:14px 0 12px;
-    padding:14px 20px 16px;
-    border-radius:2px;
-    border:1px solid #262930;
-    background:linear-gradient(to bottom,var(--flap-sup) 0%,var(--flap-sup) 49.2%,var(--flap-bisagra) 49.2%,var(--flap-bisagra) 51.2%,var(--flap-inf) 51.2%,var(--flap-inf) 100%);
+  /* Fila siguiente de cada profesional: distinguida con claridad */
+  .fila.siguiente{
+    background:var(--panel-alt);
   }
-  .visor-placa::before,
-  .visor-placa::after{
-    content:"";
-    position:absolute;
-    top:50%;
-    width:3px;
-    height:10px;
-    margin-top:-5px;
-    background:var(--flap-bisagra);
-  }
-  .visor-placa::before{left:-1px}
-  .visor-placa::after{right:-1px}
-
-  .visor-nom{
-    font-family:var(--f-tablero);
-    font-weight:700;
-    font-size:clamp(54px,5.3vw,82px);
-    line-height:.92;
-    letter-spacing:.005em;
+  .fila.siguiente .fila-hora{
     color:var(--blanco);
   }
-  .visor.multi .visor-nom{
-    font-size:clamp(38px,3.6vw,52px);
+  .fila.siguiente .fila-nom{
+    color:var(--blanco);
+    font-size:21px;
   }
-  .visor-trat{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:6px 16px;
-    font-size:18px;
+  .fila.siguiente .fila-prof{
     color:var(--plata);
   }
-  .visor-trat strong{
+  .fila.siguiente .fila-est{
     color:var(--blanco);
     font-weight:600;
   }
-  .visor-franja{
-    font-family:var(--f-mono);
+  .fila.siguiente .fila-est-falta{
+    color:var(--plata);
+    font-weight:400;
+  }
+
+  /* Fila EN CONSULTA: crece en su sitio, encendida, nombre grande sin caja, barra y aviso */
+  .fila.en-curso{
+    background:var(--ambar-fila);
+    border-top:1px solid var(--ambar-borde);
+    border-bottom:1px solid var(--ambar-borde);
+    padding-top:10px;
+    padding-bottom:10px;
+    margin-top:-1px;
+  }
+  .fila.en-curso:hover{background:var(--ambar-fila)}
+  .fila.en-curso .fila-hora{
+    font-size:16px;
+    font-weight:700;
+    color:var(--ambar);
+  }
+  .fila.en-curso .fila-nom{
+    font-size:clamp(26px,2.2vw,32px);
+    font-weight:700;
+    line-height:.98;
+    color:var(--blanco);
+  }
+  .fila.en-curso .fila-trat{
     font-size:15px;
-    font-weight:600;
+    font-weight:500;
+    color:var(--blanco);
+  }
+  .fila.en-curso .fila-prof{
+    font-size:14.5px;
+    font-weight:500;
+    color:var(--plata);
+  }
+  .fila.en-curso .fila-est{
+    font-size:14.5px;
+    font-weight:700;
     color:var(--ambar);
   }
 
-  /* Regla de progreso segmentada (sin brillo ni bolita) */
-  .prog{
+  /* Sub-fila de barra de avance dentro de la fila activa */
+  .fila-prog{
+    grid-column:2 / -1;
     display:grid;
-    grid-template-columns:auto 1fr auto;
+    grid-template-columns:auto minmax(120px,1fr) auto auto;
     align-items:center;
-    gap:14px;
-    margin-top:18px;
+    gap:10px;
+    margin-top:8px;
   }
   .prog-hora{
     font-family:var(--f-mono);
-    font-size:16px;
+    font-size:12.5px;
     font-weight:600;
     color:var(--ambar);
     line-height:1;
   }
-  .prog-hora.fin{color:var(--plata)}
+  .prog-hora.fin{color:var(--acero)}
   .prog-barra{
     position:relative;
-    height:10px;
-    background:var(--lama);
+    height:8px;
+    background:var(--pozo);
     border:1px solid var(--mullion);
     overflow:hidden;
   }
@@ -624,486 +720,254 @@
   .prog-lleno{
     height:100%;
     background:var(--ambar);
-    transition:width 220ms var(--e-mec);
+    transition:width 180ms var(--e-mec);
   }
   body.arrastrando .prog-lleno{transition:none}
-  .prog-meta{
-    margin-top:7px;
-    display:flex;
-    justify-content:space-between;
+  .prog-tiempos{
+    display:inline-flex;
+    align-items:baseline;
     gap:12px;
-    font-size:13.5px;
-    color:var(--acero);
-  }
-  .prog-meta strong{
-    font-family:var(--f-mono);
     font-size:13px;
-    font-weight:600;
+    color:var(--plata);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .prog-tiempos strong{
     color:var(--blanco);
+    font-weight:600;
   }
 
-  /* Aviso operativo dentro del visor */
-  .visor-aviso{
+  /* Sub-fila de aviso operativo dentro de la fila activa (sin borde izquierdo de color) */
+  .fila-aviso{
+    grid-column:2 / -1;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:18px;
-    margin-top:18px;
-    padding:15px 18px;
-    border-radius:2px;
-    background:var(--ambar-fondo);
+    gap:14px;
+    margin-top:8px;
+    padding:8px 12px;
+    background:var(--ambar-aviso);
     border:1px solid var(--ambar-borde);
-    border-left:4px solid var(--ambar);
+    border-radius:2px;
   }
-  .visor-aviso.suave{
+  .fila-aviso.suave{
     background:var(--panel-alt);
     border-color:var(--mullion);
-    border-left-color:var(--plata);
   }
-  .visor-aviso-txt{min-width:0}
-  .visor-aviso-txt strong{
-    display:block;
-    font-size:16px;
-    font-weight:700;
+  .fila-aviso-txt{
+    min-width:0;
+    font-size:13.5px;
     line-height:1.3;
-    color:var(--ambar);
-  }
-  .visor-aviso.suave .visor-aviso-txt strong{
-    font-size:15px;
-    font-weight:600;
-    color:var(--blanco);
-  }
-  .visor-aviso-txt span{
-    display:block;
-    margin-top:3px;
-    font-size:14px;
     color:var(--plata);
   }
-  .btn-visor{
+  .fila-aviso-txt strong{
+    color:var(--ambar);
+    font-weight:700;
+    margin-right:8px;
+  }
+  .fila-aviso.suave .fila-aviso-txt strong{
+    color:var(--blanco);
+    font-weight:600;
+    margin-right:0;
+  }
+  .btn-aviso{
     flex:none;
     white-space:nowrap;
-    padding:11px 18px;
+    padding:7px 14px;
     border-radius:2px;
     background:var(--ambar);
     color:var(--chasis);
-    font-size:14.5px;
+    font-size:13.5px;
     font-weight:700;
     transition:background-color 140ms var(--e-std);
   }
-  .btn-visor:hover{background:#FFBA1A}
-  .btn-visor.sutil{
+  .btn-aviso:hover{background:var(--ambar-hover)}
+  .btn-aviso.sutil{
     background:var(--lama);
     color:var(--blanco);
     border:1px solid var(--borde-placa);
   }
-  .btn-visor.sutil:hover{
-    border-color:var(--blanco);
+  .btn-aviso.sutil:hover{
     background:var(--lama-hover);
+    border-color:var(--blanco);
   }
 
-  .visor-fin-sub{
-    font-size:15.5px;
-    color:var(--plata);
-  }
-
-  /* Tabla de próximas llegadas (FIDS) */
-  .tabla-cab{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:12px;
-    padding:12px 28px;
-    background:var(--panel-alt);
-    border-bottom:1px solid var(--linea);
-  }
-  .tabla-cab h2{
-    font-size:15px;
-    font-weight:600;
-    color:var(--blanco);
-  }
-  .tabla-cab span{
-    font-family:var(--f-mono);
-    font-size:12.5px;
-    color:var(--acero);
-  }
-  .tabla-cols{
-    display:grid;
-    grid-template-columns:86px minmax(0,1fr) 68px 184px;
-    gap:12px;
-    padding:7px 28px;
+  /* Separador de tramo libre del mediodía */
+  .fila-corte{
+    padding:4px 20px;
     background:var(--pozo);
     border-bottom:1px solid var(--linea);
-    font-size:12.5px;
+    font-size:12px;
     color:var(--acero);
   }
-  .tabla-cols.sin-gab{
-    grid-template-columns:86px minmax(0,1fr) 184px;
-  }
-  .tabla-cols .col-der{text-align:right}
-
-  .cita-fila{
-    display:grid;
-    grid-template-columns:86px minmax(0,1fr) 68px 184px;
-    align-items:center;
-    gap:8px 12px;
-    padding:12px 28px;
-    border-bottom:1px solid var(--linea);
-    background:var(--panel);
-    transition:background-color 120ms;
-  }
-  .cita-fila.sin-gab{
-    grid-template-columns:86px minmax(0,1fr) 184px;
-  }
-  .cita-fila:hover{background:var(--panel-alt)}
-  .cita-hora{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    width:70px;
-    padding:4px 6px;
-    border-radius:2px;
-    border:1px solid #262930;
-    background:var(--pozo);
-    font-family:var(--f-mono);
-    font-size:16px;
-    font-weight:600;
-    color:var(--ambar);
-    line-height:1.1;
-  }
-  .cita-info{min-width:0}
-  .cita-nom{
-    font-family:var(--f-tablero);
-    font-size:24px;
-    font-weight:600;
-    line-height:1.05;
-    letter-spacing:.005em;
-    color:var(--blanco);
-  }
-  .cita-det{
-    font-size:14px;
-    color:var(--plata);
-    margin-top:2px;
-  }
-  .cita-gab{
-    justify-self:start;
-  }
-  .cita-extra{
-    justify-self:end;
-    text-align:right;
-  }
-  .cita-aviso-placa{
-    display:inline-flex;
-    align-items:center;
-    padding:4px 9px;
-    border-radius:2px;
-    border:1px solid var(--borde-placa);
-    background:var(--panel-alt);
-    font-size:12.5px;
-    font-weight:600;
-    color:var(--plata);
-    white-space:nowrap;
-  }
-  .cita-aviso-btn{
-    display:inline-flex;
-    align-items:center;
-    padding:5px 10px;
-    border-radius:2px;
-    border:1px solid var(--ambar-borde);
-    background:var(--ambar-fondo);
-    font-size:12.5px;
-    font-weight:600;
-    color:var(--ambar);
-    white-space:nowrap;
-    transition:background-color 140ms,color 140ms,border-color 140ms;
-  }
-  .cita-aviso-btn:hover{
-    background:var(--ambar);
-    border-color:var(--ambar);
-    color:var(--chasis);
-  }
-
-  /* Cita pasada */
-  .cita-fila.pasada{
-    padding:9px 28px;
-    background:var(--pozo);
-  }
-  .cita-fila.pasada .cita-hora{
-    font-size:14px;
-    color:var(--apagado);
-    border-color:var(--linea);
-    background:transparent;
-  }
-  .cita-fila.pasada .cita-nom{
-    font-size:19px;
-    font-weight:500;
-    color:var(--acero);
-  }
-  .cita-fila.pasada .codigo{
-    color:var(--apagado);
-    border-color:var(--linea);
-  }
-  .cita-fila.pasada.no-vino .cita-nom{
-    text-decoration:line-through;
-    text-decoration-color:var(--acero);
-  }
-  .sello-novino{
-    display:inline-flex;
-    align-items:center;
-    padding:2px 8px;
-    border-radius:2px;
-    border:1px solid var(--acero);
+  .fila-corte .hora-inline{
     font-family:var(--f-mono);
     font-size:11.5px;
-    font-weight:600;
-    color:var(--plata);
-    white-space:nowrap;
   }
 
-  /* Separador de tramo libre */
-  .hueco-sep{
-    padding:10px 28px;
-    background:var(--pozo);
-    border-bottom:1px solid var(--linea);
-    font-family:var(--f-mono);
-    font-size:12.5px;
-    color:var(--acero);
-  }
-
-  /* ───── Columna derecha: Centralita de WhatsApp ───── */
+  /* ───── Tablero derecho: Pendiente de WhatsApp (mismo lenguaje de filas) ───── */
   .tablero-der{
     display:flex;
     flex-direction:column;
     background:var(--panel-alt);
     min-width:0;
-  }
-  .modulo{
-    padding:22px 26px 24px;
-    border-bottom:2px solid var(--mullion);
-  }
-  .modulo-tit{
-    font-size:15px;
-    font-weight:600;
-    color:var(--plata);
-    margin-bottom:16px;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:clip;
+    scrollbar-width:thin;
+    scrollbar-color:var(--mullion) var(--panel-alt);
   }
 
-  /* Contador split-flap de respuestas */
-  .cifra-bloque{
-    display:flex;
-    align-items:center;
-    gap:18px;
-    margin-bottom:16px;
-  }
-  .flap-cont{
-    position:relative;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    min-width:64px;
-    height:76px;
-    padding:0 12px;
-    border-radius:2px;
-    border:1px solid #2A2D33;
-    background:linear-gradient(to bottom,var(--flap-sup) 0%,var(--flap-sup) 48.5%,var(--flap-bisagra) 48.5%,var(--flap-bisagra) 51.5%,var(--flap-inf) 51.5%,var(--flap-inf) 100%);
-    font-family:var(--f-tablero);
-    font-variant-numeric:tabular-nums;
-    font-size:60px;
-    font-weight:700;
-    line-height:1;
-    color:var(--estado);
+  /* Cabecera del segundo tablero alineada a la misma altura que el selector */
+  .der-cab{
     flex:none;
-    user-select:none;
-  }
-  .flap-cont::before,
-  .flap-cont::after{
-    content:"";
-    position:absolute;
-    top:50%;
-    width:2px;
-    height:7px;
-    margin-top:-3.5px;
-    background:var(--flap-bisagra);
-  }
-  .flap-cont::before{left:-1px}
-  .flap-cont::after{right:-1px}
-  .flap-cont.cero{color:var(--acero)}
-
-  .flap-cont.med{
-    min-width:50px;
-    height:56px;
-    padding:0 10px;
-    font-size:44px;
-    color:var(--blanco);
-  }
-  .flap-cont.verde{
-    min-width:50px;
-    height:56px;
-    padding:0 10px;
-    font-size:44px;
-    color:var(--estado);
-  }
-
-  .cifra-txt{
-    font-size:18px;
-    font-weight:500;
-    line-height:1.25;
-    color:var(--blanco);
-    max-width:17ch;
-  }
-
-  /* Lista de respuestas esperando */
-  .resp-lista{
     display:flex;
-    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    min-height:44px;
+    padding:6px 20px;
+    background:var(--pozo);
+    border-bottom:1px solid var(--mullion);
+  }
+  .der-cab h2{
+    font-size:14px;
+    font-weight:700;
+    color:var(--blanco);
+  }
+  .der-estado{
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--acero);
+    white-space:nowrap;
+  }
+
+  /* Fila de resumen / contador con paleta a la izquierda */
+  .wa-fila-resumen{
+    display:grid;
+    grid-template-columns:68px minmax(0,1fr);
+    align-items:center;
+    gap:14px;
+    padding:12px 20px;
+    background:var(--panel);
+    border-bottom:1px solid var(--linea);
+  }
+  .wa-fila-resumen p{
+    font-size:15px;
+    font-weight:500;
+    line-height:1.3;
+    color:var(--blanco);
+  }
+
+  /* Respuestas que esperan: filas planas del tablero (no tarjetas, sin borde izquierdo) */
+  .resp-lista{
+    border-bottom:2px solid var(--mullion);
   }
   .resp-fila{
     display:grid;
     grid-template-rows:1fr;
-    transition:grid-template-rows 240ms var(--e-std),opacity 220ms linear;
+    transition:grid-template-rows 240ms var(--e-std),opacity 200ms linear;
   }
   .resp-fila.plegada{grid-template-rows:0fr;opacity:0}
   .resp-fila > div{overflow:hidden;min-height:0}
   .resp-fila.plegada > div{visibility:hidden;transition:visibility 0s 240ms}
+
   .resp-btn{
     width:100%;
-    margin-top:10px;
-    padding:14px 16px;
-    border-radius:2px;
-    background:var(--lama);
-    border:1px solid var(--mullion);
-    border-left:3px solid var(--estado);
-    transition:background-color 140ms,border-color 140ms;
+    padding:11px 20px;
+    background:var(--panel-alt);
+    border-bottom:1px solid var(--linea);
+    transition:background-color 120ms;
   }
-  .resp-btn:hover{
-    background:var(--lama-hover);
-    border-color:var(--borde-placa);
-    border-left-color:var(--estado);
-  }
-  .resp-btn-cab{
-    display:flex;
-    align-items:center;
+  .resp-fila:last-child .resp-btn{border-bottom:0}
+  .resp-btn:hover{background:var(--lama)}
+  .resp-cab{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:baseline;
     gap:10px;
-    min-width:0;
   }
   .resp-nom{
     font-family:var(--f-tablero);
-    font-size:24px;
+    font-size:21px;
     font-weight:600;
-    line-height:1;
+    line-height:1.05;
     color:var(--blanco);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .resp-prof{
+    font-size:12.5px;
+    color:var(--acero);
+    white-space:nowrap;
   }
   .resp-hace{
-    margin-left:auto;
-    font-family:var(--f-mono);
-    font-size:12px;
-    color:var(--plata);
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--estado);
     white-space:nowrap;
   }
   .resp-cita{
-    margin-top:7px;
-    font-size:14.5px;
-    line-height:1.4;
-    color:#D4D5D0;
     display:-webkit-box;
+    margin-top:4px;
+    font-size:13.5px;
+    line-height:1.38;
+    color:var(--plata);
     -webkit-line-clamp:2;
     -webkit-box-orient:vertical;
     overflow:hidden;
   }
-  .resp-btn.hecha{
-    background:var(--pozo);
-    border-color:var(--linea);
-    border-left-color:var(--apagado);
-  }
+  .resp-btn.hecha{background:var(--pozo)}
   .resp-btn.hecha .resp-nom{
     text-decoration:line-through;
     color:var(--acero);
   }
-  .resp-btn.hecha .resp-hace{color:var(--estado)}
+  .resp-btn.hecha .resp-cita{color:var(--apagado)}
   .resp-vacio{
-    padding:14px 0 2px;
-    border-top:1px solid var(--linea);
-    font-size:14.5px;
+    padding:14px 20px;
+    font-size:13.5px;
     color:var(--acero);
+    background:var(--panel-alt);
   }
 
-  /* Dos bloques de seguimiento (Presupuestos y +6 meses) */
-  .grupos-bloque{
-    border-bottom:2px solid var(--mullion);
+  /* Filas desplegables de seguimiento (cifra en paletas + texto + toda la fila pulsable) */
+  .grupo-bloque{
+    border-bottom:1px solid var(--mullion);
   }
-  .grupos-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-  }
-  .grupo-btn{
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    padding:20px 22px 18px;
-    background:var(--panel-alt);
-    border-right:1px solid var(--linea);
-    border-top:3px solid transparent;
-    transition:background-color 140ms,border-color 140ms;
-    min-width:0;
-  }
-  .grupo-btn:last-child{border-right:0}
-  .grupo-btn:hover{background:var(--lama)}
-  .grupo-btn[aria-expanded="true"]{
-    background:var(--lama);
-    border-top-color:var(--ambar);
-  }
-  .grupo-btn[aria-expanded="true"] .flap-cont.med{
-    color:var(--ambar);
-  }
-  .grupo-top{
-    display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    gap:10px;
+  .grupo-fila{
     width:100%;
+    display:grid;
+    grid-template-columns:68px minmax(0,1fr) auto;
+    align-items:center;
+    gap:14px;
+    padding:12px 20px;
+    background:var(--panel);
+    transition:background-color 120ms;
   }
-  .grupo-mas{
-    width:24px;
-    height:24px;
-    border-radius:2px;
-    border:1px solid var(--borde-placa);
-    background:var(--pozo);
-    position:relative;
-    flex:none;
-    transition:border-color 140ms,background-color 140ms;
-  }
-  .grupo-mas::before,
-  .grupo-mas::after{
-    content:"";
-    position:absolute;
-    left:50%;
-    top:50%;
-    width:10px;
-    height:1.5px;
-    background:var(--plata);
-    transform:translate(-50%,-50%);
-    transition:transform 180ms var(--e-mec),background-color 140ms;
-  }
-  .grupo-mas::after{transform:translate(-50%,-50%) rotate(90deg)}
-  .grupo-btn[aria-expanded="true"] .grupo-mas{
-    background:var(--ambar);
-    border-color:var(--ambar);
-  }
-  .grupo-btn[aria-expanded="true"] .grupo-mas::before,
-  .grupo-btn[aria-expanded="true"] .grupo-mas::after{background:var(--chasis)}
-  .grupo-btn[aria-expanded="true"] .grupo-mas::after{transform:translate(-50%,-50%) rotate(0deg)}
+  .grupo-fila:hover{background:var(--lama)}
+  .grupo-fila[aria-expanded="true"]{background:var(--lama)}
   .grupo-lbl{
-    font-size:14px;
+    font-size:14.5px;
     font-weight:500;
     line-height:1.3;
-    color:var(--plata);
+    color:var(--blanco);
   }
-  .grupo-btn[aria-expanded="true"] .grupo-lbl{color:var(--blanco)}
+  .grupo-accion{
+    font-size:13px;
+    font-weight:600;
+    color:var(--plata);
+    white-space:nowrap;
+  }
+  .grupo-fila:hover .grupo-accion,
+  .grupo-fila[aria-expanded="true"] .grupo-accion{
+    color:var(--ambar);
+  }
 
-  /* Cajones desplegables de presupuestos e inactivos */
   .pliegue{
     display:grid;
     grid-template-rows:0fr;
-    transition:grid-template-rows 220ms var(--e-mec);
+    transition:grid-template-rows 200ms var(--e-mec);
     background:var(--pozo);
   }
   .pliegue.abierto{grid-template-rows:1fr}
@@ -1111,50 +975,43 @@
     overflow:hidden;
     min-height:0;
     visibility:hidden;
-    transition:visibility 0s 220ms;
+    transition:visibility 0s 200ms;
   }
   .pliegue.abierto > div{
     visibility:visible;
     transition:visibility 0s;
-  }
-  .pliegue-inner{
-    border-top:1px solid var(--mullion);
-    padding:14px 24px 16px;
-  }
-  .pliegue-tit{
-    font-size:13.5px;
-    font-weight:600;
-    color:var(--plata);
-    margin-bottom:8px;
+    border-top:1px solid var(--linea);
   }
   .pliegue-item{border-bottom:1px solid var(--linea)}
   .pliegue-item:last-child{border-bottom:0}
   .pliegue-btn{
     width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:10px 6px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:baseline;
+    gap:10px;
+    padding:9px 20px;
     transition:background-color 120ms;
   }
   .pliegue-btn:hover{background:var(--lama)}
-  .p-izq{
-    display:inline-flex;
-    align-items:center;
-    gap:9px;
-    min-width:0;
-  }
   .p-nom{
     font-family:var(--f-tablero);
-    font-size:21px;
+    font-size:19px;
     font-weight:600;
-    line-height:1;
+    line-height:1.05;
     color:var(--blanco);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .p-prof{
+    font-size:12.5px;
+    color:var(--acero);
+    white-space:nowrap;
   }
   .p-dato{
-    font-size:13px;
-    color:var(--acero);
+    font-size:12.5px;
+    color:var(--plata);
     white-space:nowrap;
     text-align:right;
   }
@@ -1163,34 +1020,38 @@
     font-weight:600;
   }
   .pliegue-btn.enviado .p-nom{color:var(--acero);font-weight:500}
+  .pliegue-btn.enviado .p-dato{color:var(--estado)}
   .pliegue-vacio{
-    padding:8px 0;
-    font-size:14px;
+    padding:10px 20px;
+    font-size:13.5px;
     color:var(--acero);
   }
 
-  /* Bloque semanal */
-  .bien{
-    padding:20px 26px;
+  /* Fila semanal (mismo lenguaje de filas, sin borde izquierdo de color) */
+  .semana-fila{
+    display:grid;
+    grid-template-columns:68px minmax(0,1fr);
+    align-items:center;
+    gap:14px;
+    padding:12px 20px;
     background:var(--pozo);
     border-bottom:1px solid var(--linea);
-    border-left:3px solid var(--estado);
-    display:flex;
-    align-items:center;
-    gap:16px;
   }
-  .bien-txt{
-    font-size:14.5px;
+  .semana-txt{
+    font-size:13.5px;
     line-height:1.4;
     color:var(--plata);
   }
-  .bien-txt strong{color:var(--blanco);font-weight:600}
+  .semana-txt strong{
+    color:var(--blanco);
+    font-weight:600;
+  }
 
   /* Nota RGPD sin permiso */
   .sin-permiso{
-    padding:18px 26px 26px;
-    font-size:13.5px;
-    line-height:1.5;
+    padding:12px 20px 18px;
+    font-size:12.5px;
+    line-height:1.45;
     color:var(--acero);
   }
 
@@ -1202,12 +1063,12 @@
     opacity:0;
     visibility:hidden;
     z-index:40;
-    transition:opacity 200ms var(--e-std),visibility 0s 200ms;
+    transition:opacity 180ms var(--e-std),visibility 0s 180ms;
   }
   .velo.visible{
     opacity:1;
     visibility:visible;
-    transition:opacity 200ms var(--e-std),visibility 0s;
+    transition:opacity 180ms var(--e-std),visibility 0s;
   }
   .hoja{
     position:fixed;
@@ -1222,15 +1083,15 @@
     z-index:50;
     transform:translateX(100%);
     visibility:hidden;
-    transition:transform 240ms var(--e-mec),visibility 0s 240ms;
+    transition:transform 220ms var(--e-mec),visibility 0s 220ms;
   }
   .hoja.abierta{
     transform:translateX(0);
     visibility:visible;
-    transition:transform 240ms var(--e-mec),visibility 0s;
+    transition:transform 220ms var(--e-mec),visibility 0s;
   }
   .hoja-cab{
-    padding:20px 26px 18px;
+    padding:18px 24px 16px;
     border-bottom:2px solid var(--mullion);
     background:var(--pozo);
   }
@@ -1241,7 +1102,7 @@
     border-radius:2px;
     border:1px solid var(--borde-placa);
     background:var(--panel);
-    font-size:13.5px;
+    font-size:13px;
     font-weight:600;
     color:var(--plata);
     transition:border-color 140ms,color 140ms;
@@ -1252,23 +1113,23 @@
   }
   .hoja-cab h2{
     font-family:var(--f-tablero);
-    font-size:40px;
+    font-size:38px;
     font-weight:700;
     line-height:.96;
     color:var(--blanco);
-    margin-top:14px;
+    margin-top:12px;
   }
   .hoja-cab p{
-    font-size:14.5px;
+    font-size:14px;
     line-height:1.45;
     color:var(--plata);
-    margin-top:8px;
+    margin-top:6px;
   }
 
   .chat{
     flex:1;
     overflow-y:auto;
-    padding:22px 26px;
+    padding:20px 24px;
     display:flex;
     flex-direction:column;
     gap:12px;
@@ -1279,21 +1140,19 @@
     font-size:13px;
     font-weight:500;
     color:var(--ambar);
-    margin-bottom:2px;
   }
   .globo{
     max-width:90%;
-    padding:13px 15px 10px;
+    padding:12px 15px 10px;
     border-radius:2px;
-    font-size:15px;
+    font-size:14.5px;
     line-height:1.45;
     color:var(--blanco);
   }
   .globo small{
     display:block;
     text-align:right;
-    font-family:var(--f-mono);
-    font-size:11.5px;
+    font-size:12px;
     color:var(--plata);
     margin-top:6px;
   }
@@ -1301,24 +1160,21 @@
     align-self:flex-end;
     background:var(--estado-fondo);
     border:1px solid var(--estado-borde);
-    border-right:3px solid var(--estado);
   }
-  .globo.sale small{color:#7AD09F}
+  .globo.sale small{color:#86D8A9}
   .globo.entra{
     align-self:flex-start;
     background:var(--lama);
     border:1px solid var(--mullion);
-    border-left:3px solid var(--plata);
   }
   .globo.borrador{
     align-self:flex-end;
     background:var(--pozo);
     border:1.5px dashed var(--ambar-borde);
-    transition:background-color 180ms,border-color 180ms;
   }
   .chat-nota{
     align-self:stretch;
-    margin-top:6px;
+    margin-top:4px;
     padding:10px 14px;
     border-radius:2px;
     border:1px solid var(--borde-placa);
@@ -1330,7 +1186,7 @@
   }
 
   .hoja-pie{
-    padding:18px 26px 22px;
+    padding:16px 24px 20px;
     border-top:2px solid var(--mullion);
     background:var(--pozo);
     display:flex;
@@ -1342,9 +1198,9 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    padding:11px 18px;
+    padding:10px 16px;
     border-radius:2px;
-    font-size:14.5px;
+    font-size:14px;
     font-weight:600;
     text-decoration:none;
     border:1px solid var(--borde-placa);
@@ -1363,91 +1219,155 @@
     font-weight:700;
   }
   .btn.primario:hover{
-    background:#FFBA1A;
-    border-color:#FFBA1A;
+    background:var(--ambar-hover);
+    border-color:var(--ambar-hover);
   }
   .hoja-pie-nota{
     flex-basis:100%;
-    font-size:13.5px;
+    font-size:13px;
     line-height:1.45;
     color:var(--acero);
     margin-top:2px;
   }
 
-  /* ───── Tablet y portátil compacto (1024px) ───── */
+  /* ───── Tablet y portátil compacto (1024×768) ───── */
   @media (max-width:1180px){
-    .cab{padding:14px 20px;gap:14px 20px}
-    .cab-hora{gap:16px}
-    .mando{width:190px}
-    .flap-dig{width:30px;height:46px;font-size:38px}
-    .via{padding:12px 14px}
-    .cuerpo{grid-template-columns:minmax(0,1.42fr) minmax(320px,1fr)}
-    .tabla-cols,.cita-fila{grid-template-columns:76px minmax(0,1fr) 62px 170px}
-    .tabla-cols.sin-gab,.cita-fila.sin-gab{grid-template-columns:76px minmax(0,1fr) 170px}
-    .pasadas-toggle,.visor,.tabla-cab,.tabla-cols,.cita-fila,.hueco-sep{padding-left:20px;padding-right:20px}
-    .cita-fila.pasada{padding-left:20px;padding-right:20px}
-    .visor-aviso{flex-wrap:wrap;gap:12px}
-    .modulo,.bien,.sin-permiso,.pliegue-inner{padding-left:20px;padding-right:20px}
-    .grupo-btn{padding:16px 16px 15px}
-    .flap-cont{min-width:58px;height:68px;font-size:52px}
+    .cab{
+      grid-template-columns:minmax(185px,225px) minmax(0,1fr) auto;
+      gap:12px 18px;
+      padding:10px 16px;
+    }
+    .flap-dig{width:28px;height:44px;font-size:35px}
+    .mando-horas{font-size:10.5px}
+
+    .cuerpo{grid-template-columns:minmax(0,1fr) 334px}
+    .via{padding:6px 10px}
+    .via-nom{font-size:13px}
+    .via-est{font-size:11.5px}
+
+    .tabla-cols,
+    .fila{
+      grid-template-columns:56px minmax(108px,1fr) minmax(130px,1.35fr) 76px 118px;
+      gap:0 10px;
+      padding-left:16px;
+      padding-right:16px;
+    }
+    .tabla-cols.sin-prof,
+    .fila.sin-prof{
+      grid-template-columns:56px minmax(110px,1fr) minmax(150px,1.5fr) 128px;
+    }
+    .fila-corte,.agenda-nota{padding-left:16px;padding-right:16px}
+    .fila-aviso{flex-wrap:wrap;gap:8px}
+
+    .der-cab,.wa-fila-resumen,.resp-btn,.resp-vacio,.grupo-fila,.pliegue-btn,.pliegue-vacio,.semana-fila,.sin-permiso{
+      padding-left:16px;
+      padding-right:16px;
+    }
+    .wa-fila-resumen,.grupo-fila,.semana-fila{
+      grid-template-columns:56px minmax(0,1fr) auto;
+      gap:12px;
+    }
+    .wa-fila-resumen,.semana-fila{grid-template-columns:56px minmax(0,1fr)}
+    .flap-cell{width:28px;height:38px;font-size:30px}
   }
 
   /* ───── Móvil (390px y pantallas estrechas) ───── */
   @media (max-width:860px){
-    .tablero{border-left:0;border-right:0}
+    .tablero{
+      height:auto;
+      min-height:100dvh;
+      overflow:visible;
+      border-left:0;
+      border-right:0;
+    }
     .cab{
       grid-template-columns:minmax(0,1fr) auto;
       gap:12px 10px;
-      padding:14px 16px;
+      padding:12px 16px 14px;
     }
     .cab-id{grid-column:1;grid-row:1}
-    .cab-hora{display:contents}
-    .reloj{grid-column:2;grid-row:1;align-self:start;gap:3px}
-    .flap-dig{width:25px;height:40px;font-size:32px}
+    .reloj{grid-column:2;grid-row:1;align-self:start;gap:2px}
+    .flap-dig{width:24px;height:38px;font-size:30px}
     .reloj-dp{gap:6px;padding:0 1px}
     .reloj-dp i{width:3px;height:3px}
-    .mando{grid-column:1 / -1;grid-row:2;width:100%}
-    .mando-pista{height:38px}
+    .mando{grid-column:1 / -1;grid-row:2}
+    .mando-cab{flex-wrap:wrap;gap:4px 10px}
+    .mando-regla{height:30px}
+    .mando-indice{width:12px;height:24px}
+    .mando-horas{font-size:10px}
 
-    .equipo{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cuerpo{
+      grid-template-columns:1fr;
+      flex:none;
+    }
+    .tablero-izq{
+      border-right:0;
+      border-bottom:2px solid var(--mullion);
+    }
+    .agenda-scroll,.tablero-der{
+      overflow:visible;
+    }
+
+    .selector-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
     .via{
-      padding:11px 14px;
+      padding:8px 14px;
       border-right:1px solid var(--linea);
       border-bottom:1px solid var(--linea);
     }
     .via:nth-child(2n){border-right:0}
     .via:nth-child(n+3){border-bottom:0}
-    .via-nom{font-size:14px}
-    .via-est{font-size:12.5px}
-
-    .cuerpo{grid-template-columns:1fr}
-    .tablero-izq{border-right:0;border-bottom:2px solid var(--mullion)}
-    .pasadas-toggle,.visor,.tabla-cab,.hueco-sep{padding-left:16px;padding-right:16px}
-    .visor{padding-top:20px;padding-bottom:22px}
-    .visor-placa{padding:12px 14px 14px}
-    .visor-nom{font-size:48px}
-    .visor.multi .visor-nom{font-size:36px}
-    .visor-prof{margin-left:0}
-    .visor-trat{font-size:16.5px}
-    .visor-aviso{flex-direction:column;align-items:stretch;padding:14px}
-    .btn-visor{width:100%;text-align:center}
 
     .tabla-cols{display:none}
-    .cita-fila,
-    .cita-fila.sin-gab,
-    .cita-fila.pasada{
-      grid-template-columns:72px minmax(0,1fr);
-      gap:4px 10px;
-      padding:12px 16px;
+    .fila,
+    .fila.sin-prof{
+      grid-template-columns:52px minmax(0,1fr) auto;
+      grid-template-rows:auto auto;
+      gap:2px 10px;
+      padding:9px 16px;
+      align-items:baseline;
     }
-    .cita-hora{width:64px;font-size:14.5px;align-self:start;margin-top:2px}
-    .cita-gab{grid-column:2;justify-self:start;margin-top:2px}
-    .cita-extra{grid-column:2;justify-self:start;text-align:left;margin-top:4px}
-    .cita-extra:empty{display:none}
-
-    .modulo,.bien,.sin-permiso,.pliegue-inner{padding-left:16px;padding-right:16px}
-    .grupo-btn{padding:16px 14px}
-    .flap-cont.med,.flap-cont.verde{min-width:44px;height:48px;font-size:38px}
+    .fila.pasada{
+      padding-top:6px;
+      padding-bottom:6px;
+    }
+    .fila-hora{grid-column:1;grid-row:1}
+    .fila-nom{grid-column:2;grid-row:1}
+    .fila-est{grid-column:3;grid-row:1}
+    .fila-trat{
+      grid-column:2 / 3;
+      grid-row:2;
+      flex-wrap:wrap;
+      gap:4px 10px;
+    }
+    .fila.sin-prof .fila-trat{
+      grid-column:2 / 4;
+    }
+    .fila-prof{
+      grid-column:3;
+      grid-row:2;
+      text-align:right;
+      font-size:12.5px;
+    }
+    .fila.sin-prof .fila-prof{display:none}
+    .fila.en-curso .fila-nom{font-size:28px}
+    .fila-prog{
+      grid-column:1 / -1;
+      grid-row:3;
+      grid-template-columns:auto 1fr auto;
+      gap:6px 10px;
+    }
+    .prog-tiempos{
+      grid-column:1 / -1;
+      justify-content:space-between;
+    }
+    .fila-aviso{
+      grid-column:1 / -1;
+      grid-row:4;
+      flex-direction:column;
+      align-items:stretch;
+      gap:10px;
+    }
+    .btn-aviso{width:100%;text-align:center}
 
     .hoja{
       top:auto;
@@ -1479,112 +1399,100 @@
 <body>
 
 <div class="tablero" id="app">
-  <!-- 1. Cabecera de estación -->
+  <!-- 1. Cabecera de estación: clínica · mando ancho 09…20 · reloj split-flap -->
   <header class="cab">
     <h1 class="solo-lector">El día de la clínica</h1>
     <div class="cab-id">
-      <div class="cab-linea-sup">
-        <span class="clin" id="clin" contenteditable="true" spellcheck="false" role="textbox" title="Pulsa para cambiar el nombre de la clínica" aria-label="Nombre de la clínica (se puede editar)">Clínica Ejemplo</span>
-      </div>
+      <span class="clin" id="clin" contenteditable="true" spellcheck="false" role="textbox" title="Pulsa para cambiar el nombre de la clínica" aria-label="Nombre de la clínica (se puede editar)">Clínica Ejemplo</span>
       <div class="cab-meta">
         <span class="fecha" id="fecha"></span>
         <span class="cab-sep" aria-hidden="true"></span>
-        <span class="demo-sello">Datos de ejemplo</span>
+        <span class="demo-nota">Datos de ejemplo</span>
       </div>
     </div>
 
-    <div class="cab-hora">
-      <div class="mando">
-        <div class="mando-pista" id="escala" role="slider" tabindex="0" aria-label="Mover la hora del día (demostración)" aria-valuemin="540" aria-valuemax="1200" aria-valuenow="640" aria-valuetext="10:40">
-          <div class="mando-regla">
-            <div class="mando-relleno" id="relleno"></div>
-            <div class="mando-indice" id="indice"></div>
-          </div>
-        </div>
-        <div class="mando-pie num">
-          <span>9:00</span>
-          <span class="mando-centro">
-            <span class="mando-pista-txt" id="pista">Mover hora (demo)</span>
-            <button type="button" class="btn-real" id="real" hidden>Volver a la hora real</button>
-          </span>
-          <span>20:00</span>
-        </div>
+    <div class="mando">
+      <div class="mando-cab">
+        <span class="mando-lbl" id="mandoLbl">Mueve la hora para ver avanzar el día</span>
+        <button type="button" class="btn-real" id="real" hidden>Volver a la hora real</button>
       </div>
-
-      <time class="reloj" id="reloj" datetime="10:40">
-        <span class="solo-lector" id="relojSr">10:40</span>
-        <span class="flap-dig" id="clk0" aria-hidden="true">1</span>
-        <span class="flap-dig" id="clk1" aria-hidden="true">0</span>
-        <span class="reloj-dp" aria-hidden="true"><i></i><i></i></span>
-        <span class="flap-dig" id="clk2" aria-hidden="true">4</span>
-        <span class="flap-dig" id="clk3" aria-hidden="true">0</span>
-      </time>
+      <div class="mando-pista" id="escala" role="slider" tabindex="0" aria-labelledby="mandoLbl" aria-valuemin="540" aria-valuemax="1200" aria-valuenow="640" aria-valuetext="10:40">
+        <div class="mando-regla" id="mandoRegla">
+          <div class="mando-carril" aria-hidden="true"></div>
+          <div class="mando-marcas" id="mandoMarcas" aria-hidden="true"></div>
+          <div class="mando-relleno" id="relleno"></div>
+          <div class="mando-indice" id="indice"></div>
+        </div>
+        <div class="mando-horas num" id="mandoHoras" aria-hidden="true"></div>
+      </div>
     </div>
+
+    <time class="reloj" id="reloj" datetime="10:40">
+      <span class="solo-lector" id="relojSr">10:40</span>
+      <span class="flap-dig" id="clk0" aria-hidden="true">1</span>
+      <span class="flap-dig" id="clk1" aria-hidden="true">0</span>
+      <span class="reloj-dp" aria-hidden="true"><i></i><i></i></span>
+      <span class="flap-dig" id="clk2" aria-hidden="true">4</span>
+      <span class="flap-dig" id="clk3" aria-hidden="true">0</span>
+    </time>
   </header>
 
-  <!-- 2. Carril de profesionales / vías -->
-  <nav class="equipo" id="equipo" role="tablist" aria-label="Ver el día de"></nav>
-
-  <!-- 3. Cuerpo del tablero -->
+  <!-- 2. Cuerpo en dos tableros paralelos -->
   <main class="cuerpo">
-    <!-- Columna izquierda: Tablero de llegadas y visor en consulta -->
+    <!-- Tablero izquierdo: Llegadas del día -->
     <section class="tablero-izq" aria-label="Agenda del día">
-      <div class="pasadas-wrap" id="pasadasWrap"></div>
-      <div id="heroWrap" aria-live="polite"></div>
-      <div id="despuesWrap"></div>
+      <nav class="selector-bar" id="equipo" role="tablist" aria-label="Ver el día de"></nav>
+      <div class="tabla-cols" id="tablaCols" aria-hidden="true"></div>
+      <div class="agenda-scroll" id="agendaScroll">
+        <div id="agendaNota"></div>
+        <ol id="agendaLista" aria-live="polite"></ol>
+      </div>
     </section>
 
-    <!-- Columna derecha: Centralita de WhatsApp -->
+    <!-- Tablero derecho: Pendiente de WhatsApp -->
     <aside class="tablero-der" aria-label="Pendiente de WhatsApp">
-      <section class="modulo" aria-label="Respuestas que esperan a una persona">
-        <h2 class="modulo-tit">Pendiente de WhatsApp</h2>
-        <div class="cifra-bloque">
-          <span class="flap-cont" id="cifra" aria-hidden="true">2</span>
-          <p class="cifra-txt" id="cifraTexto" aria-live="polite">respuestas esperan a una persona</p>
+      <div class="der-cab">
+        <h2>Pendiente de WhatsApp</h2>
+        <span class="der-estado" id="derEstado">Todo el equipo</span>
+      </div>
+
+      <section aria-label="Respuestas que esperan a una persona">
+        <div class="wa-fila-resumen">
+          <span class="flap-grupo verde" id="cifra" aria-hidden="true"></span>
+          <p id="cifraTexto" aria-live="polite">respuestas esperan a una persona</p>
         </div>
         <ul class="resp-lista" id="resp"></ul>
       </section>
 
-      <section class="grupos-bloque" aria-label="Seguimientos pendientes">
-        <div class="grupos-grid">
-          <button type="button" class="grupo-btn" id="btnPres" aria-expanded="false" aria-controls="plPres" data-grupo="pres">
-            <span class="grupo-top">
-              <span class="flap-cont med" id="nPres">3</span>
-              <span class="grupo-mas" aria-hidden="true"></span>
-            </span>
-            <span class="grupo-lbl" id="lPres">presupuestos sin respuesta</span>
-          </button>
-          <button type="button" class="grupo-btn" id="btnInac" aria-expanded="false" aria-controls="plInac" data-grupo="inac">
-            <span class="grupo-top">
-              <span class="flap-cont med" id="nInac">8</span>
-              <span class="grupo-mas" aria-hidden="true"></span>
-            </span>
-            <span class="grupo-lbl" id="lInac">llevan más de 6 meses sin venir</span>
-          </button>
-        </div>
-
+      <section class="grupo-bloque" aria-label="Presupuestos sin respuesta">
+        <button type="button" class="grupo-fila" id="btnPres" aria-expanded="false" aria-controls="plPres" data-grupo="pres">
+          <span class="flap-grupo" id="nPres" aria-hidden="true"></span>
+          <span class="grupo-lbl" id="lPres">presupuestos sin respuesta</span>
+          <span class="grupo-accion" id="aPres">Ver</span>
+        </button>
         <div class="pliegue" id="plPres">
           <div>
-            <div class="pliegue-inner">
-              <p class="pliegue-tit">Presupuestos sin respuesta</p>
-              <ul id="listaPres"></ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="pliegue" id="plInac">
-          <div>
-            <div class="pliegue-inner">
-              <p class="pliegue-tit">Más de 6 meses sin venir</p>
-              <ul id="listaInac"></ul>
-            </div>
+            <ul id="listaPres"></ul>
           </div>
         </div>
       </section>
 
-      <section class="bien" aria-label="Resumen de la semana">
-        <span class="flap-cont verde" id="semanaNum">4</span>
-        <p class="bien-txt" id="semanaTxt"></p>
+      <section class="grupo-bloque" aria-label="Pacientes sin venir en más de 6 meses">
+        <button type="button" class="grupo-fila" id="btnInac" aria-expanded="false" aria-controls="plInac" data-grupo="inac">
+          <span class="flap-grupo" id="nInac" aria-hidden="true"></span>
+          <span class="grupo-lbl" id="lInac">llevan más de 6 meses sin venir</span>
+          <span class="grupo-accion" id="aInac">Ver</span>
+        </button>
+        <div class="pliegue" id="plInac">
+          <div>
+            <ul id="listaInac"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="semana-fila" aria-label="Resumen de la semana">
+        <span class="flap-grupo verde" id="semanaNum" aria-hidden="true"></span>
+        <p class="semana-txt" id="semanaTxt"></p>
       </section>
 
       <p class="sin-permiso" id="sinPermiso"></p>
@@ -1608,13 +1516,12 @@
 (() => {
   /* ───── Datos de ejemplo (reutilizados tal cual del prototipo de referencia) ───── */
   const EQUIPO = [
-    {k:"equipo", cod:"TODO",  l:"Todo el equipo"},
-    {k:"ruiz",   cod:"RUIZ",  l:"Dra. Ruiz"},
-    {k:"salas",  cod:"SALAS", l:"Dr. Salas"},
-    {k:"hig",    cod:"HIG",   l:"Higiene"}
+    {k:"equipo", l:"Todo el equipo", para:"el equipo"},
+    {k:"ruiz",   l:"Dra. Ruiz",      para:"la Dra. Ruiz"},
+    {k:"salas",  l:"Dr. Salas",      para:"el Dr. Salas"},
+    {k:"hig",    l:"Higiene",        para:"Higiene"}
   ];
   const PROF_MAP = Object.fromEntries(EQUIPO.map(x => [x.k, x]));
-  const QUIEN = {ruiz:"con la Dra. Ruiz", salas:"con el Dr. Salas", hig:"en higiene"};
   const h = (hh, mm = 0) => hh * 60 + mm;
 
   const CITAS = [
@@ -1674,14 +1581,13 @@
   const SEMANA = {ruiz:2, salas:1, hig:1};
   const SIN_PERMISO = {ruiz:2, salas:2, hig:1};
 
-  /* ───── Utilidades y estado ───── */
+  /* ───── Utilidades y estado (formato único de panel HH:MM en todo) ───── */
   const $ = s => document.querySelector(s);
   const INI = 540, FIN = 1200;
   const sinMov = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const realMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
   const enHorario = m => m >= INI && m <= FIN - 30;
-  const hm = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
-  const hmPad = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const clinica = () => ($("#clin").textContent.replace(/\s+/g, " ").trim() || "la clínica");
   const txt = s => s.replace("{clinica}", clinica());
@@ -1691,14 +1597,34 @@
   let sel = "equipo";
   let ahora = enHorario(realMin()) ? realMin() : h(10, 40);
   let manual = false;
-  let pasadasAbiertas = false;
   let abierto = null;
   let antes = null;
   let iniciado = false;
   let ultimaFirmaAgenda = "";
-  let ultimoHeroClave = "";
 
-  /* Mecánica de salto split-flap solo cuando el valor cambia tras el arranque */
+  /* Atajos por URL: ?hora=11:20 y ?w=ruiz|salas|hig (valores inválidos se ignoran sin error) */
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const wParam = (params.get("w") || "").trim().toLowerCase();
+    if (["equipo", "ruiz", "salas", "hig"].includes(wParam)) {
+      sel = wParam;
+    }
+    const horaParam = (params.get("hora") || "").trim();
+    const match = /^(\d{1,2}):(\d{2})$/.exec(horaParam);
+    if (match) {
+      const hh = Number(match[1]);
+      const mm = Number(match[2]);
+      if (Number.isInteger(hh) && Number.isInteger(mm) && mm >= 0 && mm <= 59) {
+        const total = hh * 60 + mm;
+        if (total >= INI && total <= FIN) {
+          ahora = total;
+          manual = true;
+        }
+      }
+    }
+  } catch (e) {}
+
+  /* Mecánica de salto split-flap por dígito individual, solo al cambiar tras el arranque */
   function ponFlap(el, valor, animar) {
     if (!el) return;
     const nuevo = String(valor);
@@ -1711,6 +1637,22 @@
       void el.offsetWidth;
       el.classList.add("flap-salta");
     }
+  }
+
+  function ponFlapNumero(contenedor, num, animar) {
+    if (!contenedor) return;
+    const digitos = String(num).split("");
+    while (contenedor.children.length > digitos.length) {
+      contenedor.lastElementChild.remove();
+    }
+    while (contenedor.children.length < digitos.length) {
+      const sp = document.createElement("span");
+      sp.className = "flap-cell";
+      contenedor.appendChild(sp);
+    }
+    digitos.forEach((d, idx) => {
+      ponFlap(contenedor.children[idx], d, animar);
+    });
   }
 
   /* ───── Cabecera: fecha en minúsculas y nombre editable ───── */
@@ -1734,11 +1676,17 @@
   $("#clin").addEventListener("paste", e => {
     e.preventDefault();
     const plano = (e.clipboardData || window.clipboardData).getData("text").replace(/[\r\n]+/g, " ");
-    if (document.execCommand) {
-      document.execCommand("insertText", false, plano);
+    const selObj = window.getSelection();
+    if (selObj && selObj.rangeCount) {
+      selObj.deleteFromDocument();
+      const nodo = document.createTextNode(plano);
+      selObj.getRangeAt(0).insertNode(nodo);
+      selObj.collapse(nodo, nodo.length);
     } else {
       $("#clin").textContent = plano;
     }
+    try { localStorage.setItem("clin", $("#clin").textContent.trim()); } catch (err) {}
+    if (abierto) pintaHoja(abierto);
   });
   $("#clin").addEventListener("blur", () => {
     const t = $("#clin").textContent.replace(/\s+/g, " ").trim();
@@ -1747,14 +1695,28 @@
     if (abierto) pintaHoja(abierto);
   });
 
-  /* ───── Carril de profesionales ───── */
+  /* ───── Escala horaria 09 … 20 alineada al píxel ───── */
+  const marcasEl = $("#mandoMarcas");
+  const horasEl = $("#mandoHoras");
+  for (let hora = 9; hora <= 20; hora++) {
+    const pct = ((hora - 9) / 11) * 100;
+    const m = document.createElement("span");
+    m.className = "mando-marca" + (hora % 3 === 0 || hora === 20 ? " mayor" : "");
+    m.style.left = pct + "%";
+    marcasEl.appendChild(m);
+
+    const lbl = document.createElement("span");
+    lbl.dataset.h = String(hora);
+    lbl.style.left = pct + "%";
+    lbl.textContent = String(hora).padStart(2, "0");
+    horasEl.appendChild(lbl);
+  }
+
+  /* ───── Selector de profesional integrado en el tablero ───── */
   const equipoEl = $("#equipo");
   equipoEl.innerHTML = EQUIPO.map(p => `
     <button type="button" class="via" role="tab" data-w="${p.k}" aria-selected="${p.k === sel}">
-      <span class="via-cab">
-        <span class="codigo">${p.cod}</span>
-        <span class="via-nom">${p.l}</span>
-      </span>
+      <span class="via-nom">${p.l}</span>
       <span class="via-est" data-est="${p.k}"></span>
     </button>
   `).join("");
@@ -1763,10 +1725,9 @@
     const b = e.target.closest("[data-w]");
     if (!b) return;
     sel = b.dataset.w;
-    pasadasAbiertas = false;
     equipoEl.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
     ultimaFirmaAgenda = "";
-    pintaTodo(true);
+    pintaTodo(true, false);
   });
 
   equipoEl.addEventListener("keydown", e => {
@@ -1794,14 +1755,15 @@
     const sigTodos = CITAS.find(c => !c.noVino && c.s > ahora);
 
     const estEq = equipoEl.querySelector('[data-est="equipo"]');
+    estEq.classList.toggle("vivo", activosTodos.length > 0);
     if (activosTodos.length === 1) {
-      estEq.innerHTML = `<span class="via-est-vivo">1 en consulta</span><span class="via-est-pac">${esc(activosTodos[0].n)}</span>`;
+      estEq.textContent = `1 activa, ${activosTodos[0].n}`;
     } else if (activosTodos.length > 1) {
-      estEq.innerHTML = `<span class="via-est-vivo">${activosTodos.length} en consulta</span><span class="via-est-pac">ahora</span>`;
+      estEq.textContent = `${activosTodos.length} activas ahora`;
     } else if (sigTodos) {
-      estEq.innerHTML = `<span class="via-est-libre">Siguiente cita a las ${hm(sigTodos.s)}</span>`;
+      estEq.textContent = `Siguiente a las ${hm(sigTodos.s)}`;
     } else {
-      estEq.innerHTML = `<span class="via-est-libre">Sin más citas hoy</span>`;
+      estEq.textContent = "Jornada terminada";
     }
 
     ["ruiz", "salas", "hig"].forEach(w => {
@@ -1809,12 +1771,13 @@
       const act = lista.find(c => c.s <= ahora && ahora < c.s + c.d);
       const sig = lista.find(c => c.s > ahora);
       const est = equipoEl.querySelector(`[data-est="${w}"]`);
+      est.classList.toggle("vivo", Boolean(act));
       if (act) {
-        est.innerHTML = `<span class="via-est-vivo">En consulta</span><span class="via-est-pac">${esc(act.n)}</span>`;
+        est.textContent = act.n;
       } else if (sig) {
-        est.innerHTML = `<span class="via-est-libre">Libre hasta las ${hm(sig.s)}</span>`;
+        est.textContent = `Libre hasta las ${hm(sig.s)}`;
       } else {
-        est.innerHTML = `<span class="via-est-libre">Sin más citas hoy</span>`;
+        est.textContent = "Sin más citas";
       }
     });
   }
@@ -1823,9 +1786,9 @@
   function pintaReloj(animar) {
     const pct = ((ahora - INI) / (FIN - INI)) * 100;
     const hTexto = hm(ahora);
-    const digitos = hmPad(ahora).replace(":", "");
+    const digitos = hTexto.replace(":", "");
 
-    $("#reloj").dateTime = hmPad(ahora);
+    $("#reloj").dateTime = hTexto;
     $("#relojSr").textContent = hTexto;
     for (let i = 0; i < 4; i++) {
       ponFlap($("#clk" + i), digitos[i], animar);
@@ -1834,30 +1797,31 @@
     $("#relleno").style.setProperty("--pct", pct + "%");
     $("#indice").style.setProperty("--pct", pct + "%");
 
+    const horaAct = String(Math.floor(ahora / 60));
+    horasEl.querySelectorAll("span").forEach(sp => {
+      sp.classList.toggle("activa", sp.dataset.h === horaAct);
+    });
+
     const escEl = $("#escala");
     escEl.setAttribute("aria-valuenow", String(ahora));
     escEl.setAttribute("aria-valuetext", hTexto);
 
     const realEnHorario = enHorario(realMin());
     const btnReal = $("#real");
-    const pista = $("#pista");
     if (manual && realEnHorario) {
       btnReal.textContent = "Volver a la hora real";
       btnReal.hidden = false;
-      pista.hidden = true;
     } else if (manual && !realEnHorario && ahora !== h(10, 40)) {
       btnReal.textContent = "Volver a las 10:40";
       btnReal.hidden = false;
-      pista.hidden = true;
     } else {
       btnReal.hidden = true;
-      pista.hidden = false;
     }
   }
 
   const escala = $("#escala");
   function horaDesde(e) {
-    const r = $("#escala .mando-regla").getBoundingClientRect();
+    const r = $("#mandoRegla").getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     return INI + Math.round((p * (FIN - INI)) / 5) * 5;
   }
@@ -1869,6 +1833,7 @@
     pintaTodo(false, true);
   }
   escala.addEventListener("pointerdown", e => {
+    escala.focus({preventScroll:true});
     escala.setPointerCapture(e.pointerId);
     escala.classList.add("arrastrando");
     document.body.classList.add("arrastrando");
@@ -1903,251 +1868,194 @@
     }
   }, 5000);
 
-  /* ───── Tablero de agenda + Visor en consulta ───── */
-  function renderFilaCita(c, esPasada) {
-    const mostrarGab = sel === "equipo";
-    const gabCol = mostrarGab ? `<span class="cita-gab"><span class="codigo">${PROF_MAP[c.w].cod}</span></span>` : "";
-    let extra = "";
-    if (esPasada) {
-      if (c.noVino) extra = `<span class="sello-novino">No vino</span>`;
-    } else if (c.aviso) {
-      const enviado = Boolean(c.aviso.abre && HILOS[c.aviso.abre].enviado);
-      if (c.aviso.abre) {
-        extra = `<button type="button" class="cita-aviso-btn" data-abre="${c.aviso.abre}">${enviado ? "Presupuesto: escrito hoy" : esc(c.aviso.corto)}</button>`;
-      } else {
-        extra = `<span class="cita-aviso-placa">${esc(c.aviso.corto)}</span>`;
+  /* ───── Tablero de llegadas unificado (todo el día visible) ───── */
+  function actualizaTiemposEnSitio(vis, sigSet) {
+    vis.forEach(c => {
+      const fila = document.querySelector(`[data-cita-id="${c.id}"]`);
+      if (!fila) return;
+      if (!c.noVino && c.s <= ahora && ahora < c.s + c.d) {
+        const trans = ahora - c.s;
+        const rest = c.s + c.d - ahora;
+        const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
+        const lleno = fila.querySelector(".prog-lleno");
+        const transEl = fila.querySelector("[data-trans]");
+        const restEl = fila.querySelector("[data-rest]");
+        if (lleno) lleno.style.width = pct.toFixed(1) + "%";
+        if (transEl) transEl.textContent = trans < 1 ? "Acaba de entrar" : `Lleva ${trans} min`;
+        if (restEl) restEl.textContent = rest <= 1 ? "Queda 1 min" : `Quedan ${rest} min`;
+      } else if (sigSet.has(c.id)) {
+        const faltaEl = fila.querySelector("[data-falta]");
+        if (faltaEl) {
+          const falta = c.s - ahora;
+          faltaEl.textContent = falta <= 60 ? `, en ${falta} min` : "";
+        }
       }
-    }
-    return `
-      <li class="cita-fila${mostrarGab ? "" : " sin-gab"}${esPasada ? " pasada" : ""}${esPasada && c.noVino ? " no-vino" : ""}">
-        <time class="cita-hora" datetime="${hmPad(c.s)}">${hmPad(c.s)}</time>
-        <div class="cita-info">
-          <p class="cita-nom">${esc(c.n)}</p>
-          ${esPasada ? "" : `<p class="cita-det">${esc(c.t)}</p>`}
-        </div>
-        ${gabCol}
-        <div class="cita-extra">${extra}</div>
-      </li>
-    `;
-  }
-
-  function actualizaProgresoHero(enCurso) {
-    enCurso.forEach(c => {
-      const item = document.querySelector(`[data-hero-id="${c.id}"]`);
-      if (!item) return;
-      const trans = ahora - c.s;
-      const rest = c.s + c.d - ahora;
-      const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
-      const lleno = item.querySelector(".prog-lleno");
-      const estadoTxt = item.querySelector("[data-hero-trans]");
-      const restTxt = item.querySelector("[data-hero-rest]");
-      if (lleno) lleno.style.width = pct.toFixed(1) + "%";
-      if (estadoTxt) estadoTxt.textContent = trans < 1 ? "Acaba de entrar en consulta" : `En consulta desde hace ${trans} min`;
-      if (restTxt) restTxt.textContent = rest <= 1 ? "Termina en 1 min" : `Quedan ${rest} min`;
     });
   }
 
   function pintaAgenda() {
     const vis = CITAS.filter(visible);
-    const enCurso = vis.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d);
-    const proxima = !enCurso.length ? vis.find(c => !c.noVino && c.s > ahora) : null;
-    const heroIds = enCurso.length ? enCurso.map(c => c.id) : (proxima ? [proxima.id] : []);
-    const heroSet = new Set(heroIds);
+    const mostrarProf = sel === "equipo";
 
-    const pasadas = vis.filter(c => !heroSet.has(c.id) && (c.s + c.d <= ahora || (c.noVino && c.s <= ahora)));
-    const despues = vis.filter(c => !heroSet.has(c.id) && !pasadas.includes(c));
+    const enCursoIds = new Set(vis.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d).map(c => c.id));
+    const pasadasIds = new Set(vis.filter(c => !enCursoIds.has(c.id) && (c.s + c.d <= ahora || (c.noVino && c.s <= ahora))).map(c => c.id));
 
+    /* Siguiente cita de cada profesional */
+    const sigSet = new Set();
+    const profs = mostrarProf ? ["ruiz", "salas", "hig"] : [sel];
+    profs.forEach(w => {
+      const sig = vis.find(c => c.w === w && !c.noVino && c.s > ahora);
+      if (sig) sigSet.add(sig.id);
+    });
+
+    const proximaGlobal = !enCursoIds.size ? vis.find(c => !c.noVino && c.s > ahora) : null;
     const q1Sent = Boolean(HILOS.q1.enviado);
-    const heroClave = enCurso.length ? "v:" + heroIds.join(",") : (proxima ? "p:" + proxima.id : "f:" + sel);
+
     const firma = [
       sel,
-      heroClave,
-      pasadas.map(c => c.id).join(","),
-      pasadasAbiertas ? "1" : "0",
+      [...enCursoIds].join(","),
+      [...pasadasIds].join(","),
+      [...sigSet].join(","),
       q1Sent ? "s" : "n",
-      !enCurso.length && proxima ? String(proxima.s - ahora) : ""
+      proximaGlobal ? proximaGlobal.id : "fin"
     ].join("|");
 
-    if (firma === ultimaFirmaAgenda && enCurso.length) {
-      actualizaProgresoHero(enCurso);
+    if (firma === ultimaFirmaAgenda) {
+      actualizaTiemposEnSitio(vis, sigSet);
       return;
     }
-    const cambiaPlaca = iniciado && !sinMov() && heroClave !== ultimoHeroClave;
     ultimaFirmaAgenda = firma;
-    ultimoHeroClave = heroClave;
 
-    /* 1. Citas pasadas */
-    const pasadasWrap = $("#pasadasWrap");
-    if (!pasadas.length) {
-      pasadasWrap.innerHTML = "";
-    } else if (pasadas.length <= 2) {
-      pasadasWrap.innerHTML = `<ul>${pasadas.map(c => renderFilaCita(c, true)).join("")}</ul>`;
+    /* Cabecera fija de columnas */
+    const colsEl = $("#tablaCols");
+    colsEl.className = "tabla-cols" + (mostrarProf ? "" : " sin-prof");
+    colsEl.innerHTML = `
+      <span>Hora</span>
+      <span>Paciente</span>
+      <span>Tratamiento</span>
+      ${mostrarProf ? "<span>Con quién</span>" : ""}
+      <span class="col-der">Estado</span>
+    `;
+
+    /* Nota discreta si no hay nadie en consulta */
+    const notaEl = $("#agendaNota");
+    if (enCursoIds.size) {
+      notaEl.innerHTML = "";
+    } else if (proximaGlobal) {
+      notaEl.innerHTML = `
+        <div class="agenda-nota">
+          <span>Ahora no hay nadie en consulta</span>
+          <strong>Siguiente a las ${hm(proximaGlobal.s)}</strong>
+        </div>
+      `;
     } else {
-      const noVinieron = pasadas.filter(c => c.noVino).length;
-      const detalle = noVinieron ? ` (${noVinieron} no vino)` : "";
-      pasadasWrap.innerHTML = `
-        <button type="button" class="pasadas-toggle" id="togglePasadas" aria-expanded="${pasadasAbiertas}" aria-controls="listaPasadas">
-          <span><strong>${pasadas.length} citas anteriores</strong>${detalle}</span>
-          <span class="pasadas-accion">${pasadasAbiertas ? "Ocultar" : "Ver"}</span>
-        </button>
-        <div class="pasadas-lista${pasadasAbiertas ? " abierta" : ""}" id="listaPasadas">
-          <ul>${pasadas.map(c => renderFilaCita(c, true)).join("")}</ul>
+      notaEl.innerHTML = `
+        <div class="agenda-nota">
+          <strong>Jornada completada</strong>
+          <span>Todas las consultas previstas para ${PROF_MAP[sel].para} ya han terminado.</span>
         </div>
       `;
     }
 
-    /* 2. Visor central en consulta / siguiente / fin de jornada */
-    const heroWrap = $("#heroWrap");
-    const clsFlap = cambiaPlaca ? " flap-salta-ancho" : "";
+    /* Filas del día completo */
+    let prevFin = null;
+    const html = vis.map(c => {
+      let sep = "";
+      if (prevFin !== null && c.s - prevFin >= 60) {
+        sep = `<li class="fila-corte" aria-hidden="true">Sin citas de <span class="hora-inline">${hm(prevFin)}</span> a <span class="hora-inline">${hm(c.s)}</span></li>`;
+      }
+      prevFin = Math.max(prevFin ?? 0, c.s + c.d);
 
-    if (enCurso.length) {
-      const multi = enCurso.length > 1;
-      heroWrap.innerHTML = `
-        <div class="visor en-curso${multi ? " multi" : ""}">
-          <div class="visor-lista">
-            ${enCurso.map(c => {
-              const trans = ahora - c.s;
-              const rest = c.s + c.d - ahora;
-              const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
-              const prof = PROF_MAP[c.w];
-              const escrito = Boolean(c.aviso && c.aviso.abre && HILOS[c.aviso.abre].enviado);
-              const esAlerta = Boolean(c.aviso && c.aviso.alerta) && !escrito;
-              const avisoHtml = c.aviso ? `
-                <div class="visor-aviso${esAlerta ? "" : " suave"}">
-                  <div class="visor-aviso-txt">
-                    <strong>${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : c.aviso.largo)}</strong>
-                    ${esAlerta ? `<span>Buen momento para comentárselo antes de que salga.</span>` : ""}
-                  </div>
-                  ${c.aviso.abre ? `<button type="button" class="btn-visor${escrito ? " sutil" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>` : ""}
-                </div>
-              ` : "";
+      const esActiva = enCursoIds.has(c.id);
+      const esPasada = pasadasIds.has(c.id);
+      const esSig = sigSet.has(c.id);
+      const profNom = PROF_MAP[c.w].l;
+      const escrito = Boolean(c.aviso && c.aviso.abre && HILOS[c.aviso.abre].enviado);
 
-              return `
-                <article class="visor-item" data-hero-id="${c.id}">
-                  <div class="visor-cab">
-                    <span class="estado-placa">En consulta</span>
-                    <span data-hero-trans>${trans < 1 ? "Acaba de entrar en consulta" : `En consulta desde hace ${trans} min`}</span>
-                    <span class="visor-prof"><span class="codigo">${prof.cod}</span><span>${prof.l}</span></span>
-                  </div>
-                  <div class="visor-placa${clsFlap}">
-                    <h2 class="visor-nom">${esc(c.n)}</h2>
-                  </div>
-                  <div class="visor-trat">
-                    <p><strong>${esc(c.t)}</strong>${sel === "equipo" ? `, ${QUIEN[c.w]}` : ""}</p>
-                  </div>
-                  <div class="prog">
-                    <span class="prog-hora">${hmPad(c.s)}</span>
-                    <div class="prog-barra" aria-hidden="true">
-                      <div class="prog-lleno" style="width:${pct.toFixed(1)}%"></div>
-                    </div>
-                    <span class="prog-hora fin">${hmPad(c.s + c.d)}</span>
-                  </div>
-                  <div class="prog-meta">
-                    <span>Duración prevista: ${c.d} min</span>
-                    <strong data-hero-rest>${rest <= 1 ? "Termina en 1 min" : `Quedan ${rest} min`}</strong>
-                  </div>
-                  ${avisoHtml}
-                </article>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
-    } else if (proxima) {
-      const falta = proxima.s - ahora;
-      const prof = PROF_MAP[proxima.w];
-      const escrito = Boolean(proxima.aviso && proxima.aviso.abre && HILOS[proxima.aviso.abre].enviado);
-      const esAlerta = Boolean(proxima.aviso && proxima.aviso.alerta) && !escrito;
-      const avisoHtml = proxima.aviso ? `
-        <div class="visor-aviso${esAlerta ? "" : " suave"}">
-          <div class="visor-aviso-txt">
-            <strong>${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : proxima.aviso.largo)}</strong>
-            ${esAlerta ? `<span>Conviene tenerlo a mano antes de que entre.</span>` : ""}
-          </div>
-          ${proxima.aviso.abre ? `<button type="button" class="btn-visor${escrito ? " sutil" : ""}" data-abre="${proxima.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>` : ""}
-        </div>
-      ` : "";
-      heroWrap.innerHTML = `
-        <div class="visor proxima">
-          <article class="visor-item">
-            <div class="visor-cab">
-              <span class="estado-placa">${falta <= 60 ? `Entra en ${falta} min` : `Siguiente cita a las ${hm(proxima.s)}`}</span>
-              <span>Ahora no hay nadie en consulta</span>
-              <span class="visor-prof"><span class="codigo">${prof.cod}</span><span>${prof.l}</span></span>
-            </div>
-            <div class="visor-placa${clsFlap}">
-              <h2 class="visor-nom">${esc(proxima.n)}</h2>
-            </div>
-            <div class="visor-trat">
-              <p><strong>${esc(proxima.t)}</strong>${sel === "equipo" ? `, ${QUIEN[proxima.w]}` : ""}</p>
-              <span class="visor-franja">${hmPad(proxima.s)} – ${hmPad(proxima.s + proxima.d)}</span>
-            </div>
-            ${avisoHtml}
-          </article>
-        </div>
-      `;
-    } else {
-      heroWrap.innerHTML = `
-        <div class="visor fin">
-          <div class="visor-cab">
-            <span class="estado-placa">Jornada completada</span>
-          </div>
-          <div class="visor-placa${clsFlap}">
-            <h2 class="visor-nom">No quedan citas hoy</h2>
-          </div>
-          <p class="visor-fin-sub">Todas las consultas previstas para ${sel === "equipo" ? "el equipo" : PROF_MAP[sel].l} ya han terminado.</p>
-        </div>
-      `;
-    }
+      let estadoHtml = "Prevista";
+      if (esActiva) {
+        estadoHtml = "En consulta";
+      } else if (esPasada) {
+        estadoHtml = c.noVino ? "No vino" : "Finalizada";
+      } else if (esSig) {
+        const falta = c.s - ahora;
+        estadoHtml = `Siguiente<span class="fila-est-falta" data-falta>${falta <= 60 ? `, en ${falta} min` : ""}</span>`;
+      }
 
-    /* 3. Próximas llegadas (tabla FIDS) */
-    const despuesWrap = $("#despuesWrap");
-    if (!despues.length) {
-      despuesWrap.innerHTML = "";
-    } else {
-      let prevFin = enCurso.length ? Math.max(...enCurso.map(c => c.s + c.d)) : (proxima ? proxima.s + proxima.d : null);
-      const items = despues.map(c => {
-        let sep = "";
-        if (prevFin !== null && c.s - prevFin >= 60) {
-          sep = `<li class="hueco-sep" aria-hidden="true">Sin citas hasta las ${hm(c.s)}</li>`;
+      /* Aviso inline para citas futuras (cuando no están en consulta) */
+      let tratExtra = "";
+      if (!esActiva && !esPasada && c.aviso) {
+        if (c.aviso.abre) {
+          tratExtra = `<button type="button" class="fila-aviso-link${escrito ? " enviado" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Presupuesto escrito hoy" : esc(c.aviso.corto)}</button>`;
+        } else {
+          tratExtra = `<span class="fila-nota-inline">${esc(c.aviso.corto)}</span>`;
         }
-        prevFin = Math.max(prevFin ?? 0, c.s + c.d);
-        return sep + renderFilaCita(c, false);
-      }).join("");
+      }
 
-      const mostrarGab = sel === "equipo";
-      despuesWrap.innerHTML = `
-        <div class="tabla-cab">
-          <h2>Próximas llegadas</h2>
-          <span>${despues.length === 1 ? "1 cita restante" : `${despues.length} citas restantes`}</span>
-        </div>
-        <div class="tabla-cols${mostrarGab ? "" : " sin-gab"}" aria-hidden="true">
-          <span>Hora</span>
-          <span>Paciente y motivo</span>
-          ${mostrarGab ? "<span>Gabinete</span>" : ""}
-          <span class="col-der">Aviso</span>
-        </div>
-        <ul>${items}</ul>
+      /* Sub-filas expandidas solo para citas EN CONSULTA */
+      let expansion = "";
+      if (esActiva) {
+        const trans = ahora - c.s;
+        const rest = c.s + c.d - ahora;
+        const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
+        const esAlerta = Boolean(c.aviso && c.aviso.alerta) && !escrito;
+
+        expansion += `
+          <div class="fila-prog">
+            <span class="prog-hora">${hm(c.s)}</span>
+            <div class="prog-barra" aria-hidden="true">
+              <div class="prog-lleno" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+            <span class="prog-hora fin">${hm(c.s + c.d)}</span>
+            <span class="prog-tiempos">
+              <span data-trans>${trans < 1 ? "Acaba de entrar" : `Lleva ${trans} min`}</span>
+              <strong data-rest>${rest <= 1 ? "Queda 1 min" : `Quedan ${rest} min`}</strong>
+            </span>
+          </div>
+        `;
+
+        if (c.aviso) {
+          expansion += `
+            <div class="fila-aviso${esAlerta ? "" : " suave"}">
+              <p class="fila-aviso-txt">
+                <strong>${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : c.aviso.largo)}</strong>${esAlerta ? `<span>Buen momento para comentárselo antes de que salga.</span>` : ""}
+              </p>
+              ${c.aviso.abre ? `<button type="button" class="btn-aviso${escrito ? " sutil" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>` : ""}
+            </div>
+          `;
+        }
+      }
+
+      const clases = [
+        "fila",
+        mostrarProf ? "" : "sin-prof",
+        esActiva ? "en-curso" : "",
+        esPasada ? "pasada" : "",
+        esPasada && c.noVino ? "no-vino" : "",
+        esSig ? "siguiente" : ""
+      ].filter(Boolean).join(" ");
+
+      return sep + `
+        <li class="${clases}" data-cita-id="${c.id}">
+          <time class="fila-hora" datetime="${hm(c.s)}">${hm(c.s)}</time>
+          <span class="fila-nom">${esc(c.n)}</span>
+          <span class="fila-trat"><span class="fila-trat-txt">${esc(c.t)}</span>${tratExtra}</span>
+          ${mostrarProf ? `<span class="fila-prof">${profNom}</span>` : ""}
+          <span class="fila-est">${estadoHtml}</span>
+          ${expansion}
+        </li>
       `;
-    }
+    }).join("");
+
+    $("#agendaLista").innerHTML = html;
   }
 
-  /* Eventos de la agenda */
   $(".tablero-izq").addEventListener("click", e => {
-    const t = e.target.closest("#togglePasadas");
-    if (t) {
-      pasadasAbiertas = !pasadasAbiertas;
-      ultimaFirmaAgenda = "";
-      pintaAgenda();
-      const nuevoToggle = $("#togglePasadas");
-      if (nuevoToggle) nuevoToggle.focus();
-      return;
-    }
     const b = e.target.closest("[data-abre]");
     if (b) abre(b.dataset.abre, b);
   });
 
-  /* ───── Columna derecha: Centralita de WhatsApp ───── */
+  /* ───── Tablero derecho: Pendiente de WhatsApp ───── */
   function pintaBandeja(conSalto) {
     const de = tipo => Object.entries(HILOS).filter(([, x]) => x.tipo === tipo && visible(x));
     const resp = de("resp");
@@ -2155,8 +2063,11 @@
     const vivas = resp.filter(([, x]) => !x.hecha).length;
 
     const cifraEl = $("#cifra");
-    ponFlap(cifraEl, vivas, conSalto);
+    ponFlapNumero(cifraEl, vivas, conSalto);
     cifraEl.classList.toggle("cero", vivas === 0);
+    cifraEl.classList.toggle("verde", vivas > 0);
+
+    $("#derEstado").textContent = PROF_MAP[sel].l;
 
     $("#cifraTexto").textContent = vivas === 0
       ? "respuestas pendientes ahora mismo"
@@ -2164,17 +2075,19 @@
         ? "respuesta espera a una persona"
         : "respuestas esperan a una persona";
 
+    const mostrarProf = sel === "equipo";
+
     $("#resp").innerHTML = respVisibles.length
       ? respVisibles.map(([k, x]) => {
           const ultimo = x.m[x.m.length - 1][1];
-          const cod = sel === "equipo" ? `<span class="codigo">${PROF_MAP[x.w].cod}</span>` : "";
+          const profTxt = mostrarProf ? `<span class="resp-prof">${PROF_MAP[x.w].l}</span>` : `<span></span>`;
           return `
             <li class="resp-fila">
               <div>
                 <button type="button" class="resp-btn${x.hecha ? " hecha" : ""}" data-abre="${k}">
-                  <span class="resp-btn-cab">
+                  <span class="resp-cab">
                     <span class="resp-nom">${esc(x.n)}</span>
-                    ${cod}
+                    ${profTxt}
                     <span class="resp-hace">${x.hecha ? "Citada" : esc(x.hace)}</span>
                   </span>
                   <span class="resp-cita">«${esc(ultimo)}»</span>
@@ -2190,11 +2103,12 @@
       const ul = $(selector);
       ul.innerHTML = xs.length
         ? xs.map(([k, x]) => {
-            const cod = sel === "equipo" ? `<span class="codigo">${PROF_MAP[x.w].cod}</span>` : "";
+            const profTxt = mostrarProf ? `<span class="p-prof">${PROF_MAP[x.w].l}</span>` : `<span></span>`;
             return `
               <li class="pliegue-item">
                 <button type="button" class="pliegue-btn${x.enviado ? " enviado" : ""}" data-abre="${k}">
-                  <span class="p-izq">${cod}<span class="p-nom">${esc(x.n)}</span></span>
+                  <span class="p-nom">${esc(x.n)}</span>
+                  ${profTxt}
                   <span class="p-dato${x.hoy && !x.enviado ? " hoy" : ""}">${x.enviado ? "Mensaje enviado hoy" : esc(x.hoy || x.dato)}</span>
                 </button>
               </li>
@@ -2206,16 +2120,24 @@
 
     const nP = pintaLista("pres", "#listaPres");
     const nI = pintaLista("inac", "#listaInac");
-    ponFlap($("#nPres"), nP, conSalto);
+
+    const nPresEl = $("#nPres");
+    ponFlapNumero(nPresEl, nP, conSalto);
+    nPresEl.classList.toggle("cero", nP === 0);
+    nPresEl.classList.toggle("ambar", nP > 0 && $("#btnPres").getAttribute("aria-expanded") === "true");
     $("#lPres").textContent = nP === 1 ? "presupuesto sin respuesta" : "presupuestos sin respuesta";
-    ponFlap($("#nInac"), nI, conSalto);
+
+    const nInacEl = $("#nInac");
+    ponFlapNumero(nInacEl, nI, conSalto);
+    nInacEl.classList.toggle("cero", nI === 0);
+    nInacEl.classList.toggle("ambar", nI > 0 && $("#btnInac").getAttribute("aria-expanded") === "true");
     $("#lInac").textContent = nI === 1 ? "lleva más de 6 meses sin venir" : "llevan más de 6 meses sin venir";
 
     const suma = obj => Object.entries(obj).filter(([w]) => sel === "equipo" || w === sel).reduce((a, [, v]) => a + v, 0);
     const nS = suma(SEMANA) + resp.filter(([, x]) => x.hecha).length;
     const nN = suma(SIN_PERMISO);
 
-    ponFlap($("#semanaNum"), nS, conSalto);
+    ponFlapNumero($("#semanaNum"), nS, conSalto);
     $("#semanaTxt").innerHTML = nS === 1
       ? `<strong>1 paciente</strong> que llevaba meses sin venir ha pedido cita esta semana.`
       : `<strong>${nS} pacientes</strong> que llevaban meses sin venir han pedido cita esta semana.`;
@@ -2231,6 +2153,12 @@
     const ab = abrir ?? boton.getAttribute("aria-expanded") !== "true";
     boton.setAttribute("aria-expanded", String(ab));
     p.classList.toggle("abierto", ab);
+    const accion = boton.querySelector(".grupo-accion");
+    if (accion) accion.textContent = ab ? "Ocultar" : "Ver";
+    const flap = boton.querySelector(".flap-grupo");
+    if (flap && !flap.classList.contains("cero")) {
+      flap.classList.toggle("ambar", ab);
+    }
   }
 
   $(".tablero-der").addEventListener("click", e => {
