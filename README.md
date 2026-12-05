@@ -10,7 +10,6 @@ Prototipo de diseño de un panel de recepción para clínicas dentales y estéti
 |---|---|
 | `main` | El encargo (`BRIEF.md`) y el material de partida (`referencia/`) |
 | `neon` | **Versión de trabajo:** «Panel de llegadas», oscuro, con lenguaje de tablero de estación |
-| `claude` | Versión «Tres sillones», descartada |
 | `gh-pages` | Vista previa publicada |
 
 ## Cómo verlo
