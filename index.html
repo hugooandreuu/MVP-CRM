@@ -1,0 +1,2374 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El día de la clínica — Panel de recepción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Overpass+Mono:wght@500;600;700&family=Overpass:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Señalética real de estación: chasis carbono, esmalte blanco, ámbar de panel y verde de estado */
+    --chasis:#090A0B;
+    --panel:#111214;
+    --panel-alt:#15171A;
+    --pozo:#0C0D0F;
+    --lama:#1B1D21;
+    --lama-hover:#23262C;
+
+    --flap-sup:#15171A;
+    --flap-inf:#1B1E22;
+    --flap-bisagra:#060708;
+
+    --mullion:#2A2D33;
+    --linea:#1E2025;
+    --borde-placa:#343840;
+
+    --blanco:#F4F3EE;
+    --plata:#B8BAB5;
+    --acero:#848781;
+    --apagado:#6E716B;
+
+    --ambar:#F5AE0B;
+    --ambar-hover:#FFBF2B;
+    --ambar-fila:#1A160D;
+    --ambar-aviso:#231C0D;
+    --ambar-borde:#5A410B;
+
+    --estado:#34B76E;
+    --estado-fondo:#102419;
+    --estado-borde:#24573B;
+
+    --f-tablero:"Barlow Condensed","Arial Narrow",sans-serif;
+    --f-via:"Overpass",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --f-mono:"Overpass Mono",ui-monospace,"Cascadia Mono",monospace;
+
+    --e-mec:cubic-bezier(.2,.85,.25,1);
+    --e-std:cubic-bezier(.4,0,.2,1);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;overflow-x:clip;background:var(--chasis)}
+  body{
+    min-height:calc(100dvh / var(--z,1));
+    background:var(--chasis);
+    color:var(--blanco);
+    font:400 14.5px/1.4 var(--f-via);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:clip;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+  a{color:inherit}
+  ul,ol{list-style:none}
+
+  :focus-visible{
+    outline:2px solid var(--ambar);
+    outline-offset:2px;
+  }
+  .btn.primario:focus-visible,
+  .btn-aviso:focus-visible,
+  .via[aria-selected="true"]:focus-visible{
+    outline:2px solid var(--blanco);
+    outline-offset:-3px;
+  }
+  .via:focus-visible{
+    outline:2px solid var(--ambar);
+    outline-offset:-2px;
+  }
+
+  .num{font-variant-numeric:tabular-nums}
+  .solo-lector{
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+
+  /* ───── Mecánica Split-Flap (solo celdas por carácter, solo al cambiar el dato) ───── */
+  @keyframes flap-caida{
+    0%{transform:perspective(320px) rotateX(-70deg)}
+    65%{transform:perspective(320px) rotateX(6deg)}
+    100%{transform:perspective(320px) rotateX(0deg)}
+  }
+  .flap-salta{
+    transform-origin:center 50%;
+    animation:flap-caida 170ms var(--e-mec) 1;
+  }
+
+  /* ───── Chasis principal ───── */
+  .tablero{
+    max-width:1440px;
+    height:calc(100dvh / var(--z,1));
+    margin:0 auto;
+    background:var(--panel);
+    border-left:1px solid var(--mullion);
+    border-right:1px solid var(--mullion);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  /* ───── 1. Cabecera de estación: identidad · mando ancho de hora · reloj ───── */
+  .cab{
+    flex:none;
+    display:grid;
+    grid-template-columns:minmax(220px,280px) minmax(0,1fr) auto;
+    align-items:center;
+    gap:16px 28px;
+    padding:10px 24px 11px;
+    background:var(--pozo);
+    border-bottom:2px solid var(--mullion);
+  }
+  .cab-id{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    min-width:0;
+  }
+  .clin{
+    display:inline-block;
+    align-self:flex-start;
+    font-family:var(--f-tablero);
+    font-size:clamp(26px,2.2vw,32px);
+    font-weight:700;
+    line-height:.96;
+    letter-spacing:.01em;
+    color:var(--blanco);
+    border-bottom:1px solid transparent;
+    padding-bottom:1px;
+    min-width:3ch;
+    max-width:100%;
+    transition:border-color 140ms var(--e-std);
+  }
+  .clin:hover{border-bottom-color:var(--acero)}
+  .clin:focus{border-bottom-color:var(--ambar);outline:none}
+  .clin:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
+
+  .cab-meta{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:4px 10px;
+    font-size:13px;
+    color:var(--plata);
+    line-height:1.25;
+  }
+  .cab-sep{
+    width:1px;
+    height:11px;
+    background:var(--borde-placa);
+    flex:none;
+  }
+  .demo-nota{
+    color:var(--acero);
+    white-space:nowrap;
+  }
+
+  /* Mando ancho y legible de la hora (09 … 20) */
+  .mando{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    min-width:0;
+  }
+  .mando-cab{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    min-height:18px;
+  }
+  .mando-lbl{
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--plata);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .btn-real{
+    flex:none;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ambar);
+    text-decoration:underline;
+    text-underline-offset:3px;
+    white-space:nowrap;
+  }
+  .btn-real:hover{color:var(--blanco)}
+  .btn-real[hidden]{display:none}
+
+  .mando-pista{
+    position:relative;
+    padding:0 10px;
+    cursor:ew-resize;
+    touch-action:none;
+    user-select:none;
+  }
+  .mando-regla{
+    position:relative;
+    width:100%;
+    height:22px;
+  }
+  .mando-carril{
+    position:absolute;
+    left:0;
+    right:0;
+    top:50%;
+    height:4px;
+    margin-top:-2px;
+    background:var(--borde-placa);
+  }
+  .mando-marcas{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+  }
+  .mando-marca{
+    position:absolute;
+    bottom:1px;
+    width:1px;
+    height:7px;
+    background:var(--borde-placa);
+    transform:translateX(-50%);
+  }
+  .mando-marca.mayor{
+    height:10px;
+    background:var(--acero);
+  }
+  .mando-relleno{
+    position:absolute;
+    left:0;
+    top:50%;
+    height:4px;
+    margin-top:-2px;
+    width:var(--pct,0%);
+    background:var(--ambar);
+    transition:width 160ms var(--e-mec);
+  }
+  .mando-indice{
+    position:absolute;
+    left:var(--pct,0%);
+    top:50%;
+    width:10px;
+    height:20px;
+    border-radius:1px;
+    background:var(--ambar);
+    border:1px solid var(--chasis);
+    transform:translate(-50%,-50%);
+    transition:left 160ms var(--e-mec),background-color 140ms;
+  }
+  .mando-indice::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:3px;
+    bottom:3px;
+    width:1px;
+    background:var(--chasis);
+    transform:translateX(-50%);
+  }
+  .mando-pista:hover .mando-indice{background:var(--ambar-hover)}
+  .mando-pista.arrastrando .mando-relleno,
+  .mando-pista.arrastrando .mando-indice{transition:none}
+
+  .mando-horas{
+    position:relative;
+    height:16px;
+    margin-top:3px;
+    font-family:var(--f-mono);
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--acero);
+    line-height:1;
+  }
+  .mando-horas span{
+    position:absolute;
+    top:0;
+    transform:translateX(-50%);
+    transition:color 140ms;
+  }
+  .mando-horas span.activa{
+    color:var(--ambar);
+    font-weight:700;
+  }
+
+  /* Reloj Solari de 4 paletas individuales */
+  .reloj{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    flex:none;
+  }
+  .flap-dig{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:32px;
+    height:48px;
+    border-radius:2px;
+    border:1px solid #2A2D33;
+    background:linear-gradient(to bottom,var(--flap-sup) 0%,var(--flap-sup) 48.5%,var(--flap-bisagra) 48.5%,var(--flap-bisagra) 51.5%,var(--flap-inf) 51.5%,var(--flap-inf) 100%);
+    font-family:var(--f-tablero);
+    font-variant-numeric:tabular-nums;
+    font-size:40px;
+    font-weight:700;
+    line-height:1;
+    color:var(--ambar);
+    user-select:none;
+  }
+  .flap-dig::before,
+  .flap-dig::after{
+    content:"";
+    position:absolute;
+    top:50%;
+    width:2px;
+    height:6px;
+    margin-top:-3px;
+    background:var(--flap-bisagra);
+  }
+  .flap-dig::before{left:-1px}
+  .flap-dig::after{right:-1px}
+
+  .reloj-dp{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:7px;
+    padding:0 2px;
+  }
+  .reloj-dp i{
+    display:block;
+    width:4px;
+    height:4px;
+    background:var(--ambar);
+  }
+
+  /* Paleta individual para cifras del tablero de WhatsApp */
+  .flap-grupo{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    flex:none;
+  }
+  .flap-cell{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:32px;
+    height:42px;
+    border-radius:2px;
+    border:1px solid #2A2D33;
+    background:linear-gradient(to bottom,var(--flap-sup) 0%,var(--flap-sup) 48.5%,var(--flap-bisagra) 48.5%,var(--flap-bisagra) 51.5%,var(--flap-inf) 51.5%,var(--flap-inf) 100%);
+    font-family:var(--f-tablero);
+    font-variant-numeric:tabular-nums;
+    font-size:34px;
+    font-weight:700;
+    line-height:1;
+    color:var(--blanco);
+    user-select:none;
+  }
+  .flap-cell::before,
+  .flap-cell::after{
+    content:"";
+    position:absolute;
+    top:50%;
+    width:2px;
+    height:5px;
+    margin-top:-2.5px;
+    background:var(--flap-bisagra);
+  }
+  .flap-cell::before{left:-1px}
+  .flap-cell::after{right:-1px}
+  .flap-grupo.verde .flap-cell{color:var(--estado)}
+  .flap-grupo.cero .flap-cell{color:var(--acero)}
+  .flap-grupo.ambar .flap-cell{color:var(--ambar)}
+
+  /* ───── 2. Cuerpo en 2 tableros paralelos ───── */
+  .cuerpo{
+    flex:1;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 416px;
+    align-items:stretch;
+  }
+
+  /* ───── Tablero izquierdo: Llegadas del día ───── */
+  .tablero-izq{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+    border-right:2px solid var(--mullion);
+  }
+
+  /* Selector de profesional integrado como cabecera del tablero */
+  .selector-bar{
+    flex:none;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    background:var(--pozo);
+    border-bottom:1px solid var(--mullion);
+  }
+  .via{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:1px;
+    min-height:54px;
+    padding:8px 24px;
+    border-right:1px solid var(--linea);
+    background:var(--pozo);
+    transition:background-color 120ms var(--e-std),color 120ms var(--e-std);
+    min-width:0;
+  }
+  .via:last-child{border-right:0}
+  .via:hover{background:var(--lama)}
+  .via[aria-selected="true"]{
+    background:var(--ambar);
+    color:var(--chasis);
+  }
+  .via-nom{
+    font-size:16px;
+    font-weight:700;
+    line-height:1.15;
+    color:var(--blanco);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .via[aria-selected="true"] .via-nom{color:var(--chasis)}
+  .via-est{
+    font-size:13.5px;
+    line-height:1.15;
+    color:var(--acero);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .via-est.vivo{
+    color:var(--ambar);
+    font-weight:600;
+  }
+  .via[aria-selected="true"] .via-est{
+    color:#2C2002;
+    font-weight:600;
+  }
+
+  /* Retícula única: la cabecera de columnas y todas las filas comparten columnas */
+  .tablero-izq{
+    --cols:76px minmax(150px,1.1fr) minmax(170px,1.5fr) 124px 176px;
+    --f-min:36px;
+    --f-max:54px;
+    --p-min:28px;
+    --p-max:36px;
+  }
+  .tablero-izq.un-prof{
+    --cols:88px minmax(180px,1.1fr) minmax(200px,1.6fr) 200px;
+    --f-min:46px;
+    --f-max:70px;
+    --p-min:32px;
+    --p-max:42px;
+  }
+
+  /* Cabecera de columnas fija del tablero de llegadas */
+  .tabla-cols{
+    flex:none;
+    display:grid;
+    grid-template-columns:var(--cols);
+    gap:16px;
+    padding:7px 24px;
+    background:var(--panel-alt);
+    border-bottom:1px solid var(--mullion);
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--acero);
+  }
+  .tabla-cols .col-der{text-align:right}
+
+  /* Aviso breve cuando nadie está en consulta (fijo, encima de las filas) */
+  .agenda-nota{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 24px;
+    background:var(--panel-alt);
+    border-bottom:1px solid var(--mullion);
+    font-size:15px;
+    color:var(--plata);
+  }
+  .agenda-nota strong{
+    color:var(--blanco);
+    font-weight:600;
+  }
+
+  /* Las filas se reparten la altura del tablero; si no caben, se desplaza y se coloca en «ahora» */
+  .agenda-scroll{
+    position:relative;
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    overflow-x:clip;
+    scrollbar-width:thin;
+    scrollbar-color:var(--mullion) var(--panel);
+  }
+  #agendaLista{
+    flex:1 0 auto;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* Filas de la tabla de llegadas */
+  .fila{
+    display:grid;
+    grid-template-columns:var(--cols);
+    align-items:baseline;
+    align-content:center;
+    gap:0 16px;
+    padding:0 24px;
+    border-bottom:1px solid var(--linea);
+    background:var(--panel);
+  }
+
+  .fila-hora{
+    font-family:var(--f-mono);
+    font-size:16px;
+    font-weight:600;
+    color:var(--plata);
+    line-height:1.1;
+  }
+  .fila-nom{
+    font-family:var(--f-tablero);
+    font-size:24px;
+    font-weight:600;
+    line-height:1.05;
+    letter-spacing:.005em;
+    color:#C9CBC5;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .fila-trat{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    min-width:0;
+    font-size:15px;
+    color:var(--plata);
+  }
+  .fila-trat-txt{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .fila-nota-inline{
+    flex:none;
+    font-size:13.5px;
+    color:var(--acero);
+    white-space:nowrap;
+  }
+  .fila-aviso-link{
+    flex:none;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ambar);
+    text-decoration:underline;
+    text-underline-offset:2px;
+    white-space:nowrap;
+  }
+  .fila-aviso-link:hover{color:var(--blanco)}
+  .fila-aviso-link.enviado{
+    color:var(--acero);
+    font-weight:500;
+  }
+
+  .fila-prof{
+    font-size:14.5px;
+    color:var(--plata);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .fila-est{
+    text-align:right;
+    font-size:14px;
+    color:var(--acero);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* Fila pasada: atenuada y compacta */
+  .fila.pasada{background:var(--pozo)}
+  .fila.pasada .fila-hora{
+    font-size:14px;
+    font-weight:500;
+    color:var(--apagado);
+  }
+  .fila.pasada .fila-nom{
+    font-size:19px;
+    font-weight:500;
+    color:var(--acero);
+  }
+  .fila.pasada .fila-trat,
+  .fila.pasada .fila-prof{
+    font-size:13.5px;
+    color:var(--apagado);
+  }
+  .fila.pasada .fila-est{
+    font-size:13px;
+    color:var(--apagado);
+  }
+  .fila.pasada.no-vino .fila-nom{
+    text-decoration:line-through;
+    text-decoration-color:var(--acero);
+  }
+  .fila.pasada.no-vino .fila-est{
+    color:var(--blanco);
+    font-weight:600;
+  }
+
+  /* Fila siguiente de cada profesional: en blanco pleno y con su cuenta atrás */
+  .fila.siguiente .fila-hora,
+  .fila.siguiente .fila-nom{
+    color:var(--blanco);
+  }
+  .fila.siguiente .fila-est{
+    color:var(--blanco);
+    font-weight:600;
+  }
+  .fila.siguiente .fila-est-falta{
+    color:var(--plata);
+    font-weight:400;
+  }
+
+  /* Fila EN CONSULTA: crece en su sitio, encendida, con su barra y su aviso */
+  .fila.en-curso{
+    background:var(--ambar-fila);
+    border-top:1px solid var(--ambar-borde);
+    border-bottom:1px solid var(--ambar-borde);
+    padding-top:14px;
+    padding-bottom:14px;
+    margin-top:-1px;
+  }
+  .fila.en-curso .fila-hora{
+    font-size:19px;
+    font-weight:700;
+    color:var(--ambar);
+  }
+  .fila.en-curso .fila-nom{
+    font-size:40px;
+    font-weight:700;
+    line-height:.95;
+    color:var(--blanco);
+  }
+  .fila.en-curso .fila-trat{
+    font-size:17px;
+    font-weight:500;
+    color:var(--blanco);
+  }
+  .fila.en-curso .fila-prof{
+    font-size:15.5px;
+    font-weight:500;
+    color:var(--blanco);
+  }
+  .fila.en-curso .fila-est{
+    font-size:16px;
+    font-weight:700;
+    color:var(--ambar);
+  }
+
+  /* Reparto de altura y tamaños de lectura a distancia (solo con el tablero a pantalla fija) */
+  @media (min-width:861px){
+    .fila{
+      flex:1 0 var(--f-min);
+      max-height:var(--f-max);
+    }
+    .fila.pasada{
+      flex:.5 0 var(--p-min);
+      max-height:var(--p-max);
+    }
+    .fila.en-curso{
+      flex:0 0 auto;
+      max-height:none;
+    }
+    .un-prof .fila-hora{font-size:18px}
+    .un-prof .fila-nom{font-size:30px}
+    .un-prof .fila-trat{font-size:17px}
+    .un-prof .fila-est{font-size:15.5px}
+    .un-prof .fila.pasada .fila-hora{font-size:15px}
+    .un-prof .fila.pasada .fila-nom{font-size:22px}
+    .un-prof .fila.pasada .fila-trat{font-size:14.5px}
+    .un-prof .fila.pasada .fila-est{font-size:14px}
+    .un-prof .fila.en-curso .fila-hora{font-size:21px}
+    .un-prof .fila.en-curso .fila-nom{font-size:50px}
+    .un-prof .fila.en-curso .fila-trat{font-size:19px}
+    .un-prof .fila.en-curso .fila-est{font-size:17px}
+  }
+
+  /* Sub-fila de barra de avance dentro de la fila activa */
+  .fila-prog{
+    grid-column:2 / -1;
+    display:grid;
+    grid-template-columns:auto minmax(120px,1fr) auto auto;
+    align-items:center;
+    gap:12px;
+    margin-top:10px;
+  }
+  .prog-hora{
+    font-family:var(--f-mono);
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ambar);
+    line-height:1;
+  }
+  .prog-hora.fin{color:var(--plata)}
+  .prog-barra{
+    position:relative;
+    height:10px;
+    background:var(--pozo);
+    border:1px solid var(--mullion);
+    overflow:hidden;
+  }
+  .prog-barra::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(to right,transparent 0,transparent calc(10% - 2px),var(--chasis) calc(10% - 2px),var(--chasis) 10%);
+    pointer-events:none;
+  }
+  .prog-lleno{
+    height:100%;
+    background:var(--ambar);
+    transition:width 180ms var(--e-mec);
+  }
+  body.arrastrando .prog-lleno{transition:none}
+  .prog-tiempos{
+    display:inline-flex;
+    align-items:baseline;
+    gap:14px;
+    margin-left:6px;
+    font-size:14.5px;
+    color:var(--plata);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .prog-tiempos strong{
+    color:var(--blanco);
+    font-weight:700;
+  }
+
+  /* Nota de contexto de la cita activa: una línea de texto, sin caja */
+  .fila-nota{
+    grid-column:2 / -1;
+    margin-top:9px;
+    font-size:14.5px;
+    line-height:1.35;
+    color:var(--plata);
+  }
+
+  /* Aviso operativo de la cita activa: el único bloque con botón del tablero */
+  .fila-aviso{
+    grid-column:2 / -1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-top:10px;
+    padding:10px 10px 10px 14px;
+    background:var(--ambar-aviso);
+    border:1px solid var(--ambar-borde);
+    border-radius:2px;
+  }
+  .fila-aviso.suave{
+    background:var(--panel-alt);
+    border-color:var(--mullion);
+  }
+  .fila-aviso-txt{
+    min-width:0;
+    font-size:14.5px;
+    line-height:1.3;
+    color:var(--plata);
+  }
+  .fila-aviso-txt strong{
+    color:var(--ambar);
+    font-weight:700;
+    margin-right:8px;
+  }
+  .fila-aviso.suave .fila-aviso-txt strong{
+    color:var(--blanco);
+    font-weight:600;
+    margin-right:0;
+  }
+  .btn-aviso{
+    flex:none;
+    white-space:nowrap;
+    padding:8px 16px;
+    border-radius:2px;
+    background:var(--ambar);
+    color:var(--chasis);
+    font-size:14.5px;
+    font-weight:700;
+    transition:background-color 140ms var(--e-std);
+  }
+  .btn-aviso:hover{background:var(--ambar-hover)}
+  .btn-aviso.sutil{
+    background:var(--lama);
+    color:var(--blanco);
+    border:1px solid var(--borde-placa);
+  }
+  .btn-aviso.sutil:hover{
+    background:var(--lama-hover);
+    border-color:var(--blanco);
+  }
+
+  /* Separador de tramo libre del mediodía */
+  .fila-corte{
+    flex:none;
+    padding:5px 24px;
+    background:var(--pozo);
+    border-bottom:1px solid var(--linea);
+    font-size:13px;
+    color:var(--acero);
+  }
+  .fila-corte .hora-inline{
+    font-family:var(--f-mono);
+    font-size:12.5px;
+  }
+
+  /* ───── Tablero derecho: Pendiente de WhatsApp (mismo lenguaje de filas) ───── */
+  .tablero-der{
+    display:flex;
+    flex-direction:column;
+    background:var(--panel-alt);
+    min-width:0;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:clip;
+    scrollbar-width:thin;
+    scrollbar-color:var(--mullion) var(--panel-alt);
+  }
+
+  /* Cabecera del segundo tablero alineada a la misma altura que el selector */
+  .der-cab{
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    min-height:54px;
+    padding:8px 24px;
+    background:var(--pozo);
+    border-bottom:1px solid var(--mullion);
+  }
+  .der-cab h2{
+    font-size:16px;
+    font-weight:700;
+    color:var(--blanco);
+  }
+  .der-estado{
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--acero);
+    white-space:nowrap;
+  }
+
+  /* Fila de resumen / contador con paleta a la izquierda */
+  .wa-fila-resumen{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    align-items:center;
+    gap:16px;
+    padding:14px 24px;
+    background:var(--panel);
+    border-bottom:1px solid var(--linea);
+  }
+  .wa-fila-resumen p{
+    font-size:16px;
+    font-weight:500;
+    line-height:1.3;
+    color:var(--blanco);
+  }
+
+  /* Respuestas que esperan: filas planas del tablero (no tarjetas, sin borde izquierdo) */
+  .resp-lista{
+    border-bottom:2px solid var(--mullion);
+  }
+  .resp-fila{
+    display:grid;
+    grid-template-rows:1fr;
+    transition:grid-template-rows 240ms var(--e-std),opacity 200ms linear;
+  }
+  .resp-fila.plegada{grid-template-rows:0fr;opacity:0}
+  .resp-fila > div{overflow:hidden;min-height:0}
+  .resp-fila.plegada > div{visibility:hidden;transition:visibility 0s 240ms}
+
+  .resp-btn{
+    width:100%;
+    padding:12px 24px 13px;
+    background:var(--panel-alt);
+    border-bottom:1px solid var(--linea);
+    transition:background-color 120ms;
+  }
+  .resp-fila:last-child .resp-btn{border-bottom:0}
+  .resp-btn:hover{background:var(--lama)}
+  .resp-cab{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:baseline;
+    gap:10px;
+  }
+  .resp-nom{
+    font-family:var(--f-tablero);
+    font-size:24px;
+    font-weight:600;
+    line-height:1.05;
+    color:var(--blanco);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .resp-prof{
+    font-size:13.5px;
+    color:var(--acero);
+    white-space:nowrap;
+  }
+  .resp-hace{
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--estado);
+    white-space:nowrap;
+  }
+  .resp-cita{
+    display:-webkit-box;
+    margin-top:5px;
+    font-size:14.5px;
+    line-height:1.38;
+    color:var(--plata);
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .resp-btn.hecha{background:var(--pozo)}
+  .resp-btn.hecha .resp-nom{
+    text-decoration:line-through;
+    color:var(--acero);
+  }
+  .resp-btn.hecha .resp-cita{color:var(--apagado)}
+  .resp-vacio{
+    padding:14px 24px;
+    font-size:14.5px;
+    color:var(--acero);
+    background:var(--panel-alt);
+  }
+
+  /* Filas desplegables de seguimiento (cifra en paletas + texto + toda la fila pulsable) */
+  .grupo-bloque{
+    flex:none;
+    border-bottom:1px solid var(--mullion);
+  }
+  .grupo-fila{
+    width:100%;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    gap:16px;
+    padding:14px 24px;
+    background:var(--panel);
+    transition:background-color 120ms;
+  }
+  .grupo-fila:hover{background:var(--lama)}
+  .grupo-fila[aria-expanded="true"]{background:var(--lama)}
+  .grupo-lbl{
+    font-size:16px;
+    font-weight:500;
+    line-height:1.3;
+    color:var(--blanco);
+  }
+  .grupo-accion{
+    min-width:72px;
+    padding:5px 10px;
+    border:1px solid var(--borde-placa);
+    border-radius:2px;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--blanco);
+    text-align:center;
+    white-space:nowrap;
+    transition:border-color 120ms,color 120ms;
+  }
+  .grupo-fila:hover .grupo-accion,
+  .grupo-fila[aria-expanded="true"] .grupo-accion{
+    border-color:var(--ambar);
+    color:var(--ambar);
+  }
+
+  .pliegue{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows 200ms var(--e-mec);
+    background:var(--pozo);
+  }
+  .pliegue.abierto{grid-template-rows:1fr}
+  .pliegue > div{
+    overflow:hidden;
+    min-height:0;
+    visibility:hidden;
+    transition:visibility 0s 200ms;
+  }
+  .pliegue.abierto > div{
+    visibility:visible;
+    transition:visibility 0s;
+    border-top:1px solid var(--linea);
+  }
+  .pliegue-item{border-bottom:1px solid var(--linea)}
+  .pliegue-item:last-child{border-bottom:0}
+  .pliegue-btn{
+    width:100%;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:baseline;
+    gap:10px;
+    padding:10px 24px;
+    transition:background-color 120ms;
+  }
+  .pliegue-btn:hover{background:var(--lama)}
+  .p-nom{
+    font-family:var(--f-tablero);
+    font-size:21px;
+    font-weight:600;
+    line-height:1.05;
+    color:var(--blanco);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .p-prof{
+    font-size:13.5px;
+    color:var(--acero);
+    white-space:nowrap;
+  }
+  .p-dato{
+    font-size:13.5px;
+    color:var(--plata);
+    white-space:nowrap;
+    text-align:right;
+  }
+  .p-dato.hoy{
+    color:var(--ambar);
+    font-weight:600;
+  }
+  .pliegue-btn.enviado .p-nom{color:var(--acero);font-weight:500}
+  .pliegue-btn.enviado .p-dato{color:var(--estado)}
+  .pliegue-vacio{
+    padding:11px 24px;
+    font-size:14.5px;
+    color:var(--acero);
+  }
+
+  /* Fila semanal (mismo lenguaje de filas, sin borde izquierdo de color) */
+  .semana-fila{
+    margin-top:auto;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    align-items:center;
+    gap:16px;
+    padding:14px 24px;
+    background:var(--pozo);
+    border-top:1px solid var(--mullion);
+    border-bottom:1px solid var(--linea);
+  }
+  .semana-txt{
+    font-size:14.5px;
+    line-height:1.4;
+    color:var(--plata);
+  }
+  .semana-txt strong{
+    color:var(--blanco);
+    font-weight:600;
+  }
+
+  /* Nota RGPD sin permiso */
+  .sin-permiso{
+    padding:12px 24px 18px;
+    background:var(--pozo);
+    font-size:13px;
+    line-height:1.45;
+    color:var(--acero);
+  }
+
+  /* ───── Hoja lateral de conversación / borrador ───── */
+  .velo{
+    position:fixed;
+    inset:0;
+    background:rgba(5,6,7,.76);
+    opacity:0;
+    visibility:hidden;
+    z-index:40;
+    transition:opacity 180ms var(--e-std),visibility 0s 180ms;
+  }
+  .velo.visible{
+    opacity:1;
+    visibility:visible;
+    transition:opacity 180ms var(--e-std),visibility 0s;
+  }
+  .hoja{
+    position:fixed;
+    top:0;
+    right:0;
+    bottom:0;
+    width:min(500px,100vw);
+    background:var(--panel);
+    border-left:2px solid var(--mullion);
+    display:flex;
+    flex-direction:column;
+    z-index:50;
+    transform:translateX(100%);
+    visibility:hidden;
+    transition:transform 220ms var(--e-mec),visibility 0s 220ms;
+  }
+  .hoja.abierta{
+    transform:translateX(0);
+    visibility:visible;
+    transition:transform 220ms var(--e-mec),visibility 0s;
+  }
+  .hoja-cab{
+    padding:18px 24px 16px;
+    border-bottom:2px solid var(--mullion);
+    background:var(--pozo);
+  }
+  .volver{
+    display:inline-flex;
+    align-items:center;
+    padding:5px 12px;
+    border-radius:2px;
+    border:1px solid var(--borde-placa);
+    background:var(--panel);
+    font-size:13px;
+    font-weight:600;
+    color:var(--plata);
+    transition:border-color 140ms,color 140ms;
+  }
+  .volver:hover{
+    border-color:var(--ambar);
+    color:var(--ambar);
+  }
+  .hoja-cab h2{
+    font-family:var(--f-tablero);
+    font-size:38px;
+    font-weight:700;
+    line-height:.96;
+    color:var(--blanco);
+    margin-top:12px;
+  }
+  .hoja-cab p{
+    font-size:14px;
+    line-height:1.45;
+    color:var(--plata);
+    margin-top:6px;
+  }
+
+  .chat{
+    flex:1;
+    overflow-y:auto;
+    padding:20px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    background:var(--panel);
+  }
+  .rotulo-borrador{
+    align-self:flex-end;
+    font-size:13px;
+    font-weight:500;
+    color:var(--ambar);
+  }
+  .globo{
+    max-width:90%;
+    padding:12px 15px 10px;
+    border-radius:2px;
+    font-size:14.5px;
+    line-height:1.45;
+    color:var(--blanco);
+  }
+  .globo small{
+    display:block;
+    text-align:right;
+    font-size:12px;
+    color:var(--plata);
+    margin-top:6px;
+  }
+  .globo.sale{
+    align-self:flex-end;
+    background:var(--estado-fondo);
+    border:1px solid var(--estado-borde);
+  }
+  .globo.sale small{color:#86D8A9}
+  .globo.entra{
+    align-self:flex-start;
+    background:var(--lama);
+    border:1px solid var(--mullion);
+  }
+  .globo.borrador{
+    align-self:flex-end;
+    background:var(--pozo);
+    border:1.5px dashed var(--ambar-borde);
+  }
+  .chat-nota{
+    align-self:stretch;
+    margin-top:4px;
+    padding:10px 14px;
+    border-radius:2px;
+    border:1px solid var(--borde-placa);
+    background:var(--pozo);
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--plata);
+    text-align:center;
+  }
+
+  .hoja-pie{
+    padding:16px 24px 20px;
+    border-top:2px solid var(--mullion);
+    background:var(--pozo);
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 16px;
+    border-radius:2px;
+    font-size:14px;
+    font-weight:600;
+    text-decoration:none;
+    border:1px solid var(--borde-placa);
+    color:var(--blanco);
+    background:var(--lama);
+    transition:background-color 140ms,border-color 140ms;
+  }
+  .btn:hover{
+    background:var(--lama-hover);
+    border-color:var(--blanco);
+  }
+  .btn.primario{
+    background:var(--ambar);
+    border-color:var(--ambar);
+    color:var(--chasis);
+    font-weight:700;
+  }
+  .btn.primario:hover{
+    background:var(--ambar-hover);
+    border-color:var(--ambar-hover);
+  }
+  .hoja-pie-nota{
+    flex-basis:100%;
+    font-size:13px;
+    line-height:1.45;
+    color:var(--acero);
+    margin-top:2px;
+  }
+
+  /* ───── Tablet y portátil compacto (1024×768) ───── */
+  @media (max-width:1180px){
+    .cab{
+      grid-template-columns:minmax(185px,225px) minmax(0,1fr) auto;
+      gap:12px 18px;
+      padding:10px 16px;
+    }
+    .flap-dig{width:28px;height:44px;font-size:35px}
+    .mando-horas{font-size:11px}
+    .cab-sep{display:none}
+
+    .cuerpo{grid-template-columns:minmax(0,1fr) 334px}
+    .via{padding:7px 12px;min-height:48px}
+    .via-nom{font-size:14px}
+    .via-est{font-size:12.5px}
+    .der-cab{min-height:48px}
+
+    .tablero-izq{--cols:58px minmax(104px,1fr) minmax(120px,1.3fr) 78px 126px}
+    .tablero-izq.un-prof{--cols:66px minmax(120px,1fr) minmax(150px,1.5fr) 150px}
+    .tabla-cols,
+    .fila{
+      gap:0 10px;
+      padding-left:16px;
+      padding-right:16px;
+    }
+    .fila-hora{font-size:15px}
+    .fila-nom{font-size:21px}
+    .fila-trat{font-size:14px}
+    .fila-prof{font-size:13.5px}
+    .fila-est{font-size:13px}
+    .fila.en-curso .fila-hora{font-size:16.5px}
+    .fila.en-curso .fila-nom{font-size:32px}
+    .fila.en-curso .fila-trat{font-size:15.5px}
+    .fila.en-curso .fila-est{font-size:14.5px}
+    .prog-tiempos{font-size:13.5px;gap:10px;margin-left:0}
+    .fila-corte,.agenda-nota{padding-left:16px;padding-right:16px}
+    .fila-aviso{flex-wrap:wrap;gap:8px}
+
+    .der-cab,.wa-fila-resumen,.resp-btn,.resp-vacio,.grupo-fila,.pliegue-btn,.pliegue-vacio,.semana-fila,.sin-permiso{
+      padding-left:16px;
+      padding-right:16px;
+    }
+    .wa-fila-resumen,.grupo-fila,.semana-fila{gap:12px}
+    .wa-fila-resumen p,.grupo-lbl{font-size:15px}
+    .grupo-accion{min-width:0}
+    .flap-cell{width:28px;height:38px;font-size:30px}
+  }
+
+  /* ───── Móvil (390px y pantallas estrechas) ───── */
+  @media (max-width:860px){
+    .tablero{
+      height:auto;
+      min-height:100dvh;
+      overflow:visible;
+      border-left:0;
+      border-right:0;
+    }
+    .cab{
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:12px 10px;
+      padding:12px 16px 14px;
+    }
+    .cab-id{grid-column:1;grid-row:1}
+    .reloj{grid-column:2;grid-row:1;align-self:start;gap:2px}
+    .flap-dig{width:24px;height:38px;font-size:30px}
+    .reloj-dp{gap:6px;padding:0 1px}
+    .reloj-dp i{width:3px;height:3px}
+    .mando{grid-column:1 / -1;grid-row:2}
+    .mando-cab{flex-wrap:wrap;gap:4px 10px}
+    .mando-regla{height:30px}
+    .mando-indice{width:12px;height:24px}
+    .mando-horas{font-size:10px}
+
+    .cuerpo{
+      grid-template-columns:1fr;
+      flex:none;
+    }
+    .tablero-izq{
+      border-right:0;
+      border-bottom:2px solid var(--mullion);
+    }
+    .agenda-scroll,.tablero-der{
+      overflow:visible;
+    }
+
+    .selector-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .via{
+      padding:8px 14px;
+      border-right:1px solid var(--linea);
+      border-bottom:1px solid var(--linea);
+    }
+    .via:nth-child(2n){border-right:0}
+    .via:nth-child(n+3){border-bottom:0}
+
+    .tabla-cols{display:none}
+    .fila,
+    .fila.sin-prof{
+      grid-template-columns:52px minmax(0,1fr) auto;
+      grid-template-rows:auto auto;
+      gap:2px 10px;
+      padding:9px 16px;
+      align-items:baseline;
+    }
+    .fila.pasada{
+      padding-top:6px;
+      padding-bottom:6px;
+    }
+    .fila-hora{grid-column:1;grid-row:1;font-size:14.5px}
+    .fila-nom{grid-column:2;grid-row:1;font-size:21px}
+    .fila.en-curso .fila-hora{font-size:15.5px}
+    .fila.en-curso .fila-trat{font-size:15.5px}
+    .fila-nota{grid-column:1 / -1}
+    .via{min-height:48px}
+    .fila-est{grid-column:3;grid-row:1}
+    .fila-trat{
+      grid-column:2 / 3;
+      grid-row:2;
+      flex-wrap:wrap;
+      gap:4px 10px;
+    }
+    .fila.sin-prof .fila-trat{
+      grid-column:2 / 4;
+    }
+    .fila-prof{
+      grid-column:3;
+      grid-row:2;
+      text-align:right;
+      font-size:12.5px;
+    }
+    .fila.sin-prof .fila-prof{display:none}
+    .fila.en-curso .fila-nom{font-size:30px}
+    .fila-prog{
+      grid-column:1 / -1;
+      grid-row:3;
+      grid-template-columns:auto 1fr auto;
+      gap:6px 10px;
+    }
+    .prog-tiempos{
+      grid-column:1 / -1;
+      justify-content:space-between;
+    }
+    .fila-aviso{
+      grid-column:1 / -1;
+      grid-row:4;
+      flex-direction:column;
+      align-items:stretch;
+      gap:10px;
+    }
+    .btn-aviso{width:100%;text-align:center}
+
+    .hoja{
+      top:auto;
+      left:0;
+      right:0;
+      bottom:0;
+      width:100%;
+      height:min(92dvh,720px);
+      border-left:0;
+      border-top:2px solid var(--ambar);
+      transform:translateY(100%);
+    }
+    .hoja.abierta{transform:translateY(0)}
+    .hoja-cab,.chat,.hoja-pie{padding-left:16px;padding-right:16px}
+    .btn{flex:1 1 auto}
+  }
+
+  /* Monitores grandes de recepción: todo el panel crece en proporción */
+  @media (min-width:1800px) and (min-height:900px){
+    :root{--z:1.2}
+    html{zoom:1.2}
+  }
+  @media (min-width:2400px) and (min-height:1200px){
+    :root{--z:1.6}
+    html{zoom:1.6}
+  }
+
+  /* Respeto estricto a prefers-reduced-motion */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;
+      animation-iteration-count:1!important;
+      transition-duration:0ms!important;
+      transition-delay:0ms!important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="tablero" id="app">
+  <!-- 1. Cabecera de estación: clínica · mando ancho 09…20 · reloj split-flap -->
+  <header class="cab">
+    <h1 class="solo-lector">El día de la clínica</h1>
+    <div class="cab-id">
+      <span class="clin" id="clin" contenteditable="true" spellcheck="false" role="textbox" title="Pulsa para cambiar el nombre de la clínica" aria-label="Nombre de la clínica (se puede editar)">Clínica Ejemplo</span>
+      <div class="cab-meta">
+        <span class="fecha" id="fecha"></span>
+        <span class="cab-sep" aria-hidden="true"></span>
+        <span class="demo-nota">Datos de ejemplo</span>
+      </div>
+    </div>
+
+    <div class="mando">
+      <div class="mando-cab">
+        <span class="mando-lbl" id="mandoLbl">Mueve la hora para ver avanzar el día</span>
+        <button type="button" class="btn-real" id="real" hidden>Volver a la hora real</button>
+      </div>
+      <div class="mando-pista" id="escala" role="slider" tabindex="0" aria-labelledby="mandoLbl" aria-valuemin="540" aria-valuemax="1200" aria-valuenow="640" aria-valuetext="10:40">
+        <div class="mando-regla" id="mandoRegla">
+          <div class="mando-carril" aria-hidden="true"></div>
+          <div class="mando-marcas" id="mandoMarcas" aria-hidden="true"></div>
+          <div class="mando-relleno" id="relleno"></div>
+          <div class="mando-indice" id="indice"></div>
+        </div>
+        <div class="mando-horas num" id="mandoHoras" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <time class="reloj" id="reloj" datetime="10:40">
+      <span class="solo-lector" id="relojSr">10:40</span>
+      <span class="flap-dig" id="clk0" aria-hidden="true">1</span>
+      <span class="flap-dig" id="clk1" aria-hidden="true">0</span>
+      <span class="reloj-dp" aria-hidden="true"><i></i><i></i></span>
+      <span class="flap-dig" id="clk2" aria-hidden="true">4</span>
+      <span class="flap-dig" id="clk3" aria-hidden="true">0</span>
+    </time>
+  </header>
+
+  <!-- 2. Cuerpo en dos tableros paralelos -->
+  <main class="cuerpo">
+    <!-- Tablero izquierdo: Llegadas del día -->
+    <section class="tablero-izq" aria-label="Agenda del día">
+      <nav class="selector-bar" id="equipo" role="tablist" aria-label="Ver el día de"></nav>
+      <div class="tabla-cols" id="tablaCols" aria-hidden="true"></div>
+      <div id="agendaNota"></div>
+      <div class="agenda-scroll" id="agendaScroll">
+        <ol id="agendaLista" aria-live="polite"></ol>
+      </div>
+    </section>
+
+    <!-- Tablero derecho: Pendiente de WhatsApp -->
+    <aside class="tablero-der" aria-label="Pendiente de WhatsApp">
+      <div class="der-cab">
+        <h2>Pendiente de WhatsApp</h2>
+        <span class="der-estado" id="derEstado">Todo el equipo</span>
+      </div>
+
+      <section aria-label="Respuestas que esperan a una persona">
+        <div class="wa-fila-resumen">
+          <span class="flap-grupo verde" id="cifra" aria-hidden="true"></span>
+          <p id="cifraTexto" aria-live="polite">respuestas esperan a una persona</p>
+        </div>
+        <ul class="resp-lista" id="resp"></ul>
+      </section>
+
+      <section class="grupo-bloque" aria-label="Presupuestos sin respuesta">
+        <button type="button" class="grupo-fila" id="btnPres" aria-expanded="false" aria-controls="plPres" data-grupo="pres">
+          <span class="flap-grupo" id="nPres" aria-hidden="true"></span>
+          <span class="grupo-lbl" id="lPres">presupuestos sin respuesta</span>
+          <span class="grupo-accion" id="aPres">Ver</span>
+        </button>
+        <div class="pliegue" id="plPres">
+          <div>
+            <ul id="listaPres"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="grupo-bloque" aria-label="Pacientes sin venir en más de 6 meses">
+        <button type="button" class="grupo-fila" id="btnInac" aria-expanded="false" aria-controls="plInac" data-grupo="inac">
+          <span class="flap-grupo" id="nInac" aria-hidden="true"></span>
+          <span class="grupo-lbl" id="lInac">llevan más de 6 meses sin venir</span>
+          <span class="grupo-accion" id="aInac">Ver</span>
+        </button>
+        <div class="pliegue" id="plInac">
+          <div>
+            <ul id="listaInac"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="semana-fila" aria-label="Resumen de la semana">
+        <span class="flap-grupo verde" id="semanaNum" aria-hidden="true"></span>
+        <p class="semana-txt" id="semanaTxt"></p>
+      </section>
+
+      <p class="sin-permiso" id="sinPermiso"></p>
+    </aside>
+  </main>
+</div>
+
+<!-- Hoja de conversación / borrador -->
+<div class="velo" id="velo" aria-hidden="true"></div>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaNom" aria-hidden="true">
+  <div class="hoja-cab">
+    <button type="button" class="volver" id="volver">Volver a pendiente</button>
+    <h2 id="hojaNom"></h2>
+    <p id="hojaCtx"></p>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="hoja-pie" id="hojaPie"></div>
+</div>
+
+<script>
+(() => {
+  /* ───── Datos de ejemplo (reutilizados tal cual del prototipo de referencia) ───── */
+  const EQUIPO = [
+    {k:"equipo", l:"Todo el equipo", para:"el equipo"},
+    {k:"ruiz",   l:"Dra. Ruiz",      para:"la Dra. Ruiz"},
+    {k:"salas",  l:"Dr. Salas",      para:"el Dr. Salas"},
+    {k:"hig",    l:"Higiene",        para:"Higiene"}
+  ];
+  const PROF_MAP = Object.fromEntries(EQUIPO.map(x => [x.k, x]));
+  const h = (hh, mm = 0) => hh * 60 + mm;
+
+  const CITAS = [
+    {id:"c1",  w:"ruiz",  s:h(9),     d:30, n:"Marta G.",  t:"Revisión"},
+    {id:"c2",  w:"salas", s:h(9,30),  d:60, n:"Julia M.",  t:"Blanqueamiento", noVino:true},
+    {id:"c3",  w:"ruiz",  s:h(9,30),  d:45, n:"Ana R.",    t:"Primera visita"},
+    {id:"c4",  w:"hig",   s:h(10),    d:30, n:"Carmen S.", t:"Limpieza"},
+    {id:"c5",  w:"ruiz",  s:h(10,30), d:45, n:"Pablo T.",  t:"Empaste", aviso:{alerta:true, corto:"Presupuesto sin respuesta", largo:"Tiene un presupuesto sin respuesta desde octubre.", abre:"q1"}},
+    {id:"c6",  w:"salas", s:h(11),    d:60, n:"Andrés P.", t:"Endodoncia", aviso:{corto:"Vuelve tras 14 meses", largo:"Vuelve después de 14 meses: pidió cita tras el aviso de la semana pasada."}},
+    {id:"c7",  w:"hig",   s:h(11,15), d:30, n:"Luis H.",   t:"Limpieza"},
+    {id:"c8",  w:"ruiz",  s:h(11,30), d:30, n:"Nuria C.",  t:"Revisión de ortodoncia"},
+    {id:"c9",  w:"hig",   s:h(12,15), d:30, n:"Paula E.",  t:"Limpieza"},
+    {id:"c10", w:"ruiz",  s:h(12,30), d:30, n:"Sergio M.", t:"Control de implante"},
+    {id:"c11", w:"salas", s:h(12,30), d:30, n:"Rosa F.",   t:"Revisión"},
+    {id:"c12", w:"ruiz",  s:h(16),    d:45, n:"Irene B.",  t:"Primera visita"},
+    {id:"c13", w:"salas", s:h(16,30), d:45, n:"Daniel V.", t:"Extracción"},
+    {id:"c14", w:"hig",   s:h(17),    d:30, n:"Víctor R.", t:"Limpieza"},
+    {id:"c15", w:"ruiz",  s:h(17),    d:45, n:"Óscar D.",  t:"Empaste"},
+    {id:"c16", w:"salas", s:h(18),    d:30, n:"Alba N.",   t:"Revisión"}
+  ];
+
+  const HILOS = {
+    r1:{tipo:"resp", w:"ruiz", n:"Elena V.", hace:"hace 25 min", ctx:"Ha contestado al aviso de su revisión anual.",
+        m:[["sale","Hola, Elena. Te escribimos de {clinica}. Ya toca tu revisión anual. ¿Te buscamos cita esta semana o la siguiente? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+           ["entra","¡Qué bien que me lo recordéis! Si puede ser un martes a partir de las 17:00, perfecto.","hace 25 min"]]},
+    r2:{tipo:"resp", w:"salas", n:"Javier P.", hace:"hace 2 h", ctx:"Ha contestado al aviso y espera respuesta.",
+        m:[["sale","Hola, Javier. Somos de {clinica}. Ha pasado más de un año desde tu última revisión. ¿Te buscamos un hueco? Si prefieres que no te escribamos, responde BAJA.","ayer"],
+           ["entra","Hola. Sí, me vendría bien. ¿Abrís los viernes por la tarde?","hace 2 h"]]},
+    q1:{tipo:"pres", w:"ruiz", n:"Pablo T.", dato:"Corona, octubre", hoy:"Viene hoy a las 10:30", ctx:"Presupuesto de una corona entregado en octubre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+        b:"Hola, Pablo. Te escribimos de {clinica}. En octubre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+    q2:{tipo:"pres", w:"ruiz", n:"Inés L.", dato:"Ortodoncia, septiembre", ctx:"Presupuesto de ortodoncia entregado en septiembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+        b:"Hola, Inés. Te escribimos de {clinica}. En septiembre te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."},
+    q3:{tipo:"pres", w:"salas", n:"Marcos G.", dato:"Implante, noviembre", ctx:"Presupuesto de un implante entregado en noviembre. Sin respuesta. Tiene registrado el permiso de seguimiento por WhatsApp.",
+        b:"Hola, Marcos. Te escribimos de {clinica}. Hace unas semanas te preparamos un presupuesto y queríamos saber si te quedó alguna duda. Si te viene bien, lo vemos sin compromiso. Si prefieres que no te escribamos, responde BAJA."}
+  };
+
+  [
+    ["Raquel S.",14,"ruiz"],
+    ["Tomás B.",12,"salas"],
+    ["Lorena P.",11,"hig"],
+    ["Emilio C.",10,"ruiz"],
+    ["Sara J.",9,"hig"],
+    ["Gonzalo R.",8,"salas"],
+    ["Beatriz M.",8,"ruiz"],
+    ["Íker A.",7,"hig"]
+  ].forEach(([n, meses, w], i) => {
+    HILOS["i" + (i + 1)] = {
+      tipo:"inac",
+      w,
+      n,
+      dato:meses + " meses",
+      ctx:"Lleva " + meses + " meses sin venir. Tiene registrado el permiso de seguimiento por WhatsApp.",
+      b:"Hola, " + n.split(" ")[0] + ". Te escribimos de {clinica}. Ha pasado más de " + (meses >= 12 ? "un año" : "medio año") + " desde tu última visita y conviene hacer una revisión. ¿Te buscamos un hueco esta semana o la que viene? Si prefieres que no te escribamos, responde BAJA."
+    };
+  });
+
+  const SEMANA = {ruiz:2, salas:1, hig:1};
+  const SIN_PERMISO = {ruiz:2, salas:2, hig:1};
+
+  /* ───── Utilidades y estado (formato único de panel HH:MM en todo) ───── */
+  const $ = s => document.querySelector(s);
+  const INI = 540, FIN = 1200;
+  const sinMov = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const realMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const enHorario = m => m >= INI && m <= FIN - 30;
+  const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const clinica = () => ($("#clin").textContent.replace(/\s+/g, " ").trim() || "la clínica");
+  const txt = s => s.replace("{clinica}", clinica());
+  const txtH = s => s.replace("{clinica}", esc(clinica()));
+  const visible = x => sel === "equipo" || x.w === sel;
+
+  let sel = "equipo";
+  let ahora = enHorario(realMin()) ? realMin() : h(10, 40);
+  let manual = false;
+  let abierto = null;
+  let antes = null;
+  let iniciado = false;
+  let ultimaFirmaAgenda = "";
+
+  /* Atajos por URL: ?hora=11:20 y ?w=ruiz|salas|hig (valores inválidos se ignoran sin error) */
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const wParam = (params.get("w") || "").trim().toLowerCase();
+    if (["equipo", "ruiz", "salas", "hig"].includes(wParam)) {
+      sel = wParam;
+    }
+    const horaParam = (params.get("hora") || "").trim();
+    const match = /^(\d{1,2}):(\d{2})$/.exec(horaParam);
+    if (match) {
+      const hh = Number(match[1]);
+      const mm = Number(match[2]);
+      if (Number.isInteger(hh) && Number.isInteger(mm) && mm >= 0 && mm <= 59) {
+        const total = hh * 60 + mm;
+        if (total >= INI && total <= FIN) {
+          ahora = total;
+          manual = true;
+        }
+      }
+    }
+  } catch (e) {}
+
+  /* Mecánica de salto split-flap por dígito individual, solo al cambiar tras el arranque */
+  function ponFlap(el, valor, animar) {
+    if (!el) return;
+    const nuevo = String(valor);
+    const previo = el.dataset.val;
+    if (previo === nuevo) return;
+    el.textContent = nuevo;
+    el.dataset.val = nuevo;
+    if (animar && iniciado && !sinMov()) {
+      el.classList.remove("flap-salta");
+      void el.offsetWidth;
+      el.classList.add("flap-salta");
+    }
+  }
+
+  function ponFlapNumero(contenedor, num, animar) {
+    if (!contenedor) return;
+    const digitos = String(num).split("");
+    while (contenedor.children.length > digitos.length) {
+      contenedor.lastElementChild.remove();
+    }
+    while (contenedor.children.length < digitos.length) {
+      const sp = document.createElement("span");
+      sp.className = "flap-cell";
+      contenedor.appendChild(sp);
+    }
+    digitos.forEach((d, idx) => {
+      ponFlap(contenedor.children[idx], d, animar);
+    });
+  }
+
+  /* ───── Cabecera: fecha en minúsculas y nombre editable ───── */
+  $("#fecha").textContent = new Intl.DateTimeFormat("es-ES", {
+    weekday:"long", day:"numeric", month:"long"
+  }).format(new Date()).toLowerCase();
+
+  try {
+    const guardado = localStorage.getItem("clin");
+    if (guardado) $("#clin").textContent = guardado;
+  } catch (e) {}
+
+  $("#clin").addEventListener("input", () => {
+    const limpio = $("#clin").textContent.replace(/[\r\n]+/g, " ");
+    try { localStorage.setItem("clin", limpio.trim()); } catch (e) {}
+    if (abierto) pintaHoja(abierto);
+  });
+  $("#clin").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); e.target.blur(); }
+  });
+  $("#clin").addEventListener("paste", e => {
+    e.preventDefault();
+    const plano = (e.clipboardData || window.clipboardData).getData("text").replace(/[\r\n]+/g, " ");
+    const selObj = window.getSelection();
+    if (selObj && selObj.rangeCount) {
+      selObj.deleteFromDocument();
+      const nodo = document.createTextNode(plano);
+      selObj.getRangeAt(0).insertNode(nodo);
+      selObj.collapse(nodo, nodo.length);
+    } else {
+      $("#clin").textContent = plano;
+    }
+    try { localStorage.setItem("clin", $("#clin").textContent.trim()); } catch (err) {}
+    if (abierto) pintaHoja(abierto);
+  });
+  $("#clin").addEventListener("blur", () => {
+    const t = $("#clin").textContent.replace(/\s+/g, " ").trim();
+    $("#clin").textContent = t || "Clínica Ejemplo";
+    try { localStorage.setItem("clin", $("#clin").textContent); } catch (e) {}
+    if (abierto) pintaHoja(abierto);
+  });
+
+  /* ───── Escala horaria 09 … 20 alineada al píxel ───── */
+  const marcasEl = $("#mandoMarcas");
+  const horasEl = $("#mandoHoras");
+  for (let hora = 9; hora <= 20; hora++) {
+    const pct = ((hora - 9) / 11) * 100;
+    const m = document.createElement("span");
+    m.className = "mando-marca" + (hora % 3 === 0 || hora === 20 ? " mayor" : "");
+    m.style.left = pct + "%";
+    marcasEl.appendChild(m);
+
+    const lbl = document.createElement("span");
+    lbl.dataset.h = String(hora);
+    lbl.style.left = pct + "%";
+    lbl.textContent = String(hora).padStart(2, "0");
+    horasEl.appendChild(lbl);
+  }
+
+  /* ───── Selector de profesional integrado en el tablero ───── */
+  const equipoEl = $("#equipo");
+  equipoEl.innerHTML = EQUIPO.map(p => `
+    <button type="button" class="via" role="tab" data-w="${p.k}" aria-selected="${p.k === sel}">
+      <span class="via-nom">${p.l}</span>
+      <span class="via-est" data-est="${p.k}"></span>
+    </button>
+  `).join("");
+
+  equipoEl.addEventListener("click", e => {
+    const b = e.target.closest("[data-w]");
+    if (!b) return;
+    sel = b.dataset.w;
+    equipoEl.querySelectorAll("[data-w]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+    ultimaFirmaAgenda = "";
+    pintaTodo(true, false);
+  });
+
+  equipoEl.addEventListener("keydown", e => {
+    const tabs = [...equipoEl.querySelectorAll("[role='tab']")];
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      tabs[0].focus();
+      tabs[0].click();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      tabs[tabs.length - 1].focus();
+      tabs[tabs.length - 1].click();
+    }
+  });
+
+  function pintaEquipo() {
+    const activosTodos = CITAS.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d);
+    const sigTodos = CITAS.find(c => !c.noVino && c.s > ahora);
+
+    const estEq = equipoEl.querySelector('[data-est="equipo"]');
+    estEq.classList.toggle("vivo", activosTodos.length > 0);
+    if (activosTodos.length === 1) {
+      estEq.textContent = `En consulta: ${activosTodos[0].n}`;
+    } else if (activosTodos.length > 1) {
+      estEq.textContent = `${activosTodos.length} en consulta ahora`;
+    } else if (sigTodos) {
+      estEq.textContent = `Siguiente a las ${hm(sigTodos.s)}`;
+    } else {
+      estEq.textContent = "Jornada terminada";
+    }
+
+    ["ruiz", "salas", "hig"].forEach(w => {
+      const lista = CITAS.filter(c => c.w === w && !c.noVino);
+      const act = lista.find(c => c.s <= ahora && ahora < c.s + c.d);
+      const sig = lista.find(c => c.s > ahora);
+      const est = equipoEl.querySelector(`[data-est="${w}"]`);
+      est.classList.toggle("vivo", Boolean(act));
+      if (act) {
+        est.textContent = `Con ${act.n}`;
+      } else if (sig) {
+        est.textContent = `Libre hasta las ${hm(sig.s)}`;
+      } else {
+        est.textContent = "Sin más citas";
+      }
+    });
+  }
+
+  /* ───── Reloj split-flap y mando de la hora ───── */
+  function pintaReloj(animar) {
+    const pct = ((ahora - INI) / (FIN - INI)) * 100;
+    const hTexto = hm(ahora);
+    const digitos = hTexto.replace(":", "");
+
+    $("#reloj").dateTime = hTexto;
+    $("#relojSr").textContent = hTexto;
+    for (let i = 0; i < 4; i++) {
+      ponFlap($("#clk" + i), digitos[i], animar);
+    }
+
+    $("#relleno").style.setProperty("--pct", pct + "%");
+    $("#indice").style.setProperty("--pct", pct + "%");
+
+    const horaAct = String(Math.floor(ahora / 60));
+    horasEl.querySelectorAll("span").forEach(sp => {
+      sp.classList.toggle("activa", sp.dataset.h === horaAct);
+    });
+
+    const escEl = $("#escala");
+    escEl.setAttribute("aria-valuenow", String(ahora));
+    escEl.setAttribute("aria-valuetext", hTexto);
+
+    const realEnHorario = enHorario(realMin());
+    const btnReal = $("#real");
+    if (manual && realEnHorario) {
+      btnReal.textContent = "Volver a la hora real";
+      btnReal.hidden = false;
+    } else if (manual && !realEnHorario && ahora !== h(10, 40)) {
+      btnReal.textContent = "Volver a las 10:40";
+      btnReal.hidden = false;
+    } else {
+      btnReal.hidden = true;
+    }
+  }
+
+  const escala = $("#escala");
+  function horaDesde(e) {
+    const regla = $("#mandoRegla");
+    const r = regla.getBoundingClientRect();
+    /* Con el panel ampliado (zoom), algunos navegadores dan el rectángulo sin ampliar: se iguala la escala */
+    const zCss = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    const zRect = regla.offsetWidth ? r.width / regla.offsetWidth : 1;
+    const k = Math.abs(zRect - 1) < Math.abs(zRect - zCss) ? zCss : 1;
+    const p = Math.min(1, Math.max(0, (e.clientX / k - r.left) / r.width));
+    return INI + Math.round((p * (FIN - INI)) / 5) * 5;
+  }
+  function ponHora(m) {
+    m = Math.min(FIN, Math.max(INI, m));
+    if (m === ahora) return;
+    ahora = m;
+    manual = true;
+    pintaTodo(false, true);
+  }
+  escala.addEventListener("pointerdown", e => {
+    escala.focus({preventScroll:true});
+    escala.setPointerCapture(e.pointerId);
+    escala.classList.add("arrastrando");
+    document.body.classList.add("arrastrando");
+    ponHora(horaDesde(e));
+  });
+  escala.addEventListener("pointermove", e => {
+    if (escala.hasPointerCapture(e.pointerId)) ponHora(horaDesde(e));
+  });
+  ["pointerup", "pointercancel"].forEach(ev => {
+    escala.addEventListener(ev, () => {
+      escala.classList.remove("arrastrando");
+      document.body.classList.remove("arrastrando");
+    });
+  });
+  escala.addEventListener("keydown", e => {
+    const paso = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5, PageUp:30, PageDown:-30}[e.key];
+    if (paso) { e.preventDefault(); ponHora(ahora + paso); }
+    if (e.key === "Home") { e.preventDefault(); ponHora(INI); }
+    if (e.key === "End") { e.preventDefault(); ponHora(FIN); }
+  });
+  $("#real").addEventListener("click", () => {
+    manual = false;
+    ahora = enHorario(realMin()) ? realMin() : h(10, 40);
+    pintaTodo(false, true);
+    escala.focus();
+  });
+
+  setInterval(() => {
+    if (!manual && enHorario(realMin()) && realMin() !== ahora) {
+      ahora = realMin();
+      pintaTodo(false, true);
+    }
+  }, 5000);
+
+  /* ───── Tablero de llegadas unificado (todo el día visible) ───── */
+  function actualizaTiemposEnSitio(vis, sigSet) {
+    vis.forEach(c => {
+      const fila = document.querySelector(`[data-cita-id="${c.id}"]`);
+      if (!fila) return;
+      if (!c.noVino && c.s <= ahora && ahora < c.s + c.d) {
+        const trans = ahora - c.s;
+        const rest = c.s + c.d - ahora;
+        const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
+        const lleno = fila.querySelector(".prog-lleno");
+        const transEl = fila.querySelector("[data-trans]");
+        const restEl = fila.querySelector("[data-rest]");
+        if (lleno) lleno.style.width = pct.toFixed(1) + "%";
+        if (transEl) transEl.textContent = trans < 1 ? "Acaba de entrar" : `Lleva ${trans} min`;
+        if (restEl) restEl.textContent = rest <= 1 ? "Queda 1 min" : `Quedan ${rest} min`;
+      } else if (sigSet.has(c.id)) {
+        const faltaEl = fila.querySelector("[data-falta]");
+        if (faltaEl) {
+          const falta = c.s - ahora;
+          faltaEl.textContent = falta <= 60 ? `, en ${falta} min` : "";
+        }
+      }
+    });
+  }
+
+  function pintaAgenda() {
+    const vis = CITAS.filter(visible);
+    const mostrarProf = sel === "equipo";
+
+    const enCursoIds = new Set(vis.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d).map(c => c.id));
+    const pasadasIds = new Set(vis.filter(c => !enCursoIds.has(c.id) && (c.s + c.d <= ahora || (c.noVino && c.s <= ahora))).map(c => c.id));
+
+    /* Siguiente cita de cada profesional */
+    const sigSet = new Set();
+    const profs = mostrarProf ? ["ruiz", "salas", "hig"] : [sel];
+    profs.forEach(w => {
+      const sig = vis.find(c => c.w === w && !c.noVino && c.s > ahora);
+      if (sig) sigSet.add(sig.id);
+    });
+
+    const proximaGlobal = !enCursoIds.size ? vis.find(c => !c.noVino && c.s > ahora) : null;
+    const q1Sent = Boolean(HILOS.q1.enviado);
+
+    const firma = [
+      sel,
+      [...enCursoIds].join(","),
+      [...pasadasIds].join(","),
+      [...sigSet].join(","),
+      q1Sent ? "s" : "n",
+      proximaGlobal ? proximaGlobal.id : "fin"
+    ].join("|");
+
+    if (firma === ultimaFirmaAgenda) {
+      actualizaTiemposEnSitio(vis, sigSet);
+      return;
+    }
+    ultimaFirmaAgenda = firma;
+
+    /* Cabecera fija de columnas */
+    $(".tablero-izq").classList.toggle("un-prof", !mostrarProf);
+    const colsEl = $("#tablaCols");
+    colsEl.className = "tabla-cols" + (mostrarProf ? "" : " sin-prof");
+    colsEl.innerHTML = `
+      <span>Hora</span>
+      <span>Paciente</span>
+      <span>Tratamiento</span>
+      ${mostrarProf ? "<span>Con quién</span>" : ""}
+      <span class="col-der">Estado</span>
+    `;
+
+    /* Nota discreta si no hay nadie en consulta */
+    const notaEl = $("#agendaNota");
+    if (enCursoIds.size) {
+      notaEl.innerHTML = "";
+    } else if (proximaGlobal) {
+      notaEl.innerHTML = `
+        <div class="agenda-nota">
+          <span>Ahora no hay nadie en consulta</span>
+          <strong>Siguiente a las ${hm(proximaGlobal.s)}</strong>
+        </div>
+      `;
+    } else {
+      notaEl.innerHTML = `
+        <div class="agenda-nota">
+          <strong>Jornada completada</strong>
+          <span>Todas las consultas previstas para ${PROF_MAP[sel].para} ya han terminado.</span>
+        </div>
+      `;
+    }
+
+    /* Filas del día completo */
+    let prevFin = null;
+    const html = vis.map(c => {
+      let sep = "";
+      if (prevFin !== null && c.s - prevFin >= 60) {
+        sep = `<li class="fila-corte" aria-hidden="true">Sin citas de <span class="hora-inline">${hm(prevFin)}</span> a <span class="hora-inline">${hm(c.s)}</span></li>`;
+      }
+      prevFin = Math.max(prevFin ?? 0, c.s + c.d);
+
+      const esActiva = enCursoIds.has(c.id);
+      const esPasada = pasadasIds.has(c.id);
+      const esSig = sigSet.has(c.id);
+      const profNom = PROF_MAP[c.w].l;
+      const escrito = Boolean(c.aviso && c.aviso.abre && HILOS[c.aviso.abre].enviado);
+
+      let estadoHtml = "";
+      if (esActiva) {
+        estadoHtml = "En consulta";
+      } else if (esPasada) {
+        estadoHtml = c.noVino ? "No vino" : "Finalizada";
+      } else if (esSig) {
+        const falta = c.s - ahora;
+        estadoHtml = `Siguiente<span class="fila-est-falta" data-falta>${falta <= 60 ? `, en ${falta} min` : ""}</span>`;
+      }
+
+      /* Aviso inline para citas futuras (cuando no están en consulta) */
+      let tratExtra = "";
+      if (!esActiva && !esPasada && c.aviso) {
+        if (c.aviso.abre) {
+          tratExtra = `<button type="button" class="fila-aviso-link${escrito ? " enviado" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Presupuesto escrito hoy" : esc(c.aviso.corto)}</button>`;
+        } else {
+          tratExtra = `<span class="fila-nota-inline">${esc(c.aviso.corto)}</span>`;
+        }
+      }
+
+      /* Sub-filas expandidas solo para citas EN CONSULTA */
+      let expansion = "";
+      if (esActiva) {
+        const trans = ahora - c.s;
+        const rest = c.s + c.d - ahora;
+        const pct = Math.min(100, Math.max(3, (trans / c.d) * 100));
+        const esAlerta = Boolean(c.aviso && c.aviso.alerta) && !escrito;
+
+        expansion += `
+          <div class="fila-prog">
+            <span class="prog-hora">${hm(c.s)}</span>
+            <div class="prog-barra" aria-hidden="true">
+              <div class="prog-lleno" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+            <span class="prog-hora fin">${hm(c.s + c.d)}</span>
+            <span class="prog-tiempos">
+              <span data-trans>${trans < 1 ? "Acaba de entrar" : `Lleva ${trans} min`}</span>
+              <strong data-rest>${rest <= 1 ? "Queda 1 min" : `Quedan ${rest} min`}</strong>
+            </span>
+          </div>
+        `;
+
+        if (c.aviso && !c.aviso.abre) {
+          expansion += `<p class="fila-nota">${esc(c.aviso.largo)}</p>`;
+        } else if (c.aviso) {
+          expansion += `
+            <div class="fila-aviso${esAlerta ? "" : " suave"}">
+              <p class="fila-aviso-txt">
+                <strong>${esc(escrito ? "Se le ha escrito hoy por el presupuesto de octubre." : c.aviso.largo)}</strong>${esAlerta ? `<span>Buen momento para comentárselo antes de que salga.</span>` : ""}
+              </p>
+              ${c.aviso.abre ? `<button type="button" class="btn-aviso${escrito ? " sutil" : ""}" data-abre="${c.aviso.abre}">${escrito ? "Ver mensaje" : "Ver el presupuesto"}</button>` : ""}
+            </div>
+          `;
+        }
+      }
+
+      const clases = [
+        "fila",
+        mostrarProf ? "" : "sin-prof",
+        esActiva ? "en-curso" : "",
+        esPasada ? "pasada" : "",
+        esPasada && c.noVino ? "no-vino" : "",
+        esSig ? "siguiente" : ""
+      ].filter(Boolean).join(" ");
+
+      return sep + `
+        <li class="${clases}" data-cita-id="${c.id}">
+          <time class="fila-hora" datetime="${hm(c.s)}">${hm(c.s)}</time>
+          <span class="fila-nom">${esc(c.n)}</span>
+          <span class="fila-trat"><span class="fila-trat-txt">${esc(c.t)}</span>${tratExtra}</span>
+          ${mostrarProf ? `<span class="fila-prof">${profNom}</span>` : ""}
+          <span class="fila-est">${estadoHtml}</span>
+          ${expansion}
+        </li>
+      `;
+    }).join("");
+
+    $("#agendaLista").innerHTML = html;
+
+    /* Si el día no cabe entero, el tablero se coloca solo en lo que pasa ahora */
+    const sc = $("#agendaScroll");
+    if (sc.scrollHeight > sc.clientHeight + 1) {
+      const primera = $("#agendaLista .fila:not(.pasada)");
+      const anterior = primera && primera.previousElementSibling;
+      sc.scrollTop = primera ? (anterior || primera).offsetTop : sc.scrollHeight;
+    } else {
+      sc.scrollTop = 0;
+    }
+  }
+
+  $(".tablero-izq").addEventListener("click", e => {
+    const b = e.target.closest("[data-abre]");
+    if (b) abre(b.dataset.abre, b);
+  });
+
+  /* ───── Tablero derecho: Pendiente de WhatsApp ───── */
+  function pintaBandeja(conSalto) {
+    const de = tipo => Object.entries(HILOS).filter(([, x]) => x.tipo === tipo && visible(x));
+    const resp = de("resp");
+    const respVisibles = resp.filter(([, x]) => !x.plegada);
+    const vivas = resp.filter(([, x]) => !x.hecha).length;
+
+    const cifraEl = $("#cifra");
+    ponFlapNumero(cifraEl, vivas, conSalto);
+    cifraEl.classList.toggle("cero", vivas === 0);
+    cifraEl.classList.toggle("verde", vivas > 0);
+
+    $("#derEstado").textContent = PROF_MAP[sel].l;
+
+    $("#cifraTexto").textContent = vivas === 0
+      ? "respuestas pendientes ahora mismo"
+      : vivas === 1
+        ? "respuesta espera a una persona"
+        : "respuestas esperan a una persona";
+
+    const mostrarProf = sel === "equipo";
+
+    $("#resp").innerHTML = respVisibles.length
+      ? respVisibles.map(([k, x]) => {
+          const ultimo = x.m[x.m.length - 1][1];
+          const profTxt = mostrarProf ? `<span class="resp-prof">${PROF_MAP[x.w].l}</span>` : `<span></span>`;
+          return `
+            <li class="resp-fila">
+              <div>
+                <button type="button" class="resp-btn${x.hecha ? " hecha" : ""}" data-abre="${k}">
+                  <span class="resp-cab">
+                    <span class="resp-nom">${esc(x.n)}</span>
+                    ${profTxt}
+                    <span class="resp-hace">${x.hecha ? "Citada" : esc(x.hace)}</span>
+                  </span>
+                  <span class="resp-cita">«${esc(ultimo)}»</span>
+                </button>
+              </div>
+            </li>
+          `;
+        }).join("")
+      : `<li class="resp-vacio">Nadie espera respuesta. Las que lleguen aparecerán aquí.</li>`;
+
+    const pintaLista = (tipo, selector) => {
+      const xs = de(tipo);
+      const ul = $(selector);
+      ul.innerHTML = xs.length
+        ? xs.map(([k, x]) => {
+            const profTxt = mostrarProf ? `<span class="p-prof">${PROF_MAP[x.w].l}</span>` : `<span></span>`;
+            return `
+              <li class="pliegue-item">
+                <button type="button" class="pliegue-btn${x.enviado ? " enviado" : ""}" data-abre="${k}">
+                  <span class="p-nom">${esc(x.n)}</span>
+                  ${profTxt}
+                  <span class="p-dato${x.hoy && !x.enviado ? " hoy" : ""}">${x.enviado ? "Mensaje enviado hoy" : esc(x.hoy || x.dato)}</span>
+                </button>
+              </li>
+            `;
+          }).join("")
+        : `<li class="pliegue-vacio">Ningún paciente pendiente en esta selección.</li>`;
+      return xs.filter(([, x]) => !x.enviado).length;
+    };
+
+    const nP = pintaLista("pres", "#listaPres");
+    const nI = pintaLista("inac", "#listaInac");
+
+    const nPresEl = $("#nPres");
+    ponFlapNumero(nPresEl, nP, conSalto);
+    nPresEl.classList.toggle("cero", nP === 0);
+    nPresEl.classList.toggle("ambar", nP > 0 && $("#btnPres").getAttribute("aria-expanded") === "true");
+    $("#lPres").textContent = nP === 1 ? "presupuesto sin respuesta" : "presupuestos sin respuesta";
+
+    const nInacEl = $("#nInac");
+    ponFlapNumero(nInacEl, nI, conSalto);
+    nInacEl.classList.toggle("cero", nI === 0);
+    nInacEl.classList.toggle("ambar", nI > 0 && $("#btnInac").getAttribute("aria-expanded") === "true");
+    $("#lInac").textContent = nI === 1 ? "lleva más de 6 meses sin venir" : "llevan más de 6 meses sin venir";
+
+    const suma = obj => Object.entries(obj).filter(([w]) => sel === "equipo" || w === sel).reduce((a, [, v]) => a + v, 0);
+    const nS = suma(SEMANA) + resp.filter(([, x]) => x.hecha).length;
+    const nN = suma(SIN_PERMISO);
+
+    ponFlapNumero($("#semanaNum"), nS, conSalto);
+    $("#semanaTxt").innerHTML = nS === 1
+      ? `<strong>1 paciente</strong> que llevaba meses sin venir ha pedido cita esta semana.`
+      : `<strong>${nS} pacientes</strong> que llevaban meses sin venir han pedido cita esta semana.`;
+
+    $("#sinPermiso").textContent = nN === 1
+      ? "A otro paciente que lleva meses sin venir no se le escribe: no tiene registrado el permiso de seguimiento por WhatsApp."
+      : `A otros ${nN} pacientes que llevan meses sin venir no se les escribe: no tienen registrado el permiso de seguimiento por WhatsApp.`;
+  }
+
+  function pliega(boton, abrir) {
+    if (!boton) return;
+    const p = $("#" + boton.getAttribute("aria-controls"));
+    const ab = abrir ?? boton.getAttribute("aria-expanded") !== "true";
+    boton.setAttribute("aria-expanded", String(ab));
+    p.classList.toggle("abierto", ab);
+    const accion = boton.querySelector(".grupo-accion");
+    if (accion) accion.textContent = ab ? "Ocultar" : "Ver";
+    const flap = boton.querySelector(".flap-grupo");
+    if (flap && !flap.classList.contains("cero")) {
+      flap.classList.toggle("ambar", ab);
+    }
+  }
+
+  $(".tablero-der").addEventListener("click", e => {
+    const g = e.target.closest("[data-grupo]");
+    if (g) { pliega(g); return; }
+    const b = e.target.closest("[data-abre]");
+    if (b) abre(b.dataset.abre, b);
+  });
+
+  /* ───── Hoja de conversación / borrador ───── */
+  function pintaHoja(k) {
+    const x = HILOS[k];
+    if (!x) return;
+    $("#hojaNom").textContent = x.n;
+    $("#hojaCtx").textContent = x.ctx + " Paciente de ejemplo.";
+    const chat = $("#chat");
+    const pie = $("#hojaPie");
+
+    if (x.tipo === "resp") {
+      chat.innerHTML = x.m.map(([dir, texto, hora]) => `
+        <div class="globo ${dir}">
+          ${txtH(texto)}
+          <small>${esc(hora)}${dir === "sale" ? " ✓✓" : ""}</small>
+        </div>
+      `).join("");
+      pie.innerHTML = x.hecha
+        ? `<p class="hoja-pie-nota">Marcada como citada.</p>`
+        : `<button type="button" class="btn primario" id="citar">Marcar como citada</button>
+           <p class="hoja-pie-nota">La respuesta la escribe una persona de la clínica.</p>`;
+    } else {
+      chat.innerHTML =
+        (x.enviado ? "" : `<span class="rotulo-borrador">Borrador de ejemplo. El texto lo aprueba antes la clínica.</span>`) +
+        `<div class="globo ${x.enviado ? "sale" : "borrador"}" id="borrador">
+          ${txtH(x.b)}
+          <small>${x.enviado ? "ahora ✓✓" : "sin enviar"}</small>
+        </div>` +
+        (x.enviado ? `<p class="chat-nota">Simulación: no se ha enviado ningún mensaje.</p>` : "");
+
+      pie.innerHTML = x.enviado
+        ? `<p class="hoja-pie-nota">Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`
+        : `<button type="button" class="btn primario" id="enviar">Enviar mensaje</button>
+           <a class="btn" id="prueba" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt(x.b))}">Probar en mi WhatsApp</a>
+           <p class="hoja-pie-nota">«Probar» abre WhatsApp con el texto escrito: el contacto lo eliges tú. En la versión real sale desde el número de la clínica y, como mucho, lleva un recordatorio.</p>`;
+    }
+  }
+
+  function abre(k, origen) {
+    const x = HILOS[k];
+    if (!x) return;
+    abierto = k;
+    antes = origen || document.activeElement;
+    if (x.tipo !== "resp") pliega($(`[data-grupo="${x.tipo}"]`), true);
+    pintaHoja(k);
+    $("#velo").classList.add("visible");
+    $("#hoja").classList.add("abierta");
+    $("#hoja").setAttribute("aria-hidden", "false");
+    $("#app").inert = true;
+    $("#volver").focus({preventScroll:true});
+  }
+
+  function cierra() {
+    if (!abierto) return;
+    abierto = null;
+    $("#velo").classList.remove("visible");
+    $("#hoja").classList.remove("abierta");
+    $("#hoja").setAttribute("aria-hidden", "true");
+    $("#app").inert = false;
+    if (antes && antes.isConnected) antes.focus({preventScroll:true});
+  }
+
+  $("#volver").addEventListener("click", cierra);
+  $("#velo").addEventListener("click", cierra);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && abierto) cierra();
+  });
+
+  $("#hojaPie").addEventListener("click", e => {
+    const x = HILOS[abierto];
+    if (!x) return;
+    if (e.target.id === "citar") {
+      x.hecha = true;
+      const k = abierto;
+      cierra();
+      pintaBandeja(true);
+      setTimeout(() => {
+        x.plegada = true;
+        const btn = $(`#resp [data-abre="${k}"]`);
+        if (btn) btn.closest(".resp-fila").classList.add("plegada");
+        setTimeout(() => pintaBandeja(false), 260);
+      }, 900);
+    }
+    if (e.target.id === "enviar") {
+      x.enviado = true;
+      const b = $("#borrador");
+      const r = $("#chat .rotulo-borrador");
+      if (r) r.remove();
+      if (b) {
+        b.className = "globo sale";
+        b.querySelector("small").textContent = "ahora ✓";
+        setTimeout(() => {
+          if (b.isConnected) b.querySelector("small").textContent = "ahora ✓✓";
+        }, 700);
+      }
+      $("#chat").insertAdjacentHTML("beforeend", `<p class="chat-nota">Simulación: no se ha enviado ningún mensaje.</p>`);
+      $("#hojaPie").innerHTML = `<p class="hoja-pie-nota">Si no contesta, recibe un único recordatorio. Después no se le escribe más.</p>`;
+      ultimaFirmaAgenda = "";
+      pintaBandeja(true);
+      pintaAgenda();
+    }
+  });
+
+  /* ───── Pintado inicial ───── */
+  function pintaTodo(conSaltoBandeja, conSaltoReloj = false) {
+    pintaReloj(conSaltoReloj);
+    pintaEquipo();
+    pintaAgenda();
+    pintaBandeja(conSaltoBandeja);
+  }
+
+  pintaTodo(false, false);
+  iniciado = true;
+})();
+</script>
+</body>
+</html>
