@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0C0D0F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%2315171A'/%3E%3Crect x='7' y='6' width='18' height='7' fill='%23F5AE0B'/%3E%3Crect x='7' y='19' width='18' height='7' fill='%23F5AE0B'/%3E%3Crect y='15' width='32' height='2' fill='%23060708'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add("espera");setTimeout(function(){document.documentElement.classList.remove("espera")},2500)</script>
 <title>El día de la clínica: panel de recepción</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -180,10 +183,10 @@
   }
   .mando-cab{
     display:flex;
-    align-items:baseline;
+    align-items:center;
     justify-content:space-between;
     gap:12px;
-    min-height:18px;
+    min-height:22px;
   }
   .mando-lbl{
     font-size:13.5px;
@@ -300,7 +303,7 @@
   .mando-horas{
     position:relative;
     height:16px;
-    margin-top:3px;
+    margin-top:5px;
     font-family:var(--f-tablero);
     font-variant-numeric:tabular-nums;
     font-size:15px;
@@ -325,6 +328,11 @@
     align-items:center;
     gap:3px;
     flex:none;
+    padding:4px 5px;
+    background:var(--chasis);
+    border:1px solid var(--mullion);
+    border-radius:2px;
+    box-shadow:inset 0 1px 0 #000,0 1px 0 var(--linea);
   }
   .flap-dig{
     position:relative;
@@ -427,7 +435,7 @@
     text-align:left;
     min-height:54px;
     padding:8px 24px;
-    border-right:1px solid var(--linea);
+    border-right:1px solid var(--mullion);
     background:var(--pozo);
     transition:background-color 120ms var(--e-std),color 120ms var(--e-std);
     min-width:0;
@@ -602,7 +610,7 @@
     font-weight:600;
     line-height:1.05;
     letter-spacing:.005em;
-    color:#C9CBC5;
+    color:#D5D7D1;
     overflow:hidden;
     text-overflow:ellipsis;
     white-space:nowrap;
@@ -664,7 +672,7 @@
   }
 
   /* Fila pasada: atenuada y compacta */
-  .fila.pasada{background:var(--pozo)}
+  .fila.pasada{background:var(--pozo);border-bottom-color:#16181C}
   .fila.pasada .fila-hora{
     font-size:18px;
     font-weight:500;
@@ -712,8 +720,8 @@
     background:var(--ambar-fila);
     border-top:1px solid var(--ambar-borde);
     border-bottom:1px solid var(--ambar-borde);
-    padding-top:14px;
-    padding-bottom:14px;
+    padding-top:16px;
+    padding-bottom:15px;
     margin-top:-1px;
   }
   .fila.en-curso .fila-hora{
@@ -833,8 +841,8 @@
     align-items:center;
     justify-content:space-between;
     gap:16px;
-    margin-top:12px;
-    padding-top:11px;
+    margin-top:14px;
+    padding-top:12px;
     border-top:1px solid var(--ambar-borde);
   }
   .fila-aviso-txt{
@@ -1049,13 +1057,17 @@
     color:var(--acero);
   }
   .grupo-accion{
-    font-size:14px;
+    padding:3px 10px 4px;
+    border:1px solid var(--borde-placa);
+    border-radius:2px;
+    background:var(--pozo);
+    font-size:13px;
     font-weight:600;
     color:var(--plata);
     white-space:nowrap;
-    transition:color 120ms;
+    transition:color 120ms,border-color 120ms;
   }
-  .grupo-fila:hover .grupo-accion{color:var(--ambar)}
+  .grupo-fila:hover .grupo-accion{color:var(--ambar);border-color:var(--ambar)}
 
   /* El cierre de la columna (pacientes sin permiso) queda abajo, como el pie del tablero */
   @media (min-width:861px){
@@ -1776,6 +1788,95 @@
     html{zoom:1.6}
   }
 
+  /* ───── Acabado de placa: arista de luz arriba y canto abajo, sin sombras difusas ───── */
+  .via[aria-selected="true"]{box-shadow:inset 0 1px 0 #FFF,inset 0 -2px 0 #C8C6BE}
+  .btn.primario,
+  .btn-aviso:not(.sutil){box-shadow:inset 0 1px 0 #FFD466,inset 0 -2px 0 #9E6E04}
+  .btn:active,
+  .btn-aviso:active,
+  .tecla:active{transform:translateY(1px)}
+  .btn.primario:active,
+  .btn-aviso:not(.sutil):active{box-shadow:inset 0 2px 0 #9E6E04}
+  .fila.en-curso{box-shadow:inset 0 1px 0 rgba(245,174,11,.26),inset 0 -1px 0 var(--chasis)}
+  .flap-dig{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 #050607}
+  @media (min-width:861px){
+    .seg-fila.elegida{box-shadow:inset 0 1px 0 #FFF,inset 0 -2px 0 #C8C6BE}
+  }
+  .via:not([aria-selected="true"]):active,
+  .grupo-fila:active,
+  .resp-btn:active,
+  .seg-fila:not(.elegida):active{background:var(--lama-hover)}
+  @media (hover:hover){
+    .fila:not(.en-curso):not(.pasada):hover{background:var(--lama)}
+    .fila.pasada:hover{background:var(--panel)}
+  }
+  #tablaCols,
+  #segCols{letter-spacing:.02em}
+  ::selection{background:var(--ambar);color:var(--chasis)}
+
+  /* Teclas de la cabecera: sonido y reproducir el día */
+  .mando-acc{
+    flex:none;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .tecla{
+    padding:1px 9px 2px;
+    border:1px solid var(--borde-placa);
+    border-radius:2px;
+    background:var(--lama);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 var(--chasis);
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--plata);
+    white-space:nowrap;
+    transition:background-color 120ms var(--e-std),border-color 120ms var(--e-std),color 120ms var(--e-std);
+  }
+  .tecla:hover{border-color:var(--plata);color:var(--blanco)}
+  #sonido[aria-pressed="true"]{
+    background:var(--blanco);
+    border-color:var(--blanco);
+    color:var(--chasis);
+    box-shadow:inset 0 -2px 0 #C8C6BE;
+  }
+  #repro[aria-pressed="true"]{
+    background:var(--ambar);
+    border-color:var(--ambar);
+    color:var(--chasis);
+    box-shadow:inset 0 1px 0 #FFD466,inset 0 -2px 0 #9E6E04;
+  }
+  .mando.repro .mando-indice{transition:left 200ms linear}
+  /* La cabecera mide lo mismo en las dos pantallas: al cambiar, el tablero no salta */
+  @media (min-width:1181px){
+    .cab{min-height:102px}
+  }
+  @media (min-width:861px) and (max-width:1180px){
+    .lbl-largo{display:none}
+  }
+
+  /* La cita bajo el cursor se enciende en el diagrama del día */
+  .tramo.resaltado{
+    background:var(--blanco);
+    z-index:2;
+    box-shadow:0 0 0 1px var(--chasis);
+  }
+
+  /* Refresco de tablero: cada fila cae como una paleta, una sola vez y solo tras una acción */
+  @keyframes fila-caida{
+    0%{transform:perspective(1100px) rotateX(-32deg);opacity:0}
+    40%{opacity:1}
+    70%{transform:perspective(1100px) rotateX(3deg)}
+    100%{transform:perspective(1100px) rotateX(0deg);opacity:1}
+  }
+  .cae{
+    transform-origin:center top;
+    animation:fila-caida 160ms var(--e-mec) both;
+    animation-delay:calc(var(--i,0) * 16ms);
+  }
+  #app{transition:opacity 160ms var(--e-std)}
+  html.espera #app{opacity:0}
+
   /* Respeto estricto a prefers-reduced-motion */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{
@@ -1804,10 +1905,14 @@
 
     <div class="mando" id="mando">
       <div class="mando-cab">
-        <span class="mando-lbl" id="mandoLbl">Mueve la hora para ver avanzar el día</span>
-        <button type="button" class="btn-real" id="real" hidden>Volver a la hora real</button>
+        <span class="mando-lbl" id="mandoLbl"></span>
+        <span class="mando-acc">
+          <button type="button" class="btn-real" id="real" hidden>Volver a la hora real</button>
+          <button type="button" class="tecla" id="sonido" aria-pressed="false">Sonido</button>
+          <button type="button" class="tecla" id="repro" aria-pressed="false">Reproducir el día</button>
+        </span>
       </div>
-      <div class="mando-pista" id="escala" role="slider" tabindex="0" aria-labelledby="mandoLbl" aria-valuemin="540" aria-valuemax="1200" aria-valuenow="640" aria-valuetext="10:40">
+      <div class="mando-pista" id="escala" role="slider" tabindex="0" aria-label="Hora del día" aria-valuemin="540" aria-valuemax="1200" aria-valuenow="640" aria-valuetext="10:40">
         <div class="mando-regla" id="mandoRegla">
           <div class="mando-marcas" id="mandoMarcas" aria-hidden="true"></div>
           <div class="mando-vias" id="vias" aria-hidden="true"></div>
@@ -2072,6 +2177,54 @@
   let abierto = null;
   let antes = null;
   let iniciado = false;
+  let citaHover = null;
+  let prevEnCurso = new Set();
+
+  /* ───── Sonido de paletas (apagado de serie): un clic seco por cada paleta que cae ───── */
+  let audio = null, ruido = null, sonido = false, colaClic = 0;
+  function clic() {
+    if (!sonido || !audio) return;
+    const t = Math.max(audio.currentTime + 0.004, colaClic + 0.013);
+    if (t - audio.currentTime > 0.35) return;
+    colaClic = t;
+    const src = audio.createBufferSource();
+    src.buffer = ruido;
+    src.playbackRate.value = 0.94 + Math.random() * 0.12;
+    const filtro = audio.createBiquadFilter();
+    filtro.type = "bandpass";
+    filtro.frequency.value = 1800;
+    filtro.Q.value = 1.1;
+    const vol = audio.createGain();
+    vol.gain.value = 0.6;
+    src.connect(filtro);
+    filtro.connect(vol);
+    vol.connect(audio.destination);
+    src.start(t);
+  }
+
+  /* Movimiento solo como respuesta a una acción, y nunca si la persona ha pedido menos movimiento */
+  const conMov = () => iniciado && !sinMov() && !document.hidden;
+  const voltea = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  /* Refresco de tablero: las filas a la vista caen en cascada */
+  function cascada(lista) {
+    if (!lista || !conMov() || !lista.offsetParent) return;
+    const caja = lista.parentElement.getBoundingClientRect();
+    const filas = [...lista.children].filter(li => {
+      li.classList.remove("cae");
+      const r = li.getBoundingClientRect();
+      return r.bottom > caja.top && r.top < caja.bottom && r.top < window.innerHeight;
+    });
+    void lista.offsetWidth;
+    filas.forEach((li, n) => {
+      li.style.setProperty("--i", Math.min(n, 16));
+      li.classList.add("cae");
+      if (n < 12) clic();
+    });
+  }
+  document.addEventListener("animationend", e => {
+    if (e.animationName === "fila-caida") e.target.classList.remove("cae");
+  });
   let ultimaFirmaAgenda = "";
   let vista = "hoy";
   let segSel = null;
@@ -2114,9 +2267,8 @@
     el.textContent = nuevo;
     el.dataset.val = nuevo;
     if (animar && iniciado && !sinMov()) {
-      el.classList.remove("flap-salta");
-      void el.offsetWidth;
-      el.classList.add("flap-salta");
+      voltea(el, "flap-salta");
+      clic();
     }
   }
 
@@ -2192,7 +2344,7 @@
       const t = viasEl.querySelector(`[data-tramo="${c.id}"]`);
       if (!t) return;
       const enCurso = !c.noVino && c.s <= ahora && ahora < c.s + c.d;
-      t.className = "tramo" + (c.noVino ? " novino" : enCurso ? " ahora" : c.s + c.d <= ahora ? " pasado" : "");
+      t.className = "tramo" + (c.noVino ? " novino" : enCurso ? " ahora" : c.s + c.d <= ahora ? " pasado" : "") + (c.id === citaHover ? " resaltado" : "");
     });
   }
 
@@ -2223,6 +2375,7 @@
       marcaSel();
       ultimaFirmaAgenda = "";
       pintaTodo(true, false);
+      cascada(vista === "hoy" ? $("#agendaLista") : $("#segLista"));
     });
 
     el.addEventListener("keydown", e => {
@@ -2246,6 +2399,11 @@
   });
 
   function pintaEquipo() {
+    const delDia = CITAS.filter(visible);
+    $("#mandoLbl").innerHTML = delDia.length
+      ? `${delDia.length === 1 ? "1 cita" : delDia.length + " citas"} hoy<span class="lbl-largo">, de ${hm(Math.min(...delDia.map(c => c.s)))} a ${hm(Math.max(...delDia.map(c => c.s + c.d)))}</span>`
+      : "Sin citas hoy";
+
     const activosTodos = CITAS.filter(c => !c.noVino && c.s <= ahora && ahora < c.s + c.d);
     const sigTodos = CITAS.find(c => !c.noVino && c.s > ahora);
 
@@ -2340,6 +2498,7 @@
     pintaTodo(false, true);
   }
   escala.addEventListener("pointerdown", e => {
+    paraRepro();
     escala.focus({preventScroll:true});
     escala.setPointerCapture(e.pointerId);
     escala.classList.add("arrastrando");
@@ -2357,15 +2516,66 @@
   });
   escala.addEventListener("keydown", e => {
     const paso = {ArrowRight:5, ArrowUp:5, ArrowLeft:-5, ArrowDown:-5, PageUp:30, PageDown:-30}[e.key];
+    if (paso || e.key === "Home" || e.key === "End") paraRepro();
     if (paso) { e.preventDefault(); ponHora(ahora + paso); }
     if (e.key === "Home") { e.preventDefault(); ponHora(INI); }
     if (e.key === "End") { e.preventDefault(); ponHora(FIN); }
   });
   $("#real").addEventListener("click", () => {
+    paraRepro();
     manual = false;
     ahora = enHorario(realMin()) ? realMin() : h(10, 40);
     pintaTodo(false, true);
     escala.focus();
+  });
+
+  /* ───── Reproducir el día: la hora avanza sola, de cinco en cinco minutos ───── */
+  const btnRepro = $("#repro");
+  const FIN_CITAS = Math.max(...CITAS.map(c => c.s + c.d));
+  let repro = null;
+  function paraRepro() {
+    if (!repro) return;
+    clearTimeout(repro);
+    repro = null;
+    btnRepro.textContent = "Reproducir el día";
+    btnRepro.setAttribute("aria-pressed", "false");
+    $("#mando").classList.remove("repro");
+  }
+  function pasoRepro() {
+    if (ahora >= FIN_CITAS) { paraRepro(); return; }
+    ponHora(ahora + 5);
+    /* Los tramos sin nadie en consulta ni a punto de entrar pasan más deprisa */
+    const hueco = !CITAS.some(c => !c.noVino && c.s - 20 <= ahora && ahora < c.s + c.d);
+    repro = setTimeout(pasoRepro, hueco ? 90 : 200);
+  }
+  btnRepro.addEventListener("click", () => {
+    if (repro) { paraRepro(); return; }
+    ahora = INI;
+    manual = true;
+    btnRepro.textContent = "Parar";
+    btnRepro.setAttribute("aria-pressed", "true");
+    $("#mando").classList.add("repro");
+    pintaTodo(false, true);
+    repro = setTimeout(pasoRepro, 500);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) paraRepro(); });
+
+  const btnSonido = $("#sonido");
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) btnSonido.hidden = true;
+  btnSonido.addEventListener("click", () => {
+    sonido = !sonido;
+    btnSonido.setAttribute("aria-pressed", String(sonido));
+    if (!sonido) return;
+    if (!audio) {
+      audio = new Ctx();
+      const n = Math.floor(audio.sampleRate * 0.03);
+      ruido = audio.createBuffer(1, n, audio.sampleRate);
+      const d = ruido.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audio.sampleRate * 0.004));
+    }
+    audio.resume();
+    clic(); clic(); clic();
   });
 
   setInterval(() => {
@@ -2544,6 +2754,16 @@
 
     $("#agendaLista").innerHTML = html;
 
+    /* La fila que entra en consulta cae como una paleta; mientras se arrastra la hora, no */
+    if (conMov() && !document.body.classList.contains("arrastrando")) {
+      enCursoIds.forEach(id => {
+        if (prevEnCurso.has(id)) return;
+        const li = $(`#agendaLista [data-cita-id="${id}"]`);
+        if (li) { li.classList.add("cae"); clic(); }
+      });
+    }
+    prevEnCurso = enCursoIds;
+
     /* Cierre del tablero: lo que queda del día */
     const finDia = hm(Math.max(...vis.map(c => c.s + c.d)));
     $("#pieTablero").textContent = quedan.length
@@ -2564,6 +2784,17 @@
   $("#vistaHoy .tablero-izq").addEventListener("click", e => {
     const b = e.target.closest("[data-ir]");
     if (b) ir(b.dataset.ir, b);
+  });
+
+  /* La cita bajo el cursor se enciende en el diagrama del día */
+  $("#agendaLista").addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse") return;
+    const li = e.target.closest("[data-cita-id]");
+    const id = li ? li.dataset.citaId : null;
+    if (id !== citaHover) { citaHover = id; pintaVias(); }
+  });
+  $("#agendaLista").addEventListener("pointerleave", () => {
+    if (citaHover) { citaHover = null; pintaVias(); }
   });
 
   /* ───── Estado de cada paciente en seguimiento ───── */
@@ -2595,6 +2826,7 @@
   };
 
   const ponCifra = (el, n) => {
+    if (el.textContent !== String(n) && conMov() && el.offsetParent) { voltea(el, "flap-salta"); clic(); }
     el.textContent = String(n);
     el.classList.toggle("cero", n === 0);
   };
@@ -2648,7 +2880,7 @@
     const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
     const mesesPres = porEscribir.filter(([, x]) => x.tipo === "pres").map(([, x]) => MESES.indexOf(x.dato.split(", ")[1])).filter(m => m >= 0);
     $("#sPres").textContent = mesesPres.length > 1
-      ? `por escribir, el más antiguo de ${MESES[Math.min(...mesesPres)]}`
+      ? `por escribir, desde ${MESES[Math.min(...mesesPres)]}`
       : mesesPres.length === 1 ? `por escribir, de ${MESES[mesesPres[0]]}` : "por escribir";
     const mesesInac = porEscribir.filter(([, x]) => x.tipo === "inac").map(([, x]) => parseInt(x.dato, 10));
     const [mn, mx] = [Math.min(...mesesInac), Math.max(...mesesInac)];
@@ -2823,6 +3055,7 @@
   /* ───── Cambio de pantalla ───── */
   function ponVista(v, k, grupo) {
     vista = v === "seg" ? "seg" : "hoy";
+    if (vista !== "hoy") paraRepro();
     if (k && HILOS[k]) {
       segSel = k;
       if (!visible(HILOS[k])) { sel = "equipo"; marcaSel(); }
@@ -2850,6 +3083,7 @@
       const destino = (k && $(`#segLista [data-seg="${k}"]`)) || (grupo && $(`#segLista [data-g="${grupo}"]`));
       if (destino) destino.scrollIntoView({block:"center"});
     }
+    cascada(vista === "hoy" ? $("#agendaLista") : $("#segLista"));
   }
 
   $("#nav").addEventListener("click", e => {
@@ -2866,7 +3100,9 @@
     root.dataset.k = k;
     root.classList.toggle("viva", grupoDe(x) === "resp");
     const q = f => root.querySelector(`[data-f="${f}"]`);
-    q("nom").textContent = x.n;
+    const nomEl = q("nom");
+    if (nomEl.textContent !== x.n && conMov() && root.offsetParent) voltea(nomEl, "cae");
+    nomEl.textContent = x.n;
     q("ctx").textContent = x.ctx + " Paciente de ejemplo.";
     q("meta").innerHTML = `<dt>Con quién</dt><dd>${PROF_MAP[x.w].l}</dd><dt>Motivo</dt><dd>${esc(motivoDe(x))}</dd>`;
     q("pasos").innerHTML = pasosDe(x).map(([n, c, e]) => `<li${c ? ` class="${c}"` : ""}><i></i><b>${n}</b><span>${e}</span></li>`).join("");
@@ -2922,6 +3158,7 @@
   function abre(k, origen) {
     const x = HILOS[k];
     if (!x) return;
+    paraRepro();
     abierto = k;
     antes = origen || document.activeElement;
     pintaFicha($("#hoja"), k);
@@ -2979,6 +3216,8 @@
       pintaBandeja();
       pintaSeg();
       repintaFichas();
+      const nuevo = root.querySelector(".msj");
+      if (nuevo && conMov()) { voltea(nuevo, "cae"); clic(); }
     }
   });
 
@@ -2993,7 +3232,18 @@
 
   if (vista === "seg") ponVista("seg", segSel);
   else pintaTodo(false, false);
-  iniciado = true;
+
+  /* Arranque: el tablero aparece ya con su tipografía cargada y las filas caen una sola vez */
+  let arrancado = false;
+  const arranca = () => {
+    if (arrancado) return;
+    arrancado = true;
+    iniciado = true;
+    document.documentElement.classList.remove("espera");
+    cascada(vista === "hoy" ? $("#agendaLista") : $("#segLista"));
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(arranca);
+  setTimeout(arranca, 1200);
 })();
 </script>
 </body>
