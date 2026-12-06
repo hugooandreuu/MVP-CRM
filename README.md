@@ -25,14 +25,16 @@ Dos pantallas, con la misma cabecera y el mismo reloj:
 - **Un tablero de filas**, como el de una estación: hora, paciente, tratamiento, con quién y estado. El día entero se lee de un vistazo.
 - **Quien está en consulta crece en su sitio**: nombre grande, barra de avance (un tramo cada 5 minutos) con lo que queda, y su aviso (por ejemplo, un presupuesto sin respuesta) con el botón para verlo.
 - **Si no hay nadie en consulta**, una línea marca la hora en su sitio dentro del día.
-- **El filtro por trabajador es la cabecera del tablero**; al elegir uno, sus filas se hacen más grandes.
+- **El diagrama del día** va en la cabecera: un carril por trabajador y un tramo por cita, con la aguja de la hora cruzándolos.
+- **El filtro por trabajador es la cabecera del tablero**, con las citas que le quedan a cada uno; al elegir uno, sus filas se hacen más grandes.
 - **El pendiente de WhatsApp** va en la columna derecha: quién ha contestado y espera respuesta, y tres cifras que llevan a «Seguimiento».
 
 **Seguimiento** (todo lo que está pendiente por WhatsApp)
 
 - **La lista completa**, agrupada por lo que toca hacer: han contestado y esperan respuesta, por escribir, escritos sin respuesta todavía, han pedido cita esta semana y no se les escribe más.
 - **La conversación del paciente elegido** queda fija al lado, como un registro: quién escribió, cuándo y qué. Desde ahí se marca como citada o se envía el borrador (simulado).
-- **El resultado de la semana** va arriba, contado sobre la propia lista.
+- **Los pasos de cada paciente** (aviso, un único recordatorio y respuesta) se ven en tres casillas en su fila y, con nombre, en su conversación.
+- **El resultado de la semana** va arriba, contado sobre la propia lista, con una casilla por aviso enviado.
 
 En las dos: las filas se reparten la altura de la pantalla, en un monitor grande todo crece en proporción y en móvil la conversación se abre como una hoja.
 

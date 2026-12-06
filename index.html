@@ -215,16 +215,7 @@
   .mando-regla{
     position:relative;
     width:100%;
-    height:22px;
-  }
-  .mando-carril{
-    position:absolute;
-    left:0;
-    right:0;
-    top:50%;
-    height:2px;
-    margin-top:-1px;
-    background:var(--borde-placa);
+    height:30px;
   }
   .mando-marcas{
     position:absolute;
@@ -233,38 +224,76 @@
   }
   .mando-marca{
     position:absolute;
-    bottom:1px;
+    top:0;
+    bottom:0;
     width:1px;
-    height:7px;
-    background:var(--borde-placa);
+    background:var(--linea);
     transform:translateX(-50%);
   }
-  .mando-marca.mayor{
-    height:10px;
-    background:var(--acero);
+  .mando-marca.mayor{background:var(--mullion)}
+
+  /* Diagrama del día: un carril por profesional (Dra. Ruiz, Dr. Salas, Higiene) y un tramo por cita */
+  .mando-vias{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    pointer-events:none;
   }
+  .mando-via{
+    position:relative;
+    height:8px;
+    transition:opacity 140ms var(--e-std);
+  }
+  .mando-via::before{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    top:50%;
+    height:1px;
+    background:var(--mullion);
+  }
+  .mando-via.apagada{opacity:.28}
+  .tramo{
+    position:absolute;
+    top:0;
+    bottom:0;
+    background:var(--acero);
+    border-right:1px solid var(--pozo);
+  }
+  .tramo.pasado{background:var(--borde-placa)}
+  .tramo.ahora{background:var(--ambar)}
+  .tramo.novino{
+    background:var(--pozo);
+    box-shadow:inset 0 0 0 1px var(--apagado);
+  }
+
+  /* Aguja de la hora: cruza los tres carriles */
   .mando-indice{
     position:absolute;
     left:var(--pct,0%);
-    top:50%;
-    width:10px;
-    height:20px;
-    border-radius:1px;
+    top:-4px;
+    bottom:-4px;
+    width:2px;
     background:var(--ambar);
-    border:1px solid var(--chasis);
-    transform:translate(-50%,-50%);
+    box-shadow:0 0 0 1px var(--pozo);
+    transform:translateX(-50%);
     transition:left 160ms var(--e-mec),background-color 140ms;
   }
+  .mando-indice::before,
   .mando-indice::after{
     content:"";
     position:absolute;
     left:50%;
-    top:3px;
-    bottom:3px;
-    width:1px;
-    background:var(--chasis);
+    width:10px;
+    height:4px;
+    background:inherit;
     transform:translateX(-50%);
   }
+  .mando-indice::before{top:0}
+  .mando-indice::after{bottom:0}
   .mando-pista:hover .mando-indice{background:var(--ambar-hover)}
   .mando-pista.arrastrando .mando-indice{transition:none}
 
@@ -390,10 +419,12 @@
     border-bottom:1px solid var(--mullion);
   }
   .via{
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    gap:1px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-content:center;
+    align-items:center;
+    gap:1px 12px;
+    text-align:left;
     min-height:54px;
     padding:8px 24px;
     border-right:1px solid var(--linea);
@@ -425,6 +456,26 @@
     text-overflow:ellipsis;
     white-space:nowrap;
   }
+  /* Carga del profesional: lo que le queda hoy, o los pacientes que tiene en seguimiento */
+  .via-n{
+    grid-column:2;
+    grid-row:1 / 3;
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    font-size:13px;
+    color:var(--acero);
+    white-space:nowrap;
+  }
+  .via-n b{
+    font-family:var(--f-tablero);
+    font-size:28px;
+    font-weight:600;
+    line-height:1;
+    color:var(--plata);
+  }
+  .via[aria-selected="true"] .via-n{color:#3B3D41}
+  .via[aria-selected="true"] .via-n b{color:var(--chasis)}
   .via-est.vivo{
     color:var(--ambar);
     font-weight:600;
@@ -569,6 +620,13 @@
     text-overflow:ellipsis;
     white-space:nowrap;
   }
+  .fila-dur{
+    flex:none;
+    font-size:13.5px;
+    color:var(--apagado);
+    white-space:nowrap;
+  }
+  .fila.pasada .fila-dur{color:var(--borde-placa)}
   .fila-nota-inline{
     flex:none;
     font-size:13.5px;
@@ -811,16 +869,26 @@
   /* Separador de tramo libre del mediodía */
   .fila-corte{
     flex:none;
+    display:grid;
+    grid-template-columns:var(--cols);
+    align-items:baseline;
+    gap:0 16px;
     padding:5px 24px;
     background:var(--pozo);
     border-bottom:1px solid var(--linea);
-    font-size:13px;
+    font-size:13.5px;
     color:var(--acero);
   }
+  .fila-corte > span:not(.corte-dur){grid-column:2 / -2}
   .fila-corte .hora-inline{
     font-family:var(--f-tablero);
     font-variant-numeric:tabular-nums;
-    font-size:15.5px;
+    font-size:17px;
+    font-weight:500;
+  }
+  .corte-dur{
+    grid-column:-2 / -1;
+    text-align:right;
   }
 
   /* ───── Tablero derecho: Pendiente de WhatsApp (mismo lenguaje de filas) ───── */
@@ -863,7 +931,7 @@
   /* Fila de resumen / contador con paleta a la izquierda */
   .wa-fila-resumen{
     display:grid;
-    grid-template-columns:auto minmax(0,1fr);
+    grid-template-columns:38px minmax(0,1fr);
     align-items:center;
     gap:16px;
     padding:14px 24px;
@@ -958,7 +1026,7 @@
   .grupo-fila{
     width:100%;
     display:grid;
-    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-columns:38px minmax(0,1fr) auto;
     align-items:center;
     gap:16px;
     padding:14px 24px;
@@ -1232,8 +1300,28 @@
     min-width:0;
   }
   .sem-rot{
+    display:flex;
+    align-items:center;
+    gap:12px;
     font-size:13.5px;
     color:var(--acero);
+  }
+  /* La semana en casillas, una por aviso: verde si pidió cita, ámbar si espera respuesta, gris si pidió la baja */
+  .sem-barra{
+    display:inline-flex;
+    gap:2px;
+  }
+  .sem-barra i{
+    width:14px;
+    height:8px;
+    box-shadow:inset 0 0 0 1px var(--borde-placa);
+  }
+  .sem-barra i.viva{background:var(--ambar);box-shadow:none}
+  .sem-barra i.baja{background:var(--apagado);box-shadow:none}
+  .sem-barra i.cita{background:var(--estado);box-shadow:none}
+  .grupo-lbl .sem-barra{
+    display:flex;
+    margin-top:8px;
   }
   .sem-datos{
     display:flex;
@@ -1259,8 +1347,8 @@
 
   /* ───── Pantalla «Seguimiento»: lista completa y conversación al lado ───── */
   .cuerpo.seg{grid-template-columns:minmax(0,1fr) 416px}
-  .seg-izq{--scols:minmax(170px,1.05fr) minmax(210px,1.5fr) 124px minmax(200px,1.15fr)}
-  .seg-izq.un-prof{--scols:minmax(190px,1.05fr) minmax(230px,1.5fr) minmax(220px,1.15fr)}
+  .seg-izq{--scols:minmax(160px,1.05fr) minmax(200px,1.5fr) 118px 78px minmax(180px,1.1fr)}
+  .seg-izq.un-prof{--scols:minmax(190px,1.05fr) minmax(230px,1.5fr) 78px minmax(220px,1.15fr)}
   .seg-cols{grid-template-columns:var(--scols)}
   #segScroll{display:block}
 
@@ -1321,6 +1409,75 @@
     color:var(--plata);
     white-space:nowrap;
   }
+
+  /* Pasos del seguimiento: tres casillas (aviso, recordatorio, respuesta), como los tramos de la barra de consulta */
+  .seg-pasos{
+    align-self:center;
+    line-height:0;
+  }
+  .pasos{
+    display:inline-flex;
+    gap:2px;
+  }
+  .pasos i{
+    width:22px;
+    height:8px;
+    box-shadow:inset 0 0 0 1px var(--borde-placa);
+  }
+  .pasos i.hecho{background:var(--plata);box-shadow:none}
+  .pasos i.viva{background:var(--ambar);box-shadow:none}
+  .pasos i.cita{background:var(--estado);box-shadow:none}
+  .pasos i.baja{background:var(--apagado);box-shadow:none}
+  .seg-fila.g-cit .pasos i.hecho,
+  .seg-fila.g-baja .pasos i.hecho{background:var(--apagado)}
+
+  /* Datos del paciente en la cabecera de la conversación */
+  .ficha-meta{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    gap:5px 16px;
+    margin-top:12px;
+    padding-top:11px;
+    border-top:1px solid var(--linea);
+    font-size:14px;
+    line-height:1.3;
+  }
+  .ficha-meta dt{color:var(--acero)}
+  .ficha-meta dd{color:var(--blanco)}
+
+  /* El mismo recorrido, con sus nombres, en la cabecera de la conversación */
+  .recorrido{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:2px;
+    margin-top:14px;
+  }
+  .recorrido li{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    min-width:0;
+  }
+  .recorrido i{
+    height:8px;
+    margin-bottom:6px;
+    box-shadow:inset 0 0 0 1px var(--borde-placa);
+  }
+  .recorrido .hecho i{background:var(--plata);box-shadow:none}
+  .recorrido .viva i{background:var(--ambar);box-shadow:none}
+  .recorrido .cita i{background:var(--estado);box-shadow:none}
+  .recorrido .baja i{background:var(--apagado);box-shadow:none}
+  .recorrido b{
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--blanco);
+  }
+  .recorrido span{
+    font-size:13px;
+    color:var(--acero);
+  }
+  .recorrido .viva span{color:var(--ambar)}
+  .recorrido .cita span{color:var(--estado)}
   .seg-sit{
     text-align:right;
     font-size:14.5px;
@@ -1379,6 +1536,11 @@
       color:var(--chasis);
       text-decoration:none;
     }
+    .seg-fila.elegida .pasos i{box-shadow:inset 0 0 0 1px #8D8F8A}
+    .seg-fila.elegida .pasos i.hecho{background:#3B3D41;box-shadow:none}
+    .seg-fila.elegida .pasos i.viva{background:#B87F00;box-shadow:none}
+    .seg-fila.elegida .pasos i.cita{background:#1E8A4E;box-shadow:none}
+    .seg-fila.elegida .pasos i.baja{background:#8D8F8A;box-shadow:none}
     .seg-fila.elegida .seg-motivo,
     .seg-fila.elegida .seg-prof,
     .seg-fila.elegida .seg-sit{
@@ -1404,8 +1566,9 @@
     .sem-dato b{font-size:30px}
     .sem-largo{display:none}
     .cuerpo.seg{grid-template-columns:minmax(0,1fr) 334px}
-    .seg-izq{--scols:minmax(104px,.8fr) minmax(210px,1.7fr) 74px minmax(140px,1fr)}
-    .seg-izq.un-prof{--scols:minmax(130px,1fr) minmax(160px,1.4fr) minmax(160px,1.1fr)}
+    .seg-izq{--scols:minmax(100px,.8fr) minmax(170px,1.6fr) 70px 56px minmax(136px,1fr)}
+    .pasos i{width:16px}
+    .seg-izq.un-prof{--scols:minmax(130px,1fr) minmax(160px,1.4fr) 56px minmax(160px,1.1fr)}
     .seg-fila,.seg-grupo{padding-left:16px;padding-right:16px}
     .seg-fila{gap:0 10px}
     .seg-nom{font-size:21px}
@@ -1416,6 +1579,9 @@
     .cuerpo{grid-template-columns:minmax(0,1fr) 334px}
     .via{padding:7px 12px;min-height:48px}
     .via-nom{font-size:14px}
+    .via-n span{display:none}
+    #equipoSeg .via-n{display:none}
+    .via-n b{font-size:24px}
     .via-est{font-size:12.5px}
     .der-cab{min-height:48px}
 
@@ -1439,7 +1605,7 @@
     .fila-prog{gap:10px}
     .prog-fin{font-size:13.5px}
     .prog-rest{min-width:0;font-size:14.5px}
-    .fila-corte{padding-left:16px;padding-right:16px}
+    .fila-corte{padding-left:16px;padding-right:16px;gap:0 10px}
     .fila-aviso{flex-wrap:wrap;gap:8px}
 
     .der-cab,.wa-fila-resumen,.resp-btn,.resp-vacio,.grupo-fila,.sin-permiso{
@@ -1485,8 +1651,8 @@
     .sem-datos{gap:2px 20px;flex-wrap:wrap}
     .sem-dato b{font-size:34px}
     .mando-cab{flex-wrap:wrap;gap:4px 10px}
-    .mando-regla{height:30px}
-    .mando-indice{width:12px;height:24px}
+    .mando-regla{height:34px}
+    .mando-via{height:9px}
     .mando-horas{font-size:10px}
 
     .cuerpo{
@@ -1568,6 +1734,9 @@
     .cuerpo.seg{grid-template-columns:1fr}
     .seg-ficha{display:none}
     .seg-cols{display:none}
+    .seg-pasos{display:none}
+    .fila-corte{display:flex;gap:10px;padding-left:16px;padding-right:16px}
+    .corte-dur{margin-left:auto}
     .seg-grupo{padding-left:16px;padding-right:16px}
     .seg-fila,
     .seg-izq.un-prof .seg-fila{
@@ -1640,8 +1809,8 @@
       </div>
       <div class="mando-pista" id="escala" role="slider" tabindex="0" aria-labelledby="mandoLbl" aria-valuemin="540" aria-valuemax="1200" aria-valuenow="640" aria-valuetext="10:40">
         <div class="mando-regla" id="mandoRegla">
-          <div class="mando-carril" aria-hidden="true"></div>
           <div class="mando-marcas" id="mandoMarcas" aria-hidden="true"></div>
+          <div class="mando-vias" id="vias" aria-hidden="true"></div>
           <div class="mando-indice" id="indice"></div>
         </div>
         <div class="mando-horas num" id="mandoHoras" aria-hidden="true"></div>
@@ -1649,7 +1818,7 @@
     </div>
 
     <div class="semana-cab" id="semana" hidden>
-      <p class="sem-rot">Esta semana</p>
+      <p class="sem-rot">Esta semana<span class="sem-barra" id="semBarra" aria-hidden="true"></span></p>
       <div class="sem-datos">
         <p class="sem-dato"><b class="num" id="semEscritos"></b><span id="semEscritosTxt"></span></p>
         <p class="sem-dato"><b class="num" id="semContestan"></b><span id="semContestanTxt"></span></p>
@@ -1703,7 +1872,7 @@
       <section class="grupo-bloque" aria-label="Presupuestos sin respuesta">
         <button type="button" class="grupo-fila" id="btnPres" data-grupo="pres">
           <b class="cifra-n num" id="nPres"></b>
-          <span class="grupo-lbl"><span id="lPres">presupuestos sin respuesta</span><small>por escribir</small></span>
+          <span class="grupo-lbl"><span id="lPres">presupuestos sin respuesta</span><small id="sPres">por escribir</small></span>
           <span class="grupo-accion">Abrir</span>
         </button>
       </section>
@@ -1711,7 +1880,7 @@
       <section class="grupo-bloque" aria-label="Pacientes sin venir en más de 6 meses">
         <button type="button" class="grupo-fila" id="btnInac" data-grupo="inac">
           <b class="cifra-n num" id="nInac"></b>
-          <span class="grupo-lbl"><span id="lInac">llevan más de 6 meses sin venir</span><small>por escribir</small></span>
+          <span class="grupo-lbl"><span id="lInac">llevan más de 6 meses sin venir</span><small id="sInac">por escribir</small></span>
           <span class="grupo-accion">Abrir</span>
         </button>
       </section>
@@ -1719,7 +1888,7 @@
       <section class="grupo-bloque" aria-label="Resultado de la semana">
         <button type="button" class="grupo-fila" id="btnSem" data-grupo="cit">
           <b class="cifra-n num cita" id="semanaNum"></b>
-          <span class="grupo-lbl"><span id="semanaTxt"></span><small>después del aviso</small></span>
+          <span class="grupo-lbl"><span id="semanaTxt"></span><span class="sem-barra" id="semBarraHoy" aria-hidden="true"></span><small id="semanaDe"></small></span>
           <span class="grupo-accion">Abrir</span>
         </button>
       </section>
@@ -1743,6 +1912,8 @@
       <div class="hoja-cab">
         <h2 data-f="nom"></h2>
         <p data-f="ctx"></p>
+        <dl class="ficha-meta" data-f="meta"></dl>
+        <ol class="recorrido" data-f="pasos"></ol>
       </div>
       <div class="chat" data-f="chat"></div>
       <div class="hoja-pie" data-f="pie"></div>
@@ -1758,6 +1929,8 @@
     <button type="button" class="volver" id="volver">Volver</button>
     <h2 id="hojaNom" data-f="nom"></h2>
     <p data-f="ctx"></p>
+    <dl class="ficha-meta" data-f="meta"></dl>
+    <ol class="recorrido" data-f="pasos"></ol>
   </div>
   <div class="chat" data-f="chat"></div>
   <div class="hoja-pie" data-f="pie"></div>
@@ -2004,6 +2177,25 @@
     horasEl.appendChild(lbl);
   }
 
+  /* ───── Diagrama del día: un carril por profesional y un tramo por cita ───── */
+  const viasEl = $("#vias");
+  viasEl.innerHTML = ["ruiz", "salas", "hig"].map(w => `<div class="mando-via" data-via="${w}">` +
+    CITAS.filter(c => c.w === w).map(c =>
+      `<i class="tramo" data-tramo="${c.id}" style="left:${((c.s - INI) / (FIN - INI) * 100).toFixed(3)}%;width:${(c.d / (FIN - INI) * 100).toFixed(3)}%"></i>`
+    ).join("") + `</div>`).join("");
+
+  function pintaVias() {
+    viasEl.querySelectorAll(".mando-via").forEach(v => {
+      v.classList.toggle("apagada", sel !== "equipo" && v.dataset.via !== sel);
+    });
+    CITAS.forEach(c => {
+      const t = viasEl.querySelector(`[data-tramo="${c.id}"]`);
+      if (!t) return;
+      const enCurso = !c.noVino && c.s <= ahora && ahora < c.s + c.d;
+      t.className = "tramo" + (c.noVino ? " novino" : enCurso ? " ahora" : c.s + c.d <= ahora ? " pasado" : "");
+    });
+  }
+
   /* ───── Selector de profesional: cabecera del tablero en «Hoy» y en «Seguimiento» ───── */
   const equipoEl = $("#equipo");
   const equipoSegEl = $("#equipoSeg");
@@ -2020,6 +2212,7 @@
       <button type="button" class="via" role="tab" data-w="${p.k}" aria-selected="${p.k === sel}">
         <span class="via-nom">${p.l}</span>
         <span class="via-est" data-est="${p.k}"></span>
+        <span class="via-n num" data-n="${p.k}"></span>
       </button>
     `).join("");
 
@@ -2068,6 +2261,13 @@
       estEq.textContent = "Sin más citas hoy";
     }
 
+    EQUIPO.forEach(p => {
+      const quedan = CITAS.filter(c => (p.k === "equipo" || c.w === p.k) && !c.noVino && c.s > ahora).length;
+      const el = equipoEl.querySelector(`[data-n="${p.k}"]`);
+      el.innerHTML = `<span>${quedan === 1 ? "queda" : "quedan"}</span><b>${quedan}</b>`;
+      el.title = quedan === 1 ? "Queda 1 cita por empezar" : `Quedan ${quedan} citas por empezar`;
+    });
+
     ["ruiz", "salas", "hig"].forEach(w => {
       const lista = CITAS.filter(c => c.w === w && !c.noVino);
       const act = lista.find(c => c.s <= ahora && ahora < c.s + c.d);
@@ -2097,6 +2297,7 @@
     }
 
     $("#indice").style.setProperty("--pct", pct + "%");
+    pintaVias();
 
     const horaAct = String(Math.floor(ahora / 60));
     horasEl.querySelectorAll("span").forEach(sp => {
@@ -2258,7 +2459,7 @@
     let html = vis.map(c => {
       let sep = "";
       if (prevFin !== null && c.s - prevFin >= 60) {
-        sep = `<li class="fila-corte" aria-hidden="true">Sin citas de <span class="hora-inline">${hm(prevFin)}</span> a <span class="hora-inline">${hm(c.s)}</span></li>`;
+        sep = `<li class="fila-corte"><time class="hora-inline" datetime="${hm(prevFin)}">${hm(prevFin)}</time><span>Sin citas hasta las ${hm(c.s)}</span><span class="corte-dur num">${dur(c.s - prevFin)}</span></li>`;
       }
       prevFin = Math.max(prevFin ?? 0, c.s + c.d);
 
@@ -2332,7 +2533,7 @@
         <li class="${clases}" data-cita-id="${c.id}">
           <time class="fila-hora" datetime="${hm(c.s)}">${hm(c.s)}</time>
           <span class="fila-nom">${esc(c.n)}</span>
-          <span class="fila-trat"><span class="fila-trat-txt">${esc(c.t)}</span>${tratExtra}</span>
+          <span class="fila-trat"><span class="fila-trat-txt">${esc(c.t)}</span>${esActiva ? "" : `<span class="fila-dur num">${c.d} min</span>`}${tratExtra}</span>
           ${mostrarProf ? `<span class="fila-prof">${profNom}</span>` : ""}
           <span class="fila-est">${estadoHtml}</span>
           ${expansion}
@@ -2377,6 +2578,15 @@
     : x.dato + " sin venir");
   const enGrupo = g => Object.entries(HILOS).filter(([, x]) => visible(x) && grupoDe(x) === g);
   const suma = obj => Object.entries(obj).filter(([w]) => sel === "equipo" || w === sel).reduce((a, [, v]) => a + v, 0);
+  /* Resultado de la semana, contado sobre la propia lista: una casilla por aviso enviado */
+  function semana() {
+    const n = g => enGrupo(g).length;
+    const nResp = n("resp"), nCit = n("cit"), nBaja = n("baja");
+    return {nEsc: nResp + n("esp") + nCit + nBaja, nCon: nResp + nCit + nBaja, nCit, nResp, nBaja};
+  }
+  const barraSemana = ({nEsc, nCit, nResp, nBaja}) => Array.from({length: nEsc}, (_, i) =>
+    `<i${i < nCit ? ` class="cita"` : i < nCit + nResp ? ` class="viva"` : i < nCit + nResp + nBaja ? ` class="baja"` : ""}></i>`).join("");
+
   const textoSinPermiso = () => {
     const nN = suma(SIN_PERMISO);
     return nN === 1
@@ -2435,10 +2645,24 @@
     ponCifra($("#nPres"), nP);
     $("#lPres").textContent = nP === 1 ? "presupuesto sin respuesta" : "presupuestos sin respuesta";
 
+    const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    const mesesPres = porEscribir.filter(([, x]) => x.tipo === "pres").map(([, x]) => MESES.indexOf(x.dato.split(", ")[1])).filter(m => m >= 0);
+    $("#sPres").textContent = mesesPres.length > 1
+      ? `por escribir, el más antiguo de ${MESES[Math.min(...mesesPres)]}`
+      : mesesPres.length === 1 ? `por escribir, de ${MESES[mesesPres[0]]}` : "por escribir";
+    const mesesInac = porEscribir.filter(([, x]) => x.tipo === "inac").map(([, x]) => parseInt(x.dato, 10));
+    const [mn, mx] = [Math.min(...mesesInac), Math.max(...mesesInac)];
+    $("#sInac").textContent = !mesesInac.length ? "por escribir"
+      : mn === mx ? `por escribir, ${mn} meses`
+      : `por escribir, de ${mn} a ${mx} meses`;
+
     ponCifra($("#nInac"), nI);
     $("#lInac").textContent = nI === 1 ? "lleva más de 6 meses sin venir" : "llevan más de 6 meses sin venir";
 
-    const nS = enGrupo("cit").length;
+    const sem = semana();
+    const nS = sem.nCit;
+    $("#semBarraHoy").innerHTML = barraSemana(sem);
+    $("#semanaDe").textContent = sem.nEsc === 1 ? "de 1 aviso enviado" : `de ${sem.nEsc} avisos enviados`;
     ponCifra($("#semanaNum"), nS);
     $("#semanaTxt").textContent = nS === 1
       ? "ha pedido cita esta semana"
@@ -2477,6 +2701,20 @@
 
   const citado = x => x.g === "m" ? "citado" : "citada";
 
+  /* Recorrido de cada paciente: aviso, un único recordatorio y respuesta */
+  function pasosDe(x) {
+    const g = grupoDe(x);
+    const resp = g === "resp" ? "viva" : g === "cit" ? "cita" : g === "baja" ? "baja" : "";
+    return [
+      ["Aviso", g !== "porEscribir" ? "hecho" : "", g !== "porEscribir" ? "enviado" : "por enviar"],
+      ["Recordatorio", x.fin ? "hecho" : "", x.fin ? "enviado" : resp ? "no hizo falta" : "sin enviar"],
+      ["Respuesta", resp, resp === "viva" ? "ha contestado" : resp === "cita" ? "con cita" : resp === "baja" ? "pidió la baja" : "todavía no"]
+    ];
+  }
+  const pasosTxt = x => pasosDe(x).map(([n, , e]) => `${n}: ${e}`).join(". ");
+  const pasosHtml = x => `<span class="pasos" role="img" aria-label="${esc(pasosTxt(x))}">` +
+    pasosDe(x).map(([, c]) => `<i${c ? ` class="${c}"` : ""}></i>`).join("") + `</span>`;
+
   function situacion(x) {
     const g = grupoDe(x);
     if (g === "resp") return [`Contestó ${x.hace}`, "viva"];
@@ -2500,6 +2738,7 @@
       <span>Paciente</span>
       <span>Motivo</span>
       ${mostrarProf ? "<span>Con quién</span>" : ""}
+      <span>Pasos</span>
       <span class="col-der">Situación</span>
     `;
 
@@ -2521,6 +2760,7 @@
                 <span class="seg-nom">${esc(x.n)}</span>
                 <span class="seg-motivo">${esc(motivoDe(x))}</span>
                 ${mostrarProf ? `<span class="seg-prof">${PROF_MAP[x.w].l}</span>` : ""}
+                <span class="seg-pasos">${pasosHtml(x)}</span>
                 <span class="seg-sit${sitCl ? " " + sitCl : ""}">${esc(sitTxt)}</span>
               </button>
             </li>
@@ -2531,10 +2771,9 @@
     $("#segSinPermiso").textContent = textoSinPermiso();
 
     /* Resultado de la semana, contado sobre la propia lista */
-    const n = g => enGrupo(g).length;
-    const nEsc = n("resp") + n("esp") + n("cit") + n("baja");
-    const nCon = n("resp") + n("cit") + n("baja");
-    const nCit = n("cit");
+    const sem = semana();
+    const {nEsc, nCon, nCit} = sem;
+    $("#semBarra").innerHTML = barraSemana(sem);
     $("#semEscritos").textContent = String(nEsc);
     $("#semContestan").textContent = String(nCon);
     $("#semCitas").textContent = String(nCit);
@@ -2549,6 +2788,9 @@
       const mios = Object.values(HILOS).filter(x => p.k === "equipo" || x.w === p.k);
       const esperan = mios.filter(x => grupoDe(x) === "resp").length;
       const porEsc = mios.filter(x => grupoDe(x) === "porEscribir").length;
+      const nEl = equipoSegEl.querySelector(`[data-n="${p.k}"]`);
+      nEl.innerHTML = `<b>${mios.length}</b>`;
+      nEl.title = mios.length === 1 ? "1 paciente en seguimiento" : `${mios.length} pacientes en seguimiento`;
       const est = equipoSegEl.querySelector(`[data-est="${p.k}"]`);
       est.classList.toggle("vivo", esperan > 0);
       est.textContent = esperan > 0
@@ -2626,6 +2868,8 @@
     const q = f => root.querySelector(`[data-f="${f}"]`);
     q("nom").textContent = x.n;
     q("ctx").textContent = x.ctx + " Paciente de ejemplo.";
+    q("meta").innerHTML = `<dt>Con quién</dt><dd>${PROF_MAP[x.w].l}</dd><dt>Motivo</dt><dd>${esc(motivoDe(x))}</dd>`;
+    q("pasos").innerHTML = pasosDe(x).map(([n, c, e]) => `<li${c ? ` class="${c}"` : ""}><i></i><b>${n}</b><span>${e}</span></li>`).join("");
     const chat = q("chat");
     const pie = q("pie");
 
